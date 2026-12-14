@@ -34,3 +34,6 @@ def test_pair_diagnostic_cardinality_and_e21c_endpoint():
     assert all(r["sample_count"]==81 for r in rows)
     assert all(np.isfinite(r["sensor_rms_normalized"]) for r in rows)
     assert all(r["sensor_rms_normalized"]>=0 for r in rows)
+    assert all(r["decomposition_at_sensor_peak"] is not None for r in rows)
+    assert all(abs(r["decomposition_at_sensor_peak"]["sensor_sampled_rms_normalized"]-
+                   r["sensor_rms_normalized"])<1e-12 for r in rows)
