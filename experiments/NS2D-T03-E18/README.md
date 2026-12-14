@@ -25,7 +25,7 @@ empirical constant is presented as a proof.
 - Viscosity `ν=0.1`; forcing amplitude `F=0.02`; horizon `T=1`.
 - Forcing is the curl of the Kolmogorov body force represented by the supplied
   vorticity forcing `-F cos(y)`; the laminar reference is `ω=-(F/ν)cos(y)`.
-- Componentwise two-thirds Fourier mask; zero mean; classical RK4.
+- Strict componentwise two-thirds Fourier mask (the boundary |k_i|=N/3 is excluded to avoid the endpoint alias); zero mean; classical RK4.
 - Main timestep: `dt=0.0025`; one selected pair is repeated at `dt/2`.
 - Retained radial cutoffs: `m∈{1,2,3}`; unresolved-tail targets:
   `{0.002,0.005,0.01,0.02}`.
