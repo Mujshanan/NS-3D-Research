@@ -61,3 +61,13 @@ jobs:
             results/raw/NS-3D-03-unit-RMS.json.sha256
             results/raw/NS-3D-03-unit-RMS-cases.csv
             results/raw/NS-3D-03-unit-RMS-summary.csv
+
+      - name: Execute and archive NS2D-T03-E18 enstrophy sharpness study
+        run: python experiments/NS2D-T03-E18/run_experiment.py
+      - name: Upload NS2D-T03-E18 raw output
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS2D-T03-E18-enstrophy-sharpness
+          path: |
+            results/raw/NS2D-T03-E18.json
+            results/raw/NS2D-T03-E18.json.sha256
