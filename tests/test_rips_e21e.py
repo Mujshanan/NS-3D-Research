@@ -34,11 +34,16 @@ def test_phase_translation_preserves_density_and_periodicity():
 
 def test_one_pair_returns_all_189_layout_outcomes_and_origin_reproduces():
     a,b,meta=MODULE.E21C.make_pair(0.10,111,0.10)
+    ta,tb=MODULE.E21C.integrate_pair(a,b,meta["nu"],MODULE.E21C.BASELINE_DT,
+                                     MODULE.E21C.BASELINE_SAMPLE_INTERVAL)
+    expected_rows=MODULE.E21C.evaluate_trajectory(meta,ta,tb,MODULE.E21C.BASELINE_DT,
+                                                  MODULE.E21C.BASELINE_SAMPLE_INTERVAL)
     rows=MODULE.evaluate_pair(a,b,meta)
     assert len(rows)==189
     assert sum(r["sensor_count"]==16 for r in rows)==144
     assert sum(r["sensor_count"]==64 for r in rows)==36
     assert sum(r["sensor_count"]==256 for r in rows)==9
-    for count,expected in ((16,0.05731),(64,0.06314),(256,0.06329)):
+    for count in (16,64,256):
         row=next(r for r in rows if r["sensor_count"]==count and r["phase_dx"]==0 and r["phase_dy"]==0)
-        assert abs(row["D_sensor"]-expected)<5e-4
+        reference=next(r for r in expected_rows if r["sensor_count"]==count)
+        assert abs(row["D_sensor"]-reference["D_sensor"])<1e-12
