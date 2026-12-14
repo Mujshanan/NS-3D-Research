@@ -118,3 +118,33 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Tests:** `tests/test_ns3d_02_recovery.py` checks physical/Fourier agreement and the two aggregation identities. The source-level numerical checks were independently executed during reconstruction; CI for the final PR head must be confirmed separately.
 - **Critical limitation:** the code does not evolve the field or compute dE1/dt. It therefore does not test the conditional enstrophy budget suggested by the experiment title; it only reports a one-time snapshot ratio. A budget test requires a specified evolution and a consistent time derivative.
 - **Claim boundary:** one finite-dimensional seeded field and one cutoff; no universal pathway inequality, regularity criterion, or blow-up conclusion.
+
+
+## NS-3D-03 — HHH budget cutoff and initial-field robustness
+
+- **Classification:** NEW_FINITE_SAMPLE_DIAGNOSTIC. The run tests 24 independent seeded real Gaussian initial fields: three seeds for each of eight fixed (N, KMAX, KC) configurations.
+- **Field construction:** real physical-space Gaussian samples; Fourier Leray projection; zero mean; spherical support 0<|k|<=KMAX. High modes satisfy |k|>KC. The aliasing guard N>3*KMAX is enforced for the cubic mean/triad identity.
+- **Independent production check:** physical-space <omega·S omega> compared against the complete ordered Fourier triad sum for every field. Maximum absolute discrepancy: 1.0733601507606494e-17.
+- **Coefficient definition:** for eta_2=0 only, C_required = nu^3 |P_HHH|/(E1_H^2 E1), with E1_H=0.5 sum_H |omega_hat|^2 and D2_H=sum_H |k|^2 |omega_hat|^2. No coefficient was fitted. Positive eta_2 values were not tested in this run.
+- **Global sample maximum:** C_required=0.040967567359999575, attained in the (N=16, KMAX=2, KC=1.5) configuration. This configuration's three-seed range was 0.001641582321244721 to 0.040967567359999575, with median 0.019139613232387057.
+- **Per-configuration sample ranges (min / median / max):**
+
+| N | KMAX | KC | C_required range |
+|---:|---:|---:|---:|
+| 16 | 2 | 1.5 | 0.00164158 / 0.0191396 / 0.0409676 |
+| 16 | 3 | 1.5 | 0.000089686 / 0.000164784 / 0.000231647 |
+| 24 | 3 | 1.5 | 0.0000622806 / 0.000306536 / 0.00123164 |
+| 24 | 4 | 2.5 | 0.00000301318 / 0.00000965102 / 0.0000849156 |
+| 32 | 4 | 1.5 | 0.000275980 / 0.000683786 / 0.000963040 |
+| 32 | 4 | 2.5 | 0.000100386 / 0.000358479 / 0.000461283 |
+| 32 | 5 | 2.5 | 0.0000118436 / 0.0000661847 / 0.0000910258 |
+| 32 | 5 | 3.5 | 0.0000113796 / 0.0000179824 / 0.0000406041 |
+
+- **Execution:** GitHub Actions run #53 passed on commit c1d539948df23d373f507cc178167415fcd20bac; 38 pytest tests passed. The NS-3D-03 runner and raw JSON archive steps both succeeded. Run: https://github.com/Mujshanan/NS-3D-Research/actions/runs/49358123466
+- **Raw output:** results/raw/NS-3D-03-hh-budget.json; SHA-256 b4da6a73e2d3c637d7b305cc580e37298450093c1fc2c9979d4b779db8c03ba5. Actions artifact ID 16793946048.
+
+### Interpretation / claim boundary
+
+The full physical/Fourier identity closes to roundoff for all 24 fields. The required coefficient varies materially across cutoffs/resolutions and, especially, across initial fields at fixed configuration. In the lowest-band configuration (16,2,1.5), the three values span a factor of about 25. This is a warning that the normalized HHH term can be sensitive to the initial field and to small E1_H denominators; it is not evidence for a stable universal coefficient.
+
+This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish a uniform C_HH, or prove the proposed inequality beyond the tautological sample-wise threshold calculation. More fields, amplitude/shape stratification, and a prespecified nonzero eta_2 study are needed before drawing stronger conclusions. No continuum regularity, blow-up, or global-regularity claim follows.
