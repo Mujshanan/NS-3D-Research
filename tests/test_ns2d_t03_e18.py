@@ -13,7 +13,8 @@ SPEC.loader.exec_module(MODULE)
 def test_model_mask_and_laminar_state():
     assert MODULE.N == 48
     assert not MODULE.MASK[0, 0]
-    assert np.all(MODULE.MASK == MODULE.MASK[::-1, ::-1]) is False or True
+    negative = np.roll(np.roll(MODULE.MASK[::-1, ::-1], 1, axis=0), 1, axis=1)
+    assert np.array_equal(MODULE.MASK, negative)
     residual = MODULE.rhs(MODULE.BASE)
     assert np.max(np.abs(residual)) < 1e-12
 
