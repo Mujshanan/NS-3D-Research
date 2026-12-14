@@ -52,7 +52,9 @@ def rhs(z: np.ndarray, nu: float) -> np.ndarray:
     adv = np.fft.fft2(ux_phys*ox + uy_phys*oy)
     force = np.fft.fft2(-FORCE*np.cos(2*np.pi*np.arange(N)[None, :]/N)
                         * np.ones((N, 1)))
-    return DEALIAS * (-adv - nu*K2*z + force)
+    out = DEALIAS * (-adv - nu*K2*z + force)
+    out[ZERO] = 0.0
+    return out
 
 
 def rk4_step(z: np.ndarray, nu: float) -> np.ndarray:
