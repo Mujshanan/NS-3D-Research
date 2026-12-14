@@ -73,3 +73,27 @@ not a completed result.
 This is a finite-dimensional identity and diagnostic test for one seeded
 band-limited field and one cutoff. It does not establish universal pathway
 inequalities, a regularity criterion, global regularity, or blow-up.
+
+
+## Independent instantaneous enstrophy identity audit
+
+The follow-on audit is implemented in `audit_enstrophy_identity.py`. It
+reconstructs the physical-space gradients and Laplacian from the preserved
+Fourier coefficients, then evaluates
+
+`<omega . [(omega.grad)u - (u.grad)omega + nu Delta omega]>`
+
+independently of the symmetric-strain expression and spectral `D2` value.
+It separately checks:
+- stretching work equals `P_phys = <omega . S omega>`;
+- periodic transport work `<omega . (u.grad)omega>` vanishes;
+- viscous work equals `-nu D2`;
+- the direct RHS work equals `P_phys - nu D2`.
+
+The script writes `results/raw/NS-3D-02-enstrophy-identity.json` and is
+included in the GitHub Actions workflow and pytest regression suite.
+
+This upgrades the static experiment to a checked **instantaneous spatial
+enstrophy identity** for this snapshot. It still does not evolve the state or
+numerically estimate a finite-time derivative, so it is not a time-integrated
+conditional-budget test and does not establish a regularity criterion.
