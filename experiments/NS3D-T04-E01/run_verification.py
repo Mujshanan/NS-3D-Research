@@ -69,12 +69,13 @@ def particle(a: float, omega: float, r0: float, z0: float,
     uth = omega * np.exp(a * t) * r
     centrifugal = uth**2 / r
     exact = omega**2 * r0 * np.exp(1.5 * a * t)
-    eulerian_at_particle_radius = omega**2 * np.exp(2.0 * a * t) * r
+    # Eulerian comparison: evaluate at the fixed spatial radius r0, not r(t).
+    eulerian_at_fixed_r0 = omega**2 * np.exp(2.0 * a * t) * r0
     return {
         "r": float(r), "z": float(z), "utheta": float(uth),
         "centrifugal_material": float(centrifugal),
         "centrifugal_material_exact": float(exact),
-        "centrifugal_eulerian_same_radius": float(eulerian_at_particle_radius),
+        "centrifugal_eulerian_fixed_r0": float(eulerian_at_fixed_r0),
         "particle_identity_error": float(abs(centrifugal - exact)),
     }
 
