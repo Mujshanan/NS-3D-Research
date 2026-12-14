@@ -93,3 +93,15 @@ jobs:
             results/raw/NS2D-T04-E01-observation-fibre.json
             results/raw/NS2D-T04-E01-observation-fibre.json.sha256
             results/raw/NS2D-T04-E01-observation-fibre.csv
+
+      - name: Execute and archive RIPS-E21-B confirmatory study
+        run: python experiments/RIPS-E21-B/run_experiment.py
+      - name: Upload RIPS-E21-B raw results
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIPS-E21-B-confirmatory
+          path: |
+            results/raw/RIPS-E21-B.json
+            results/raw/RIPS-E21-B.json.sha256
+            results/raw/RIPS-E21-B-baseline.csv
+            results/raw/RIPS-E21-B-refined.csv
