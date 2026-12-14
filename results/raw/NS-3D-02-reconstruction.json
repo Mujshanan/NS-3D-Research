@@ -1,0 +1,60 @@
+{
+  "experiment": "NS-3D-02",
+  "classification": "NEW_INDEPENDENT_EXECUTION_OF_RECOVERED_SOURCE",
+  "provenance": {
+    "source": "Code supplied by user from former Deepnote notebook in this conversation",
+    "original_deepnote_execution_recovered": false,
+    "original_raw_output_recovered": false
+  },
+  "configuration": {
+    "N": 24,
+    "KMAX": 3,
+    "KC": 1.5,
+    "seed": 20261205,
+    "nu": 0.1,
+    "support_modes": 122
+  },
+  "counts": {
+    "LLL": 120,
+    "LLH": 186,
+    "LHL": 186,
+    "LHH": 996,
+    "HLL": 186,
+    "HLH": 996,
+    "HHL": 996,
+    "HHH": 2976
+  },
+  "six_groups": {
+    "LLL": 2.67997860304591e-7,
+    "LLH_pair": -0.0000073446973696806175,
+    "LHL": 4.905066728829886e-7,
+    "LHH_pair": 0.00007544770822347197,
+    "HLH": -0.00007409002061465711,
+    "HHH": 0.000022375306979400536
+  },
+  "four_pathways": {
+    "LL": 2.67997860304591e-7,
+    "B": -0.0000068541906967976286,
+    "LH": 0.0000013576876088148648,
+    "HH": 0.000022375306979400536
+  },
+  "checks": {
+    "P_physical": 0.000017146801751722106,
+    "P_triad": 0.000017146801751722356,
+    "physical_triad_abs_error": 2.507217523872729e-19,
+    "eight_to_six_abs_error": 6.776263578034403e-21,
+    "six_to_four_abs_error": 0,
+    "hermitian_residual": 0,
+    "divergence_residual": 1.734723475976807e-18,
+    "imaginary_residual": 9.926167350636332e-22
+  },
+  "enstrophy_snapshot": {
+    "E1": 0.03754658948089765,
+    "D2": 0.5014746384046624,
+    "nu": 0.1,
+    "abs_P_over_nu_D2": 0.00034192759590537014,
+    "conditional_budget_tested": false,
+    "reason": "No time evolution or enstrophy time derivative is computed."
+  },
+  "claim_boundary": "Finite-dimensional identity/diagnostic for one seeded field; no universal inequality or regularity conclusion."
+}
