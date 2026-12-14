@@ -32,3 +32,16 @@ def test_refinement_subset_is_preregistered_and_deduplicated():
     assert len(MODULE.refinement_layouts(4))==4
     assert len(MODULE.refinement_layouts(8))==4
     assert len(MODULE.refinement_layouts(16))==4
+
+def test_cached_and_uncached_pair_construction_have_numerical_parity():
+    layout=MODULE.layouts(4)[7]
+    MODULE.clear_caches()
+    cached_a,cached_b,cached_meta=MODULE.make_phase_pair(0.10,111,0.10,4,layout,use_cache=True)
+    uncached_a,uncached_b,uncached_meta=MODULE.make_phase_pair(0.10,111,0.10,4,layout,use_cache=False)
+    np.testing.assert_allclose(cached_a,uncached_a,rtol=1e-13,atol=1e-13)
+    np.testing.assert_allclose(cached_b,uncached_b,rtol=1e-13,atol=1e-13)
+    for key in ("observation_rank","observation_nullity","initial_sensor_mismatch_normalized",
+                "full_state_gap_normalized","p_null_residual_relative","q_null_residual_relative"):
+        assert np.isclose(cached_meta[key],uncached_meta[key],rtol=1e-13,atol=1e-13)
+    assert MODULE._cached_base.cache_info().currsize == 1
+    assert MODULE._cached_observation_rowspace.cache_info().currsize == 1
