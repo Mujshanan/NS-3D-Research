@@ -148,3 +148,17 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 The full physical/Fourier identity closes to roundoff for all 24 fields. The required coefficient varies materially across cutoffs/resolutions and, especially, across initial fields at fixed configuration. In the lowest-band configuration (16,2,1.5), the three values span a factor of about 25. This is a warning that the normalized HHH term can be sensitive to the initial field and to small E1_H denominators; it is not evidence for a stable universal coefficient.
 
 This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish a uniform C_HH, or prove the proposed inequality beyond the tautological sample-wise threshold calculation. More fields, amplitude/shape stratification, and a prespecified nonzero eta_2 study are needed before drawing stronger conclusions. No continuum regularity, blow-up, or global-regularity claim follows.
+
+
+## NS3D-T04-E01 — exact inviscid swirl–stretch Euler benchmark
+
+- **Classification:** `EXACT_CONTINUUM_EULER_BENCHMARK`. This is an analytical continuum solution with a numerical residual implementation; it is not a Galerkin turbulence experiment.
+- **Velocity:** (u_r=-ar/2), (u_\theta=\Omega e^{at}r), (u_z=az), with (a>0).
+- **Exact vorticity and stretching:** (\omega=2\Omega e^{at}e_z), (D_t\omega=a\omega=(\omega\cdot\nabla)u), and (\omega\cdot(\omega\cdot\nabla)u=a|\omega|^2).
+- **Pressure:** (p=\rho\Omega^2e^{2at}r^2/2-\rho a^2r^2/8-\rho a^2z^2/2+C(t)).
+- **Particle path:** (r=r_0e^{-at/2}), (z=z_0e^{at}); particle-following (u_\theta^2/r=\Omega^2r_0e^{3at/2}). At fixed Eulerian radius (r_0), the field value is (\Omega^2r_0e^{2at}). Evaluating at the particle's current radius gives the same instantaneous value, as it must.
+- **Implementation:** `experiments/NS3D-T04-E01/run_verification.py`; tests: `tests/test_ns3d_t04_e01.py`; protocol: `experiments/NS3D-T04-E01/README.md`.
+- **Checks encoded:** cylindrical divergence; radial, azimuthal, and axial Euler momentum residuals against the pressure gradient; material vorticity transport versus stretching; enstrophy-production identity; particle trajectory and fixed-radius comparison.
+- **Raw output:** `results/raw/NS3D-T04-E01.json`, with SHA-256 sidecar; GitHub Actions archives both.
+- **Verification status:** implementation committed to the recovery branch; CI result pending. Do not describe the numerical runner as passed until the exact head commit's workflow is successful.
+- **Claim boundary:** the exact field is smooth for every finite time. No viscosity, turbulence, Galerkin truncation, finite-time singularity, or general 3D regularity conclusion is involved.
