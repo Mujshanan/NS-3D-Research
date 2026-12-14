@@ -11,18 +11,27 @@ predictive sufficiency.
 - Finite-dimensional numerical evidence is not promoted to a continuum theorem.
 - No claim of resolving the 3D Navier–Stokes regularity or blow-up problem is made.
 
-## First milestone: NS3D-T02
-The first increment encodes and tests the historical analytical phase law
-(E_1=9), (D_2=46), and (P(\theta)=-2\sin\theta). The original Fourier
-coefficient convention and physical-space quadrature implementation remain
-unrecovered, so that part is deliberately not claimed as reproduced.
+## Current milestones
+
+### NS3D-T02 — phase-insufficiency reconstruction
+An explicit finite Fourier realization reproduces the recorded invariants
+(E1=9), (D2=46), and phase law P(θ)=-2 sin(θ), with an independent physical-space
+quadrature check. The original historical coefficient convention remains
+unrecovered. See [T02 protocol](experiments/NS3D-T02/README.md).
+
+### NS3D-T01 — eight-way triad partition
+A new deterministic reconstruction is being added for the ordered
+LLL/LLH/LHL/LHH/HLL/HLH/HHL/HHH partition, with an independent physical-space
+stretching evaluator and explicit aliasing boundary checks. It is not a
+recovery of the historical Deepnote artifacts. See
+[T01 protocol](experiments/NS3D-T01/README.md).
 
 ## Quick start
 ```bash
 python -m pip install -e ".[test]"
 pytest
-python experiments/NS3D-T02/run_analytic.py
+python experiments/NS3D-T02/run_reconstruction.py
+python experiments/NS3D-T01/run_reconstruction.py
 ```
 
-See [the research ledger](docs/research_ledger.md) and
-[the T02 reconstruction protocol](experiments/NS3D-T02/README.md).
+See the [research ledger](docs/research_ledger.md) for evidence status.

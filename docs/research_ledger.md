@@ -15,65 +15,60 @@ Last updated: 2026-12-14
 
 | Experiment | Historical report | Current repository status |
 |---|---|---|
-| NS3D-T01 | Eight-way Fourier triad partition; grids 8, 10, 12; seeds 17, 29; cutoffs 1.5, 2.5, 3.5; 4/4 unit tests; 12/12 physical-space comparisons; max discrepancy (2.740863092043355\times10^{-16}). | HISTORICAL_REPORTED; original source and raw outputs UNRECOVERED |
-| NS3D-T02 | (E_1=9), (D_2=46), (P(\theta)=-2\sin\theta); canonical phase values 0, -2, 0; reported (8^3) physical-space check gave -2 at (\pi/2). | NEW_RESULT: an explicit independent Fourier realization reproduces the invariants and phase law; independent 8^3 physical-space quadrature agrees to 4.45e-16. Original historical source convention remains UNRECOVERED. |
+| NS3D-T01 | Eight-way Fourier triad partition; grids 8, 10, 12; seeds 17, 29; cutoffs 1.5, 2.5, 3.5; 4/4 unit tests; 12/12 physical-space comparisons; max discrepancy (2.740863092043355×10^-16). | HISTORICAL_REPORTED; original source and raw outputs UNRECOVERED. A separate new deterministic reconstruction is now implemented; awaiting CI execution. |
+| NS3D-T02 | (E1=9), (D2=46), (P(θ)=-2 sin θ); canonical phase values 0, -2, 0; reported (8^3) physical-space check gave -2 at (π/2). | NEW_RESULT: an explicit independent Fourier realization reproduces the invariants and phase law; independent 8^3 physical-space quadrature agrees to 4.45e-16. Original historical source convention remains UNRECOVERED. |
 | NS3D-T03 | Open question: whether equal initial eight-pathway vectors can yield different stretching derivatives or future stretching. No completed theorem/counterexample. | OPEN; no result claimed |
 | NS3D-T04 | Four matched-enstrophy geometries and proposed stretching-first diagnostics. | Historical summary only; raw arrays/scripts UNRECOVERED |
+
+## NS3D-T01 — new deterministic reconstruction protocol
+
+- **Classification:** NEW_RESULT candidate; implementation committed, execution pending.
+- **Field:** seeded complex Gaussian coefficients projected onto k-perp on all nonzero integer wavevectors in [-2,2]^3; normalized; Hermitian negative modes.
+- **Triad definition:** P = sum over ordered (k,p,q) with k+p+q=0 of ω_k · S_p ω_q.
+- **Eight-way labels:** slots (ω_k, S_p, ω_q); L iff |wavevector| < cutoff, H otherwise.
+- **Configuration:** seeds 17,29; cutoffs 1.5,2.5,3.5; grid sizes 8,10,12; 18 total physical-space comparisons.
+- **Independent check:** physical-space evaluator samples u and ∇u, forms curl and symmetric gradient, then averages ω·Sω; it does not call the spectral partition evaluator.
+- **Aliasing condition:** with componentwise support K=2, cubic products have componentwise frequencies bounded by 3K=6; N>6 excludes nonzero multiples of N. N=8,10,12 are safe; N=6 is rejected at the Nyquist boundary.
+- **Claim boundary:** this finite deterministic matrix does not recover the historical numerical matrix or prove a continuum result. Numerical values and hash are to be added only after CI execution.
 
 ## NS3D-T02 — coefficient-level reconstruction
 
 ### Explicit field
 
 Use the 2π-periodic cube and
-\[
-u(x)=\sum_{k\in K}U_ke^{ik\cdot x},\qquad U_{-k}=\overline{U_k}.
-\]
-The positive-mode coefficients are:
-- k=(1,0,0): U_k(θ)=e^{iθ}(0,1,0)
+`u(x)=Σ_k U_k exp(i k·x)`, with Hermitian negative modes. Positive-mode coefficients:
+- k=(1,0,0): U_k(θ)=e^(iθ)(0,1,0)
 - k=(0,1,1): U_k=(1,0,0)
 - k=(-1,-1,-1): U_k=(1,-1,0)
 
-Every mode satisfies k·U_k=0. Hermitian negative modes make u real. The phase acts only on the first mode.
-
-The three positive modes have squared vorticity amplitudes 1, 2, 6 and squared wavenumbers 1, 2, 3. Hence:
-\[
-E_1=\tfrac12\langle|\omega|^2\rangle=1+2+6=9,
-\]
-\[
-D_2=\langle|\nabla\omega|^2\rangle
-=2(1\cdot1+2\cdot2+3\cdot6)=46.
-\]
-The twelve nonzero ordered Fourier triad terms sum to
-\[
-P(θ)=i e^{iθ}-i e^{-iθ}=-2\sin θ.
-\]
+Every mode is divergence-free. The three positive modes have squared vorticity amplitudes 1, 2, 6 and squared wavenumbers 1, 2, 3. Thus E1=9 and D2=46. The ordered Fourier convolution gives P(θ)=-2 sin θ.
 
 ### Executed reconstruction
 
-- Classification: NEW_RESULT — independently specified coefficient-level realization; not claimed to recover the old script.
+- Classification: NEW_RESULT — explicit coefficient-level realization; not claimed to recover the old script.
 - Code commit: 71ee48f87156318e6ea9e3ee21a5afed131b848d.
 - GitHub Actions run #11: successful; pytest 13 passed; numerical reconstruction step succeeded; raw artifact uploaded.
-- Run URL: https://github.com/Mujshanan/NS-3D-Research/actions/runs/49352386501
 - Runtime: Python 3.11.18, NumPy 2.4.6.
 - Physical-space quadrature: 8×8×8 periodic grid.
 - Tested phases: 0, π/7, π/2, π.
 - E1=9 and D2=46 at every phase.
-- At π/2, spectral P=-2.0 and physical-space P=-2.0000000000000004.
-- Maximum spectral/physical absolute discrepancy across the four phases: 4.440892098500626e-16.
+- At π/2, spectral P=-2.0 and physical P=-2.0000000000000004.
+- Maximum spectral/physical absolute discrepancy: 4.440892098500626e-16.
 - Maximum divergence and reality residuals: exactly 0.0 in the recorded run.
 - Raw output: results/raw/NS3D-T02-reconstruction.json.
 - Raw output SHA-256: ee08e15eada9205c4a81f3e8d2a31251aea738cde2d8205000f287c6bbf8f7fb.
-- Source hashes are embedded in the raw JSON. The GitHub Actions artifact is NS3D-T02-reconstruction (artifact ID 16791976412; expiry 2027-03-14).
+- Source hashes are embedded in the raw JSON. GitHub Actions artifact: NS3D-T02-reconstruction (artifact ID 16791976412; expiry 2027-03-14).
 
 ### Claim boundary
 
-This new realization independently demonstrates, within this explicitly defined finite-dimensional divergence-free Fourier class, that (E1,D2)=(9,46) does not determine instantaneous stretching. It reproduces the historical mathematical statement and the reported 8³ physical-space value, but it does not establish that the original historical code used these exact coefficients. The original Deepnote script and coefficient convention remain UNRECOVERED. No continuum regularity, future-time predictive sufficiency, or blow-up conclusion follows.
+This new realization independently demonstrates, within this explicitly defined finite-dimensional divergence-free Fourier class, that (E1,D2)=(9,46) does not determine instantaneous stretching. It reproduces the historical mathematical statement and reported 8^3 physical-space value, but does not establish that the original historical code used these exact coefficients. The original Deepnote script and coefficient convention remain UNRECOVERED. No continuum regularity, future-time predictive sufficiency, or blow-up conclusion follows.
 
 ## Baseline audit — 2026-12-14
 
 - Repository: https://github.com/Mujshanan/NS-3D-Research
 - Default branch: main; visibility: public.
 - Baseline commit: e62fb2bc3ea37fd9a5f8b621f2e5e3f1706e9c66.
+- T02 reconstruction and evidence commit: 35edfac458488e4bdd7c034dfc930085f8f47ee5.
 - Initial structure included project instructions, package metadata, T02 module and runner, tests, research ledger, and GitHub Actions pytest workflow.
 - Baseline CI run #3 passed packaging and the original analytical regression tests only.
 

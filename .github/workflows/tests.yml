@@ -23,3 +23,12 @@ jobs:
           path: |
             results/raw/NS3D-T02-reconstruction.json
             results/raw/NS3D-T02-reconstruction.json.sha256
+      - name: Execute and archive NS3D-T01 reconstruction
+        run: python experiments/NS3D-T01/run_reconstruction.py
+      - name: Upload NS3D-T01 raw run
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS3D-T01-reconstruction
+          path: |
+            results/raw/NS3D-T01-reconstruction.json
+            results/raw/NS3D-T01-reconstruction.json.sha256
