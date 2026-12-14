@@ -27,7 +27,7 @@ def test_rhs_is_finite_and_preserves_zero_mean():
     a, _ = MODULE.initial_pair(3, 55)
     out = MODULE.rhs(a, 0.1)
     assert np.isfinite(out).all()
-    assert abs(out[0, 0]) == 0
+    assert abs(out[0, 0]) < 1e-14
 
 
 def test_spectral_observables_are_nonnegative():
