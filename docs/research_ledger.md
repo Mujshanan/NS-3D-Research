@@ -80,18 +80,17 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 ### NS3D-T01 — executed new reconstruction
 
 - **Classification:** NEW_RESULT for the explicitly defined finite Fourier family; historical source and raw outputs remain UNRECOVERED.
-- **Implementation commit:** 1da14e56463c8f633bee0bdfad6440ccba4f74d3; closure-lookup optimization and final run commit: 25621b22f0322d61622c748a4e4e0060d9f71cfc.
-- **GitHub Actions:** run #17 passed: https://github.com/Mujshanan/NS-3D-Research/actions/runs/49355014592
-- **Tests:** 28 passed in 1.01 s.
+- **Implementation commit:** 1da14e56463c8f633bee0bdfad6440ccba4f74d3; closure-lookup optimization: 25621b22f0322d61622c748a4e4e0060d9f71cfc.
+- **Latest verification:** GitHub Actions run #20 passed: https://github.com/Mujshanan/NS-3D-Research/actions/runs/49355736339; 34 repository tests passed.
 - **Runtime:** Python 3.11.18; NumPy 2.4.6; pytest 9.2.0.
 - **Matrix:** 2 seeds × 3 cutoffs × 3 grid sizes = 18 independent physical-space comparisons.
-- **Maximum spectral/physical discrepancy:** 3.169020601490047e-12.
+- **Latest maximum spectral/physical discrepancy:** 3.595346242946107e-12.
 - **Maximum divergence residual:** 3.907985046680551e-14.
-- **Maximum partition-sum residual:** 3.367978261572297e-12.
+- **Maximum partition-sum residual:** 3.808733895587185e-12.
 - **Maximum velocity and gradient imaginary residuals:** 0.0 in the recorded run.
 - **Aliasing check:** componentwise support K=2 gives 3K=6; N=8,10,12 are accepted and N=6 is rejected.
-- **Raw output:** results/raw/NS3D-T01-reconstruction.json, archived as Actions artifact NS3D-T01-reconstruction (ID 16791738079; expires 2027-03-14).
-- **Raw JSON SHA-256:** acc427d4d3404b11b30d0eb703d40faa6a4316f0f388432e16d39f4405d8ccd5.
+- **Raw output:** results/raw/NS3D-T01-reconstruction.json, archived as Actions artifact NS3D-T01-reconstruction (ID 16792456606; expires 2027-03-14).
+- **Latest raw JSON SHA-256:** cdc5ab6fec193b8c9f05678e283336c762ce61c5adf8089b2fda5e64bee1a352.
 - **Claim boundary:** these results establish finite-matrix partition completeness and agreement with an independently evaluated physical-space stretching integral for the new field family. They do not recover the historical T01 experiment, establish a general continuum aliasing theorem, or imply a regularity/blow-up result.
 
 ## NS3D-T03 — finite-sample predictive-sufficiency diagnostic
