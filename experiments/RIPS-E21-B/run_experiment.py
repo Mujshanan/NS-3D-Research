@@ -182,6 +182,48 @@ def run():
                     baseline.append(evaluate_pair(nu,seed,level,layout))
                     if seed==101:
                         refined.append(evaluate_pair(nu,seed,level,layout,dt=0.0025,sample_every=2))
+    refinement_comparisons = []
+    for refined_row in refined:
+        baseline_row = next(
+            row for row in baseline
+            if row["layout"] == refined_row["layout"]
+            and row["nu"] == refined_row["nu"]
+            and row["seed"] == refined_row["seed"]
+            and row["perturbation_level"] == refined_row["perturbation_level"]
+        )
+        refinement_comparisons.append({
+            "layout": refined_row["layout"], "nu": refined_row["nu"],
+            "seed": refined_row["seed"],
+            "perturbation_level": refined_row["perturbation_level"],
+            "D_sensor_baseline": baseline_row["max_sensor_gap_normalized"],
+            "D_sensor_refined": refined_row["max_sensor_gap_normalized"],
+            "D_sensor_relative_change": abs(
+                refined_row["max_sensor_gap_normalized"] -
+                baseline_row["max_sensor_gap_normalized"]
+            ) / max(abs(baseline_row["max_sensor_gap_normalized"]), DENOM_EPS),
+            "J8_baseline": baseline_row["j8_pair_max"],
+            "J8_refined": refined_row["j8_pair_max"],
+            "J8_relative_change": abs(
+                refined_row["j8_pair_max"] - baseline_row["j8_pair_max"]
+            ) / max(abs(baseline_row["j8_pair_max"]), DENOM_EPS),
+        })
+    association_by_layout = {}
+    violation_ids_by_layout = {}
+    for layout in LAYOUTS:
+        subset = [row for row in baseline if row["layout"] == layout]
+        dvals = np.asarray([row["max_sensor_gap_normalized"] for row in subset])
+        jvals = np.asarray([row["j8_pair_max"] for row in subset])
+        association_by_layout[layout] = {
+            "pearson_r": float(np.corrcoef(jvals, dvals)[0, 1])
+            if np.std(jvals) > 0 and np.std(dvals) > 0 else None,
+            "n_pairs": len(subset),
+            "interpretation": "descriptive exploratory association only",
+        }
+        violation_ids_by_layout[layout] = [
+            {"nu": row["nu"], "seed": row["seed"],
+             "perturbation_level": row["perturbation_level"]}
+            for row in subset if row["sampled_violation"]
+        ]
     return {
         "experiment":"RIPS-E21-B",
         "classification":"FINITE_DIMENSIONAL_CONFIRMATORY_SAMPLED_DIAGNOSTIC",
@@ -200,9 +242,12 @@ def run():
         },
         "baseline_pair_count":len(baseline),"baseline_rows":baseline,
         "refined_pair_count":len(refined),"refined_rows":refined,
+        "refinement_comparisons":refinement_comparisons,
         "analysis":{"violation_counts_by_layout":{
             layout:sum(r["sampled_violation"] for r in baseline if r["layout"]==layout)
             for layout in LAYOUTS},
+            "violation_ids_by_layout":violation_ids_by_layout,
+            "J8_vs_D_sensor_association":association_by_layout,
             "interpretation":"Sampled violations are pair-level finite-dimensional counterexamples for the declared operator, metric, horizon and tolerance. Sampled passes do not certify the all-pairs fibre supremum. J8 is diagnostic, not an error bound or causal proof."},
         "claim_boundary":"No continuum, global-attractor, posterior-calibration, 3D regularity, or blow-up conclusion follows.",
     }
