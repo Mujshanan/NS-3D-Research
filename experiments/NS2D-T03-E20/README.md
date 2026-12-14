@@ -18,8 +18,10 @@ viscosity, horizon, and observable.
 - Each pair shares every retained Fourier coefficient at `|k|<=K`.
   Independent high-mode tails are normalized to equal initial L2 amplitude.
 - The same paired trajectories are evaluated at all four horizons.
-- Observables: full-state vorticity L2, enstrophy, and two spectral-band
-  energies. Scalar observable differences are normalized by the larger
+- Observables: full-state vorticity L2 distance, enstrophy, and two spectral-band
+  enstrophies. The full-state metric is the norm of the difference field,
+  normalized by the larger initial field norm; scalar metrics use fixed
+  pair-specific scales computed at t=0. Scalar observable differences are normalized by the larger
   instantaneous magnitude to make tolerances dimensionless.
 
 The solver is a dealiased Fourier–Galerkin vorticity equation with a
