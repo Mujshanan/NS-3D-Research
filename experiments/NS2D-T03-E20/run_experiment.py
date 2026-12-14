@@ -44,7 +44,6 @@ def velocity_hat(z: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def rhs(z: np.ndarray, nu: float) -> np.ndarray:
     ux, uy = velocity_hat(z)
-    omega = np.fft.ifft2(z).real
     ux_phys = np.fft.ifft2(ux).real
     uy_phys = np.fft.ifft2(uy).real
     ox = np.fft.ifft2(1j*KX*z).real
@@ -167,6 +166,7 @@ def run() -> dict:
                 for horizon in HORIZONS:
                     obs_diffs = {name: [] for name in ("full_state_l2", *scalar_names)}
                     last_a = None
+                    scale_history = []
                     for (time_a, za), (time_b, zb) in zip(ta, tb):
                         if time_a > horizon + 1e-12:
                             break
@@ -178,12 +178,18 @@ def run() -> dict:
                             obs_diffs[name].append(
                                 abs(oa[name]-ob[name]) / fixed_scales[name])
                         last_a = za
+                        scale_history.append(dissipation_proxies(za, k))
                     maxima = {name: max(vals) for name, vals in obs_diffs.items()}
+                    scale_metrics = dissipation_proxies(last_a, k)
+                    scale_metrics["max_observed_high_mode_energy_fraction"] = max(
+                        item["high_mode_energy_fraction"] for item in scale_history)
+                    scale_metrics["max_observed_high_mode_enstrophy_fraction"] = max(
+                        item["high_mode_enstrophy_fraction"] for item in scale_history)
                     rows.append({
                         "nu": nu, "T": horizon, "K": k, "seed": seed,
                         "low_fiber_gap": low_gap,
                         **{f"D_sample_{name}": value for name, value in maxima.items()},
-                        **dissipation_proxies(last_a, k),
+                        **scale_metrics,
                     })
     summaries = []
     for nu in NU_VALUES:
@@ -233,6 +239,7 @@ def run() -> dict:
                     for horizon in HORIZONS:
                         diffs = {name: [] for name in ("full_state_l2", *scalar_names)}
                         last_a = None
+                        scale_history = []
                         for (time_a, za), (_, zb) in zip(ta, tb):
                             if time_a > horizon + 1e-12:
                                 break
@@ -242,11 +249,17 @@ def run() -> dict:
                             for name in scalar_names:
                                 diffs[name].append(abs(oa[name]-ob[name])/scales[name])
                             last_a = za
+                            scale_history.append(dissipation_proxies(za, k))
+                        scale_metrics = dissipation_proxies(last_a, k)
+                        scale_metrics["max_observed_high_mode_energy_fraction"] = max(
+                            item["high_mode_energy_fraction"] for item in scale_history)
+                        scale_metrics["max_observed_high_mode_enstrophy_fraction"] = max(
+                            item["high_mode_enstrophy_fraction"] for item in scale_history)
                         validation_rows.append({
                             "nu": nu, "T": horizon, "K": k, "seed": seed,
                             "tail_style": style, "low_fiber_gap": low_gap,
                             **{f"D_validation_{name}": max(vals) for name, vals in diffs.items()},
-                            **dissipation_proxies(last_a, k),
+                            **scale_metrics,
                         })
     for summary in summaries:
         k = summary["empirical_sample_cutoff"]
