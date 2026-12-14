@@ -14,3 +14,12 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -e ".[test]"
       - run: pytest
+      - name: Execute and archive NS3D-T02 reconstruction
+        run: python experiments/NS3D-T02/run_reconstruction.py
+      - name: Upload NS3D-T02 raw run
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS3D-T02-reconstruction
+          path: |
+            results/raw/NS3D-T02-reconstruction.json
+            results/raw/NS3D-T02-reconstruction.json.sha256
