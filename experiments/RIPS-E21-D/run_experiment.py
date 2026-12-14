@@ -91,7 +91,7 @@ def run():
     if len(rows)!=72 or len({r["pair_id"] for r in rows})!=24:
         raise RuntimeError("E21-C reconstruction cardinality mismatch")
     reconstruction={}
-    for count,side in RESOLUTIONS.items():
+    for count in RESOLUTIONS.values():
         vals=[r["sensor_rms_normalized"] for r in rows if r["sensor_count"]==count]
         # The primary endpoint is the maximum sensor RMS over time, already recorded above.
         stats={"min":min(vals),"max":max(vals),"median":float(np.median(vals))}
