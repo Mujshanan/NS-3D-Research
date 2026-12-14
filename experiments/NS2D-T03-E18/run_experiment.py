@@ -26,7 +26,7 @@ def build_model():
     k2 = kx**2 + ky**2
     k2safe = k2.copy()
     k2safe[0, 0] = 1.0
-    mask = (np.abs(kx) <= N // 3) & (np.abs(ky) <= N // 3)
+    mask = (np.abs(kx) < N // 3) & (np.abs(ky) < N // 3)
     mask[0, 0] = False
     y = 2 * np.pi * np.arange(N) / N
     xx, yy = np.meshgrid(y, y, indexing="ij")
@@ -177,7 +177,7 @@ def run():
             "forcing_amplitude": FORCE_AMPLITUDE,
             "horizon": HORIZON,
             "dt": DT,
-            "dealiasing": "componentwise two-thirds Fourier mask",
+            "dealiasing": "strict componentwise two-thirds Fourier mask; boundary modes at |k_i|=N/3 excluded",
             "integrator": "classical RK4",
             "conventional_Grashof_L2": float(np.sqrt(2) * np.pi * FORCE_AMPLITUDE / NU**2),
         },
