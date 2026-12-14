@@ -72,7 +72,7 @@ only, when both cutoffs are finite and the denominator is positive.
 ## 2D spectral scale comparisons
 
 The output reports the 99%-cumulative energy-spectrum wavenumber,
-99%-cumulative enstrophy-spectrum wavenumber, and high-mode energy and
+99%-cumulative enstrophy-spectrum wavenumber, and maximum-over-horizon high-mode energy and
 enstrophy fractions above the tested cutoff. These are finite-grid
 diagnostics, not theorem-level dissipation scales. They are the relevant
 comparison family for this 2D programme; the 3D Kolmogorov energy-cascade
