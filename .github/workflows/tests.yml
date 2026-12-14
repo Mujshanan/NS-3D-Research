@@ -39,3 +39,13 @@ jobs:
         with:
           name: NS-3D-02-enstrophy-identity
           path: results/raw/NS-3D-02-enstrophy-identity.json
+
+      - name: Execute and archive NS-3D-03 HH budget diagnostic
+        run: python experiments/NS-3D-03-HH-BUDGET/run_diagnostic.py
+      - name: Upload NS-3D-03 HH budget matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS-3D-03-hh-budget
+          path: |
+            results/raw/NS-3D-03-hh-budget.json
+            results/raw/NS-3D-03-hh-budget.json.sha256
