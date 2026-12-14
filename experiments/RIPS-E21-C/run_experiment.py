@@ -89,7 +89,7 @@ def make_pair(nu, seed, level):
     p = make_nullspace_perturbation(seed+100_003,target_rms,rowspace,dense_sensors)
     q = make_nullspace_perturbation(seed+200_003,target_rms,rowspace,dense_sensors)
     a = E20.DEALIAS*(base+np.fft.fft2(p))
-    b = E20.DEALIAS*(base+np.fft.2(q))
+    b = E20.DEALIAS*(base+np.fft.fft2(q))
     a[E20.ZERO] = b[E20.ZERO] = 0.0
     checks = {}
     fa, fb = np.fft.ifft2(a).real, np.fft.ifft2(b).real
@@ -100,8 +100,8 @@ def make_pair(nu, seed, level):
         checks[str(count)] = mismatch
         if mismatch > SENSOR_TOL:
             raise RuntimeError(f"initial mismatch for {count} sensors: {mismatch}")
-    residual = max(float(np.max(np.abs(sample_field(p,dense_sensors))),
-                   float(np.max(np.abs(sample_field(q,dense_sensors)))) / max(target_rms,1e-12)
+    residual = max(float(np.max(np.abs(sample_field(p,dense_sensors)))),
+                   float(np.max(np.abs(sample_field(q,dense_sensors))))) / max(target_rms,1e-12)
     return a,b,{
         "pair_id":f"nu{nu:.3f}_seed{seed}_alpha{level:.2f}",
         "nu":nu,"seed":seed,"perturbation_level":level,"base_rms":base_rms,
