@@ -108,7 +108,7 @@ def main():
             for kc in KC_VALUES:
                 if kc<kmax:
                     rows.append(evaluate_case(seed,kmax,kc))
-    if len(rows)!=30: raise AssertionError(f"Expected 30 cases, got {len(rows)}")
+    if len(rows)!=40: raise AssertionError(f"Expected 40 cases, got {len(rows)}")
     numeric=("P_total","P_HHH","E1","E1_H","D2","D2_H","identity_error",
         "C_HH_required_eta0","abs_P_HHH_over_nuD2H")
     if not np.isfinite(np.array([[r[k] for k in numeric] for r in rows])).all():
