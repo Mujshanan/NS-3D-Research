@@ -1,0 +1,14 @@
+{
+  "dataset": "E21-A exploratory baseline pair-level CSV",
+  "repository": "Mujshanan/NS-3D-Research",
+  "branch": "research/ns2d-t04-e01-observation-fibre",
+  "commit": "c9a9941027b047d195514412a1e80dfc1afeb492",
+  "workflow_run": 150,
+  "artifact_id": 16798979468,
+  "source_archive_sha256": "ef3861de509b2b74f4bfe7a5b3b01822700a88611da7bdae06c96f08ca0bf8e5",
+  "csv_sha256": "e9b99f06cab5b4c46b9a0be485afce26e06c6eca90554a69a657b56063a6e238",
+  "rows": 12,
+  "sample_count_per_pair": 81,
+  "classification": "EXPLORATORY_PILOT_NOT_CONFIRMATORY",
+  "use_in_e21b": "Frozen historical reference only; excluded from confirmatory sample."
+}
