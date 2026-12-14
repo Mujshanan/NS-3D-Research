@@ -9,9 +9,9 @@ NU = 0.1
 ETA2_VALUES = (0.0,)
 CASES = (
     (16, 2, 1.5, 20261214), (16, 3, 1.5, 20261215),
-    (24, 3, 1.5, 20261214), (24, 4, 2.5, 20261215),
-    (32, 4, 1.5, 20261216), (32, 4, 2.5, 20261217),
-    (32, 5, 2.5, 20261218), (32, 5, 3.5, 20261219),
+    (24, 3, 1.5, 20261216), (24, 4, 2.5, 20261217),
+    (32, 4, 1.5, 20261218), (32, 4, 2.5, 20261219),
+    (32, 5, 2.5, 20261220), (32, 5, 3.5, 20261221),
 )
 
 def field(n, kmax, seed):
@@ -127,7 +127,10 @@ def main():
     out.with_suffix(out.suffix+".sha256").write_text(f"{digest}  {out.name}\n",encoding="utf-8")
     print(json.dumps({"output":str(out),"sha256":digest,"case_count":len(rows),
         "max_full_physical_triad_abs_error":err,
-        "max_C_required_eta2_0":max(r["eta2_diagnostics"]["0.0"]["C_required"] for r in rows)},indent=2))
+        "max_C_required_eta2_0":max(r["eta2_diagnostics"]["0.0"]["C_required"] for r in rows),
+        "case_coefficients":[{"N":r["N"],"KMAX":r["KMAX"],"KC":r["KC"],"seed":r["seed"],
+            "P_HHH":r["P_HHH_real"],"E1_H":r["E1_H"],"D2_H":r["D2_H"],
+            "C_required_eta2_0":r["eta2_diagnostics"]["0.0"]["C_required"]} for r in rows]},indent=2))
 
 if __name__=="__main__":
     main()
