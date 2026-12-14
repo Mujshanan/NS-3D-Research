@@ -71,3 +71,14 @@ jobs:
           path: |
             results/raw/NS3D-T04-E01.json
             results/raw/NS3D-T04-E01.json.sha256
+
+      - name: Execute and archive NS2D-T03-E20 finite-horizon cutoff matrix
+        run: python experiments/NS2D-T03-E20/run_experiment.py
+      - name: Upload NS2D-T03-E20 raw matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS2D-T03-E20-finite-horizon-cutoff
+          path: |
+            results/raw/NS2D-T03-E20.json
+            results/raw/NS2D-T03-E20.json.sha256
+            results/raw/NS2D-T03-E20-summary.csv
