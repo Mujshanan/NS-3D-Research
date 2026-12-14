@@ -24,6 +24,8 @@ jobs:
         run: pytest -q tests/test_rips_e21e.py
       - name: Execute E21-E
         run: python experiments/RIPS-E21-E/run_experiment.py
+      - name: Run exploratory initial-gap supplement
+        run: python experiments/RIPS-E21-E/analyze_initial_gap_supplement.py
       - name: Validate output contract and digest
         run: |
           python - <<'PY'
@@ -34,6 +36,11 @@ jobs:
           assert data["outcome_count"] == 4536
           assert len(data["rows"]) == 4536
           assert len({r["pair_id"] for r in data["rows"]}) == 24
+          supplement=json.loads((root/"RIPS-E21-E-initial-gap-supplement.json").read_text())
+          assert supplement["outcome_count"] == 4536
+          assert len(supplement["rows"]) == 4536
+          supplement_digest=hashlib.sha256((root/"RIPS-E21-E-initial-gap-supplement.json").read_bytes()).hexdigest()
+          assert supplement_digest == (root/"RIPS-E21-E-initial-gap-supplement.json.sha256").read_text().split()[0]
           digest=hashlib.sha256((root/"RIPS-E21-E.json").read_bytes()).hexdigest()
           assert digest == (root/"RIPS-E21-E.json.sha256").read_text().split()[0]
           PY
@@ -45,5 +52,8 @@ jobs:
             results/raw/RIPS-E21-E.json.sha256
             results/raw/RIPS-E21-E-pair-phase.csv
             results/raw/RIPS-E21-E-ci-run.txt
+            results/raw/RIPS-E21-E-initial-gap-supplement.json
+            results/raw/RIPS-E21-E-initial-gap-supplement.json.sha256
+            results/raw/RIPS-E21-E-initial-gap-supplement.csv
           if-no-files-found: error
           retention-days: 90
