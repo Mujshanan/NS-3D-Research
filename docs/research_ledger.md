@@ -22,14 +22,15 @@ Last updated: 2026-12-14
 
 ## NS3D-T01 — new deterministic reconstruction protocol
 
-- **Classification:** NEW_RESULT candidate; implementation committed, execution pending.
+- **Classification:** NEW_RESULT; implementation and 18-case execution passed CI.
 - **Field:** seeded complex Gaussian coefficients projected onto k-perp on all nonzero integer wavevectors in [-2,2]^3; normalized; Hermitian negative modes.
 - **Triad definition:** P = sum over ordered (k,p,q) with k+p+q=0 of ω_k · S_p ω_q.
 - **Eight-way labels:** slots (ω_k, S_p, ω_q); L iff |wavevector| < cutoff, H otherwise.
 - **Configuration:** seeds 17,29; cutoffs 1.5,2.5,3.5; grid sizes 8,10,12; 18 total physical-space comparisons.
 - **Independent check:** physical-space evaluator samples u and ∇u, forms curl and symmetric gradient, then averages ω·Sω; it does not call the spectral partition evaluator.
 - **Aliasing condition:** with componentwise support K=2, cubic products have componentwise frequencies bounded by 3K=6; N>6 excludes nonzero multiples of N. N=8,10,12 are safe; N=6 is rejected at the Nyquist boundary.
-- **Claim boundary:** this finite deterministic matrix does not recover the historical numerical matrix or prove a continuum result. Numerical values and hash are to be added only after CI execution.
+- **Executed evidence:** Actions run #17 passed (28 tests); max spectral/physical discrepancy 3.169020601490047e-12; max divergence residual 3.907985046680551e-14; max partition-sum residual 3.367978261572297e-12. Raw JSON SHA-256: acc427d4d3404b11b30d0eb703d40faa6a4316f0f388432e16d39f4405d8ccd5; artifact ID 16791738079.
+- **Claim boundary:** this finite deterministic matrix does not recover the historical numerical matrix or prove a continuum result.
 
 ## NS3D-T02 — coefficient-level reconstruction
 
