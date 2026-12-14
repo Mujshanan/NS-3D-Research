@@ -327,7 +327,12 @@ def main() -> None:
     summary_path = out / "NS2D-T03-E20-summary.csv"
     import csv
     with summary_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(result["summaries"][0]))
+        # Phase-B validation adds fields after the summary rows are first created.
+        # Build a stable union so DictWriter accepts every emitted summary key.
+        fieldnames = list(dict.fromkeys(
+            key for row in result["summaries"] for key in row
+        ))
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(result["summaries"])
     print(json.dumps({
