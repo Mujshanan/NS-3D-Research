@@ -35,7 +35,7 @@ solver or a continuum theorem. The historical E15 run remains unrecovered.
 See [the T03 protocol](experiments/NS3D-T03/README.md) and
 [the predictive-sufficiency definitions](docs/predictive_sufficiency.md).
 
-## Quick start
+### NS2D-T03-E18 — 2D enstrophy-bound sharpness\nA separate finite-dimensional 2D Fourier–Galerkin study compares trajectories with identical retained low modes and equal-norm unresolved tails. It records finite-horizon enstrophy ambiguity and one timestep-refinement check; no continuum-attractor claim is made. See [the E18 protocol](experiments/NS2D-T03-E18/README.md).\n\n## Quick start
 ```bash
 python -m pip install -e ".[test]"
 pytest
