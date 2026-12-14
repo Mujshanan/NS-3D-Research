@@ -1,0 +1,92 @@
+{
+  "convention": "u(x)=sum_k U_k exp(i k dot x), 2pi-periodic cube, normalized spatial average",
+  "environment": {
+    "numpy": "2.4.6",
+    "python": "3.11.18"
+  },
+  "experiment": "NS3D-T02",
+  "interpretation": "New explicit Fourier realization matching historical invariants and phase law; original historical script/coefficient convention remain unrecovered.",
+  "physical_grid": [8, 8, 8],
+  "results": [
+    {
+      "absolute_discrepancy": 2.220446049250313e-16,
+      "physical_space": {
+        "P": 2.220446049250313e-16,
+        "divergence_max": 0.0,
+        "gradient_imaginary_max": 0.0,
+        "grid_size": 8,
+        "velocity_imaginary_max": 0.0
+      },
+      "spectral": {
+        "D2": 46.0,
+        "E1": 9.0,
+        "P": 0.0,
+        "P_imaginary_residual": 0.0
+      },
+      "theta": 0.0
+    },
+    {
+      "absolute_discrepancy": 4.440892098500626e-16,
+      "physical_space": {
+        "P": -0.8677674782351158,
+        "divergence_max": 0.0,
+        "gradient_imaginary_max": 0.0,
+        "grid_size": 8,
+        "velocity_imaginary_max": 0.0
+      },
+      "spectral": {
+        "D2": 46.0,
+        "E1": 9.0,
+        "P": -0.8677674782351162,
+        "P_imaginary_residual": 0.0
+      },
+      "theta": 0.4487989505128276
+    },
+    {
+      "absolute_discrepancy": 4.440892098500626e-16,
+      "physical_space": {
+        "P": -2.0000000000000004,
+        "divergence_max": 0.0,
+        "gradient_imaginary_max": 0.0,
+        "grid_size": 8,
+        "velocity_imaginary_max": 0.0
+      },
+      "spectral": {
+        "D2": 46.0,
+        "E1": 9.0,
+        "P": -2.0,
+        "P_imaginary_residual": 0.0
+      },
+      "theta": 1.5707963267948966
+    },
+    {
+      "absolute_discrepancy": 1.9915985002059197e-16,
+      "physical_space": {
+        "P": -4.440892098500626e-16,
+        "divergence_max": 0.0,
+        "gradient_imaginary_max": 0.0,
+        "grid_size": 8,
+        "velocity_imaginary_max": 0.0
+      },
+      "spectral": {
+        "D2": 46.0,
+        "E1": 9.0,
+        "P": -2.4492935982947064e-16,
+        "P_imaginary_residual": 0.0
+      },
+      "theta": 3.141592653589793
+    }
+  ],
+  "source_commit": "71ee48f87156318e6ea9e3ee21a5afed131b848d",
+  "source_sha256": {
+    "experiments/NS3D-T02/run_reconstruction.py": "a744d8b47977b36822bc1476133b6e402b3869f3efa2b94ce65d8e6659869481",
+    "src/ns3d/t02.py": "31b11b3e503fbb424d7f8b369a2571cd059347ffdfc57baa38522b8f1f1d66e8",
+    "src/ns3d/t02_physical.py": "79c2c97aa70196f3e0d339278967a2ccd3d13639ac6267202883ceace92cd5cf"
+  },
+  "status": "NEW_RESULT",
+  "timestamp_utc": "2026-12-14T17:49:15.057582+00:00",
+  "validation": {
+    "all_divergence_checks_below_1e-12": true,
+    "max_spectral_physical_discrepancy": 4.440892098500626e-16
+  }
+}
