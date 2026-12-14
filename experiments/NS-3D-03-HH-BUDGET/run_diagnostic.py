@@ -7,12 +7,15 @@ import numpy as np
 
 NU = 0.1
 ETA2_VALUES = (0.0,)
-CASES = (
-    (16, 2, 1.5, 20261214), (16, 3, 1.5, 20261215),
-    (24, 3, 1.5, 20261216), (24, 4, 2.5, 20261217),
-    (32, 4, 1.5, 20261218), (32, 4, 2.5, 20261219),
-    (32, 5, 2.5, 20261220), (32, 5, 3.5, 20261221),
+BASE_CONFIGS = (
+    (16, 2, 1.5), (16, 3, 1.5),
+    (24, 3, 1.5), (24, 4, 2.5),
+    (32, 4, 1.5), (32, 4, 2.5),
+    (32, 5, 2.5), (32, 5, 3.5),
 )
+SEEDS = tuple(range(20261214, 20261217))
+CASES = tuple((n, kmax, kc, seed)
+    for n, kmax, kc in BASE_CONFIGS for seed in SEEDS)
 
 def field(n, kmax, seed):
     rng = np.random.default_rng(seed)
@@ -106,6 +109,14 @@ def main():
         raise AssertionError(f"physical/triad mismatch {err} > {tol}")
     if residual>2e-10:
         raise AssertionError(f"field constraint/reality residual {residual}")
+    grouped = []
+    for n, kmax, kc in BASE_CONFIGS:
+        sample = [r["eta2_diagnostics"]["0.0"]["C_required"] for r in rows
+                  if (r["N"], r["KMAX"], r["KC"]) == (n, kmax, kc)]
+        grouped.append({"N":n,"KMAX":kmax,"KC":kc,"sample_count":len(sample),
+            "C_required_min":float(np.min(sample)),
+            "C_required_median":float(np.median(sample)),
+            "C_required_max":float(np.max(sample))})
     data={"experiment":"NS-3D-03",
         "title":"HH Budget Cutoff and Initial-Field Robustness",
         "classification":"NEW_FINITE_SAMPLE_DIAGNOSTIC",
@@ -117,6 +128,9 @@ def main():
         "nu":NU,"eta2_values":list(ETA2_VALUES),"case_count":len(rows),
         "max_full_physical_triad_abs_error":err,
         "max_field_constraint_or_reality_residual":residual,
+        "base_configuration_count":len(BASE_CONFIGS),
+        "independent_fields_per_configuration":len(SEEDS),
+        "configuration_summary_eta2_0":grouped,
         "cases":rows,"interpretation":"Finite-sample diagnostics only; no fitted constant or universal inequality.",
         "python":platform.python_version(),"numpy":np.__version__}
     out=Path("results/raw/NS-3D-03-hh-budget.json")
