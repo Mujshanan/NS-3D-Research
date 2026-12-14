@@ -61,15 +61,16 @@ def evaluate_pair(a,b,meta):
               "highpass_sampled_rms_normalized":rms(high_sample)/max(base,1e-30),
               "unresolved_spectral_energy_fraction":fraction,
             }
-            for key,value in values.items():
-                if value>maxima[key][0]: maxima[key]=(value,float(time))
-            if sensor>=maxima["sensor_rms_normalized"][0]:
+            sensor_normalized=sensor/max(base,1e-30)
+            if sensor_normalized>maxima["sensor_rms_normalized"][0]:
                 at_sensor_peak={
                   "time":float(time),
                   "lowpass_sampled_rms_normalized":rms(low_sample)/max(base,1e-30),
                   "highpass_sampled_rms_normalized":rms(high_sample)/max(base,1e-30),
-                  "sensor_sampled_rms_normalized":sensor/max(base,1e-30),
+                  "sensor_sampled_rms_normalized":sensor_normalized,
                 }
+            for key,value in values.items():
+                if value>maxima[key][0]: maxima[key]=(value,float(time))
         row={"pair_id":meta["pair_id"],"nu":meta["nu"],"seed":meta["seed"],
              "perturbation_level":meta["perturbation_level"],"sensor_count":count,
              "grid_side":m,"sample_count":len(ta)}
