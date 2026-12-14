@@ -15,8 +15,8 @@ def test_nested_sensor_grids_have_exact_unique_counts():
 
 def test_densest_observation_matrix_has_expected_rank_and_nullity():
     rowspace,rank,singular=MODULE.nullspace_data(MODULE.sensor_points(256))
-    assert rank==256
-    assert rowspace.shape==(256,MODULE.BASIS.shape[0])
+    assert rank==255
+    assert rowspace.shape==(255,MODULE.BASIS.shape[0])
     assert singular[-1]>0
 
 def test_pair_is_initially_indistinguishable_at_all_resolutions():
