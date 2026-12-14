@@ -212,7 +212,6 @@ def run():
         },
         "provenance":{
             "git_commit":os.environ.get("GITHUB_SHA","local-unrecorded"),
-            "github_run_id":os.environ.get("GITHUB_RUN_ID","local-unrecorded"),
             "python":platform.python_version(),"numpy":np.__version__,
         },
         "claim_boundary":"No continuum predictive-sufficiency theorem, global-attractor result, 3D regularity, or blow-up conclusion follows.",
@@ -225,6 +224,9 @@ def main():
     payload=json.dumps(result,indent=2,sort_keys=True)+"\n"
     path.write_text(payload,encoding="utf-8")
     digest=hashlib.sha256(payload.encode()).hexdigest()
+    (out/"RIPS-E21-C-ci-run.txt").write_text(
+        os.environ.get("GITHUB_RUN_ID","local-unrecorded")+"\n", encoding="utf-8"
+    )
     path.with_suffix(".json.sha256").write_text(f"{digest}  {path.name}\n",encoding="utf-8")
     for label,rows in (("baseline",result["baseline_rows"]),("refined",result["refined_rows"])):
         fields=list(dict.fromkeys(k for row in rows for k in row))
