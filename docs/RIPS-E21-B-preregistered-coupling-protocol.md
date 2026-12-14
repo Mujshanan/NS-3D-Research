@@ -11,7 +11,8 @@ The experiment is finite-dimensional, forced, periodic 2D vorticity Fourier–Ga
 ## 2. Primary predictive-sufficiency test
 
 - State grid: N=48, strict rectangular two-thirds dealiasing.
-- Observation: the same fixed 16-point 4x4 sensor operator as E21-A.
+- Observation: fixed 16-point 4x4 point-vorticity sensor array.
+- Baseline sensor coordinates: x=(1,13,25,37), y=(3,15,27,39), with Cartesian-product sensor locations.
 - Horizon: T=0.8.
 - Primary observable: the 16-component vorticity sensor vector, with Euclidean RMS distance.
 - Fixed normalization: the RMS of the common base-state vorticity at t=0, computed once per pair and held fixed for all times.
@@ -53,13 +54,13 @@ Use fresh deterministic seeds 101, 202, 303 for each of the two perturbation lev
 
 For numerical sensitivity, rerun a predeclared subset (seed 101, both viscosities, both amplitudes) with dt halved from 0.005 to 0.0025 and sample interval halved from 0.01 to 0.005. Compare primary D_sensor and J_8(T). Report relative changes; do not silently replace the baseline values.
 
-For geometry sensitivity, repeat the same 12-pair protocol with a second fixed 4x4 sensor grid, declared in code before execution. The second layout must be fixed across all pairs and must not be selected after inspecting outcomes. Report both layouts separately; do not pool them.
+For geometry sensitivity, use a second sensor layout fixed here before execution: x=(5,17,29,41), y=(7,19,31,43), again taking their Cartesian product. This is a periodic translation of the baseline array by four grid cells in each coordinate. Repeat the same 12-pair protocol and report both layouts separately; do not pool them.
 
 ## 6. Analysis plan
 
-- Publish all 12 pair-level outcomes, not only aggregates.
-- Report violation count and exact pair identifiers.
-- Report the association between J_8(T) and D_sensor descriptively (scatter/correlation); with 12 pairs this is exploratory, not a validated predictor.
+- Publish all 24 pair-level outcomes (12 per sensor layout), not only aggregates.
+- Report violation count and exact pair identifiers for each layout.
+- Report the association between J_8(T) and D_sensor descriptively (scatter/correlation); with 12 pairs per layout this is exploratory, not a validated predictor.
 - Compare baseline and timestep-refined outcomes.
 - Compare the two sensor layouts without claiming generality beyond those layouts.
 - Preserve raw JSON, CSV, SHA-256, code commit, environment, and CI run identifiers.
