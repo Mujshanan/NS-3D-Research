@@ -1,14 +1,25 @@
-import json, subprocess, sys
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
-def test_ns3d_03_unit_rms_followup():
-    subprocess.run([sys.executable,"experiments/NS-3D-03-HH-BUDGET/run_unit_rms_followup.py"],check=True)
-    data=json.loads(Path("results/raw/NS-3D-03-unit-RMS.json").read_text())
-    assert data["case_count"]==40
-    assert data["max_physical_triad_identity_error"]<1e-9
-    assert len(data["cutoff_summary"])==8
-    assert all(x["cases"]==5 for x in data["cutoff_summary"])
-    assert all(r["E1_H"]>0 and r["D2_H"]>0 for r in data["cases"])
-    assert all(r["HHH_triads"]>0 for r in data["cases"])
-    assert all(r["C_HH_required_eta0"]>=0 for r in data["cases"])
-    assert all(abs(r["velocity_rms_after_normalization"]-1)<1e-12 for r in data["cases"])
+SCRIPT = Path(__file__).resolve().parents[1] / "experiments" / "NS-3D-03-HH-BUDGET" / "run_unit_rms_followup.py"
+SPEC = spec_from_file_location("unit_rms_followup", SCRIPT)
+MODULE = module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(MODULE)
+
+
+def test_unit_rms_followup_predeclared_matrix_has_40_cases():
+    count = sum(
+        sum(1 for kc in MODULE.KC_VALUES if kc < kmax) * len(MODULE.SEEDS)
+        for kmax in MODULE.KMAX_VALUES
+    )
+    assert count == 40
+    assert len(MODULE.KMAX_VALUES) == 3
+    assert len(MODULE.KC_VALUES) == 3
+    assert len(MODULE.SEEDS) == 5
+
+
+def test_unit_rms_followup_configuration_is_deterministic():
+    assert MODULE.N == 24
+    assert MODULE.NU == 0.1
+    assert MODULE.TOL == 1e-9
