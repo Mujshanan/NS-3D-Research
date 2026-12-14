@@ -22,6 +22,9 @@ jobs:
         run: python -m pip install --upgrade numpy pytest
       - name: Acceptance tests
         run: pytest -q tests/test_rips_e21f.py
+      - name: Benchmark cached versus uncached pair construction
+        if: github.event_name == 'pull_request'
+        run: python experiments/RIPS-E21-F/benchmark_cache.py
       - name: Execute E21-F
         if: github.event_name == 'push'
         run: python experiments/RIPS-E21-F/run_experiment.py
