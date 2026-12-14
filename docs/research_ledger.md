@@ -175,3 +175,17 @@ This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish
 - **Interpretation:** the sampled maximum is a lower bound on the true all-pairs fiber supremum. A sampled violating pair refutes that cutoff for the tested pair; a passing sample does not certify the supremum. No qualifying K through 8 is right-censored, not proof that the true cutoff is infinite.
 - **Scale caveat:** the energy-dissipation proxy is not asserted to be the Kolmogorov wavenumber or the 2D enstrophy-cascade scale. Resolution/timestep refinement and a 2D-appropriate cascade scale remain follow-up work.
 - **Claim boundary:** no continuum/global-attractor certificate, asymptotic determining-modes theorem, viscosity-uniform estimate, or blow-up conclusion.
+
+
+### NS2D-T03-E20 — revised specification and two-phase protocol (2026-12-14)
+
+- **Definition:** finite-horizon observable determining cutoff conditional on a predeclared admissible set, observable metric/normalization, horizon, and tolerance. Exact extended limits are ordered: first T→∞ at fixed epsilon, then epsilon↓0. Both exist as extended limits by monotonicity and may be infinite.
+- **Relation to prior literature:** no convergence to Cheskidov–Dai–Kavlie (2018) is claimed. Their solution-dependent, time-dependent determining wavenumber is controlled in time average on the weak global attractor; E20 is a fixed-cutoff, worst-case pairwise finite-horizon observable diagnostic. Cheskidov–Peng (arXiv 2024; published 2026) is the updated time-averaged comparison target.
+- **Phase A:** deterministic discovery seeds 11, 23, 37; paired states agree exactly below K; Gaussian unresolved tails have equal prescribed L2 amplitude.
+- **Phase B:** fresh seeds 101, 202, 303 and three tail geometries (Gaussian, shell-concentrated, sparse) are evaluated at candidate cutoffs discovered in Phase A. Violations are counterexamples within the tested family; passing samples do not certify the all-pairs supremum.
+- **Admissible set:** generated finite-dimensional Galerkin paired initial states, not the global attractor.
+- **Observable metric:** full-state distance is the normalized L2 norm of the difference vorticity field. Scalar enstrophy and band-enstrophy differences use fixed pair-specific scales from t=0.
+- **2D scale diagnostics:** 99%-cumulative energy-spectrum and enstrophy-spectrum wavenumbers; high-mode energy and enstrophy fractions relative to K. No 3D Kolmogorov wavenumber is used.
+- **Monotonicity caveat:** exact D is monotone under nested projections. Since current sampled ensembles are independently generated for each K, empirical maxima need not be monotone; a nested-pair design is required for a strict empirical consistency check.
+- **Claim boundary:** finite-dimensional empirical diagnostic only; no upper bound on the all-pairs supremum, continuum/global-attractor certificate, asymptotic determining-modes theorem, viscosity-uniform estimate, or blow-up conclusion.
+- **Implementation:** `experiments/NS2D-T03-E20/run_experiment.py`; tests: `tests/test_ns2d_t03_e20.py`; protocol: `experiments/NS2D-T03-E20/README.md`. Exact-head Actions verification remains to be checked.
