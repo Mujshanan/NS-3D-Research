@@ -1,8 +1,7 @@
 """NS3D-T01: explicit eight-way ordered Fourier-triad partition.
 
-This is a new, deterministic reconstruction protocol, not recovery of the
-historical Deepnote coefficient serialization. The field is a real,
-divergence-free trigonometric polynomial on the 2π-periodic cube.
+This is a new deterministic reconstruction, not recovery of the historical
+Deepnote coefficient serialization.
 """
 from __future__ import annotations
 
@@ -21,8 +20,7 @@ def deterministic_field(seed: int, max_component: int = 2):
     for k in itertools.product(range(-max_component, max_component + 1), repeat=3):
         if k == (0, 0, 0):
             continue
-        first = next(value for value in k if value != 0)
-        if first < 0:
+        if next(value for value in k if value != 0) < 0:
             continue
         kv = np.asarray(k, dtype=float)
         raw = rng.normal(size=3) + 1j * rng.normal(size=3)
@@ -42,13 +40,19 @@ def _derived_modes(velocity):
     return omega, strain
 
 
+def _closed_ordered_triples(modes):
+    """Yield ordered (k,p,q) with k+p+q=0 using pair lookup."""
+    mode_set = set(modes)
+    for p, q in itertools.product(modes, repeat=2):
+        k = tuple(-p[i] - q[i] for i in range(3))
+        if k in mode_set:
+            yield k, p, q
+
+
 def _ordered_triad_sum(velocity, omega, strain):
-    """Unpartitioned convolution, kept separate as a completeness oracle."""
     total = 0.0j
-    modes = tuple(velocity)
-    for k, p, q in itertools.product(modes, repeat=3):
-        if all(k[i] + p[i] + q[i] == 0 for i in range(3)):
-            total += np.dot(omega[k], strain[p] @ omega[q])
+    for k, p, q in _closed_ordered_triples(tuple(velocity)):
+        total += np.dot(omega[k], strain[p] @ omega[q])
     return total
 
 
@@ -58,10 +62,7 @@ def triad_partition(velocity, cutoff: float):
         raise ValueError("cutoff must be positive")
     omega, strain = _derived_modes(velocity)
     result = {name: 0.0j for name in GROUPS}
-    modes = tuple(velocity)
-    for k, p, q in itertools.product(modes, repeat=3):
-        if not all(k[i] + p[i] + q[i] == 0 for i in range(3)):
-            continue
+    for k, p, q in _closed_ordered_triples(tuple(velocity)):
         label = "".join(
             "L" if np.linalg.norm(mode) < cutoff else "H"
             for mode in (k, p, q)
