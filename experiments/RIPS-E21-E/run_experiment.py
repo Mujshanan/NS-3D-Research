@@ -174,7 +174,7 @@ def main():
         writer=csv.DictWriter(f,fieldnames=fields); writer.writeheader(); writer.writerows(result["rows"])
     print(json.dumps({"experiment":result["experiment"],"pairs":24,
       "phase_layouts_per_pair":result["configuration"]["phase_layouts_per_pair"],
-      "outcomes":len(result["rows"]),"zero_phase":zero_phase_checks if False else result["zero_phase_reconstruction"],
+      "outcomes":len(result["rows"]),"zero_phase":result["zero_phase_reconstruction"],
       "sha256":digest},indent=2))
 
 if __name__=="__main__": main()
