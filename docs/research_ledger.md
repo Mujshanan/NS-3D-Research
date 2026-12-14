@@ -103,3 +103,89 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Enrichment:** verifies that appended features preserve the base coordinates and that the exact matched-pair set is a subset; this finite-data monotonicity check does not prove the selected enrichment meets a target error.
 - **Historical E15:** still HISTORICAL_REPORTED / UNRECOVERED. The last recorded status was running; the original observation times, initial states, observable definitions, solver settings, and raw trajectories are missing.
 - **Claim boundary:** the utility is not a Navier–Stokes solver, does not reconstruct E15, and does not prove a PDE predictive-sufficiency theorem.
+
+
+## NS-3D-02 — independent triad partition and snapshot enstrophy diagnostics
+
+- **Source provenance:** the implementation was supplied in conversation from the former Deepnote notebook and preserved at `recovery/NS-3D-02-independent-triad-partition.py`. Original Deepnote execution output and runtime metadata remain unrecovered.
+- **New execution classification:** `NEW_INDEPENDENT_EXECUTION_OF_RECOVERED_SOURCE`; this is not an original Deepnote output.
+- **Configuration:** N=24, KMAX=3, KC=1.5, seed=20261205, nu=0.1; 122 nonzero supported modes.
+- **Physical/Fourier identity:** P_phys=1.7146801751722106e-5; P_triad=1.7146801751722356e-5; absolute discrepancy=2.507217523872729e-19.
+- **Aggregation identities:** eight-to-six discrepancy=6.776263578034403e-21; six-to-four discrepancy=0.
+- **Constraint/reality checks:** Hermitian residual=0; divergence residual=1.734723475976807e-18; imaginary residual=9.926167350636332e-22.
+- **Snapshot diagnostics:** E1=0.03754658948089765; D2=0.5014746384046624; |P|/(nu D2)=0.00034192759590537014.
+- **Raw output:** `results/raw/NS-3D-02-reconstruction.json`.
+- **Tests:** `tests/test_ns3d_02_recovery.py` checks physical/Fourier agreement and the two aggregation identities. The source-level numerical checks were independently executed during reconstruction; CI for the final PR head must be confirmed separately.
+- **Critical limitation:** the code does not evolve the field or compute dE1/dt. It therefore does not test the conditional enstrophy budget suggested by the experiment title; it only reports a one-time snapshot ratio. A budget test requires a specified evolution and a consistent time derivative.
+- **Claim boundary:** one finite-dimensional seeded field and one cutoff; no universal pathway inequality, regularity criterion, or blow-up conclusion.
+
+
+## NS-3D-03 — HHH budget cutoff and initial-field robustness
+
+- **Classification:** NEW_FINITE_SAMPLE_DIAGNOSTIC. The run tests 24 independent seeded real Gaussian initial fields: three seeds for each of eight fixed (N, KMAX, KC) configurations.
+- **Field construction:** real physical-space Gaussian samples; Fourier Leray projection; zero mean; spherical support 0<|k|<=KMAX. High modes satisfy |k|>KC. The aliasing guard N>3*KMAX is enforced for the cubic mean/triad identity.
+- **Independent production check:** physical-space <omega·S omega> compared against the complete ordered Fourier triad sum for every field. Maximum absolute discrepancy: 1.0733601507606494e-17.
+- **Coefficient definition:** for eta_2=0 only, C_required = nu^3 |P_HHH|/(E1_H^2 E1), with E1_H=0.5 sum_H |omega_hat|^2 and D2_H=sum_H |k|^2 |omega_hat|^2. No coefficient was fitted. Positive eta_2 values were not tested in this run.
+- **Global sample maximum:** C_required=0.040967567359999575, attained in the (N=16, KMAX=2, KC=1.5) configuration. This configuration's three-seed range was 0.001641582321244721 to 0.040967567359999575, with median 0.019139613232387057.
+- **Per-configuration sample ranges (min / median / max):**
+
+| N | KMAX | KC | C_required range |
+|---:|---:|---:|---:|
+| 16 | 2 | 1.5 | 0.00164158 / 0.0191396 / 0.0409676 |
+| 16 | 3 | 1.5 | 0.000089686 / 0.000164784 / 0.000231647 |
+| 24 | 3 | 1.5 | 0.0000622806 / 0.000306536 / 0.00123164 |
+| 24 | 4 | 2.5 | 0.00000301318 / 0.00000965102 / 0.0000849156 |
+| 32 | 4 | 1.5 | 0.000275980 / 0.000683786 / 0.000963040 |
+| 32 | 4 | 2.5 | 0.000100386 / 0.000358479 / 0.000461283 |
+| 32 | 5 | 2.5 | 0.0000118436 / 0.0000661847 / 0.0000910258 |
+| 32 | 5 | 3.5 | 0.0000113796 / 0.0000179824 / 0.0000406041 |
+
+- **Execution:** GitHub Actions run #53 passed on commit c1d539948df23d373f507cc178167415fcd20bac; 38 pytest tests passed. The NS-3D-03 runner and raw JSON archive steps both succeeded. Run: https://github.com/Mujshanan/NS-3D-Research/actions/runs/49358123466
+- **Raw output:** results/raw/NS-3D-03-hh-budget.json; SHA-256 b4da6a73e2d3c637d7b305cc580e37298450093c1fc2c9979d4b779db8c03ba5. Actions artifact ID 16793946048.
+
+### Interpretation / claim boundary
+
+The full physical/Fourier identity closes to roundoff for all 24 fields. The required coefficient varies materially across cutoffs/resolutions and, especially, across initial fields at fixed configuration. In the lowest-band configuration (16,2,1.5), the three values span a factor of about 25. This is a warning that the normalized HHH term can be sensitive to the initial field and to small E1_H denominators; it is not evidence for a stable universal coefficient.
+
+This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish a uniform C_HH, or prove the proposed inequality beyond the tautological sample-wise threshold calculation. More fields, amplitude/shape stratification, and a prespecified nonzero eta_2 study are needed before drawing stronger conclusions. No continuum regularity, blow-up, or global-regularity claim follows.
+
+
+## NS3D-T04-E01 — exact inviscid swirl–stretch Euler benchmark
+
+- **Classification:** `EXACT_CONTINUUM_EULER_BENCHMARK`. This is an analytical continuum solution with a numerical residual implementation; it is not a Galerkin turbulence experiment.
+- **Velocity:** (u_r=-ar/2), (u_\theta=\Omega e^{at}r), (u_z=az), with (a>0).
+- **Exact vorticity and stretching:** (\omega=2\Omega e^{at}e_z), (D_t\omega=a\omega=(\omega\cdot\nabla)u), and (\omega\cdot(\omega\cdot\nabla)u=a|\omega|^2).
+- **Pressure:** (p=\rho\Omega^2e^{2at}r^2/2-\rho a^2r^2/8-\rho a^2z^2/2+C(t)).
+- **Particle path:** (r=r_0e^{-at/2}), (z=z_0e^{at}); particle-following (u_\theta^2/r=\Omega^2r_0e^{3at/2}). At fixed Eulerian radius (r_0), the field value is (\Omega^2r_0e^{2at}). Evaluating at the particle's current radius gives the same instantaneous value, as it must.
+- **Implementation:** `experiments/NS3D-T04-E01/run_verification.py`; tests: `tests/test_ns3d_t04_e01.py`; protocol: `experiments/NS3D-T04-E01/README.md`.
+- **Checks encoded:** cylindrical divergence; radial, azimuthal, and axial Euler momentum residuals against the pressure gradient; material vorticity transport versus stretching; enstrophy-production identity; particle trajectory and fixed-radius comparison.
+- **Raw output:** `results/raw/NS3D-T04-E01.json`, with SHA-256 sidecar; GitHub Actions archives both.
+- **Verification status:** implementation committed to the recovery branch; CI result pending. Do not describe the numerical runner as passed until the exact head commit's workflow is successful.
+- **Claim boundary:** the exact field is smooth for every finite time. No viscosity, turbulence, Galerkin truncation, finite-time singularity, or general 3D regularity conclusion is involved.
+
+
+## NS2D-T03-E20 — finite-horizon observable cutoff matrix
+
+- **Classification:** `FINITE_DIMENSIONAL_EMPIRICAL_FIBER_DIAGNOSTIC`; implementation and CI execution status must be read from the exact branch-head workflow.
+- **Model:** forced 2D periodic vorticity Fourier–Galerkin system, N=48, strict rectangular 2/3 dealiasing, RK4 with dt=0.005.
+- **Matrix:** viscosities 0.20, 0.10, 0.05, 0.025; horizons 0.2, 0.4, 0.8, 1.6; cutoffs K=1,...,8; tolerances 0.05, 0.10, 0.20; seeds 11, 23, 37.
+- **Fiber construction:** for each (nu,K,seed), the two initial fields share every retained Fourier coefficient at |k|<=K; independent high-mode tails are normalized to equal initial L2 amplitude. Low-mode mismatch is checked numerically.
+- **Observables:** normalized full-state vorticity L2 distance (the norm of the difference field, not the difference of field norms), enstrophy, and two spectral-band enstrophies. Scalar metrics use fixed pair-specific normalization scales computed at t=0.
+- **Output:** per-pair/per-horizon sampled maxima, empirical qualifying cutoff for each tolerance, 99%-cumulative vorticity-spectrum wavenumber, and a dimensional energy-dissipation proxy. Raw JSON, SHA-256 sidecar, and summary CSV are archived by Actions.
+- **Interpretation:** the sampled maximum is a lower bound on the true all-pairs fiber supremum. A sampled violating pair refutes that cutoff for the tested pair; a passing sample does not certify the supremum. No qualifying K through 8 is right-censored, not proof that the true cutoff is infinite.
+- **Scale caveat:** the energy-dissipation proxy is not asserted to be the Kolmogorov wavenumber or the 2D enstrophy-cascade scale. Resolution/timestep refinement and a 2D-appropriate cascade scale remain follow-up work.
+- **Claim boundary:** no continuum/global-attractor certificate, asymptotic determining-modes theorem, viscosity-uniform estimate, or blow-up conclusion.
+
+
+### NS2D-T03-E20 — revised specification and two-phase protocol (2026-12-14)
+
+- **Definition:** finite-horizon observable determining cutoff conditional on a predeclared admissible set, observable metric/normalization, horizon, and tolerance. Exact extended limits are ordered: first T→∞ at fixed epsilon, then epsilon↓0. Both exist as extended limits by monotonicity and may be infinite.
+- **Relation to prior literature:** no convergence to Cheskidov–Dai–Kavlie (2018) is claimed. Their solution-dependent, time-dependent determining wavenumber is controlled in time average on the weak global attractor; E20 is a fixed-cutoff, worst-case pairwise finite-horizon observable diagnostic. Cheskidov–Peng (arXiv 2024; published 2026) is the updated time-averaged comparison target.
+- **Phase A:** deterministic discovery seeds 11, 23, 37; paired states agree exactly below K; Gaussian unresolved tails have equal prescribed L2 amplitude.
+- **Phase B:** fresh seeds 101, 202, 303 and three tail geometries (Gaussian, shell-concentrated, sparse) are evaluated at candidate cutoffs discovered in Phase A. Violations are counterexamples within the tested family; passing samples do not certify the all-pairs supremum.
+- **Admissible set:** generated finite-dimensional Galerkin paired initial states, not the global attractor.
+- **Observable metric:** full-state distance is the normalized L2 norm of the difference vorticity field. Scalar enstrophy and band-enstrophy differences use fixed pair-specific scales from t=0.
+- **2D scale diagnostics:** 99%-cumulative energy-spectrum and enstrophy-spectrum wavenumbers; maximum-over-horizon high-mode energy and enstrophy fractions relative to K; endpoint spectra also report the 99%-cumulative energy/enstrophy wavenumbers. No 3D Kolmogorov wavenumber is used.
+- **Monotonicity caveat:** exact D is monotone under nested projections. Since current sampled ensembles are independently generated for each K, empirical maxima need not be monotone; a nested-pair design is required for a strict empirical consistency check.
+- **Claim boundary:** finite-dimensional empirical diagnostic only; no upper bound on the all-pairs supremum, continuum/global-attractor certificate, asymptotic determining-modes theorem, viscosity-uniform estimate, or blow-up conclusion.
+- **Implementation:** `experiments/NS2D-T03-E20/run_experiment.py`; tests: `tests/test_ns2d_t03_e20.py`; protocol: `experiments/NS2D-T03-E20/README.md`. Exact-head Actions verification remains to be checked.

@@ -32,3 +32,53 @@ jobs:
           path: |
             results/raw/NS3D-T01-reconstruction.json
             results/raw/NS3D-T01-reconstruction.json.sha256
+      - name: Execute and archive NS-3D-02 instantaneous enstrophy identity
+        run: python experiments/NS3D-T02-TRIAD-PARTITION/audit_enstrophy_identity.py
+      - name: Upload NS-3D-02 enstrophy identity
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS-3D-02-enstrophy-identity
+          path: results/raw/NS-3D-02-enstrophy-identity.json
+
+      - name: Execute and archive NS-3D-03 HH budget diagnostic
+        run: python experiments/NS-3D-03-HH-BUDGET/run_diagnostic.py
+      - name: Upload NS-3D-03 HH budget matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS-3D-03-hh-budget
+          path: |
+            results/raw/NS-3D-03-hh-budget.json
+            results/raw/NS-3D-03-hh-budget.json.sha256
+
+      - name: Execute and archive NS-3D-03 unit-RMS follow-up
+        run: python experiments/NS-3D-03-HH-BUDGET/run_unit_rms_followup.py
+      - name: Upload NS-3D-03 unit-RMS outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS-3D-03-unit-RMS-followup
+          path: |
+            results/raw/NS-3D-03-unit-RMS.json
+            results/raw/NS-3D-03-unit-RMS.json.sha256
+            results/raw/NS-3D-03-unit-RMS-cases.csv
+            results/raw/NS-3D-03-unit-RMS-summary.csv
+
+      - name: Execute and archive NS3D-T04-E01 exact Euler benchmark
+        run: python experiments/NS3D-T04-E01/run_verification.py
+      - name: Upload NS3D-T04-E01 raw verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS3D-T04-E01-exact-Euler-benchmark
+          path: |
+            results/raw/NS3D-T04-E01.json
+            results/raw/NS3D-T04-E01.json.sha256
+
+      - name: Execute and archive NS2D-T03-E20 finite-horizon cutoff matrix
+        run: python experiments/NS2D-T03-E20/run_experiment.py
+      - name: Upload NS2D-T03-E20 raw matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS2D-T03-E20-finite-horizon-cutoff
+          path: |
+            results/raw/NS2D-T03-E20.json
+            results/raw/NS2D-T03-E20.json.sha256
+            results/raw/NS2D-T03-E20-summary.csv
