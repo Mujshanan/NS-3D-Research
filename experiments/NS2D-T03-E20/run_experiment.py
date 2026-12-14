@@ -65,18 +65,34 @@ def rk4_step(z: np.ndarray, nu: float) -> np.ndarray:
     return DEALIAS * out
 
 
-def initial_pair(k: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    rng = np.random.default_rng(seed)
-    common = np.fft.fft2(rng.standard_normal((N, N)))
-    common *= low_mask(k)
-    tails = []
-    for _ in range(2):
+def _tail(rng: np.random.Generator, k: int, style: str) -> np.ndarray:
+    allowed = DEALIAS & (~low_mask(k))
+    if style == "gaussian":
         h = np.fft.fft2(rng.standard_normal((N, N)))
-        h *= DEALIAS & (~low_mask(k))
-        # Equalize unresolved enstrophy to avoid trivial amplitude imbalance.
-        nrm = spectral_norm(h)
-        tails.append(h * (0.20 / max(nrm, 1e-14)))
-    # Shared laminar Kolmogorov component is added identically to both states.
+        h *= allowed
+    elif style == "single_shell":
+        shell = allowed & (np.sqrt(K2) >= k + 1) & (np.sqrt(K2) < k + 2)
+        h = np.zeros((N, N), dtype=complex)
+        h[shell] = 1.0
+        h = np.fft.ifft2(h).real
+        h = np.fft.fft2(h)
+    elif style == "sparse":
+        h = np.zeros((N, N), dtype=complex)
+        indices = np.argwhere(allowed)
+        if len(indices):
+            for i, j in indices[rng.choice(len(indices), size=min(8, len(indices)), replace=False)]:
+                h[i, j] = 1.0
+                h[(-i) % N, (-j) % N] = 1.0
+    else:
+        raise ValueError(f"unknown tail style: {style}")
+    h *= allowed
+    return h * (0.20 / max(spectral_norm(h), 1e-14))
+
+
+def initial_pair(k: int, seed: int, tail_style: str = "gaussian") -> tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    common = np.fft.fft2(rng.standard_normal((N, N))) * low_mask(k)
+    tails = [_tail(rng, k, tail_style), _tail(rng, k, tail_style)]
     y = 2*np.pi*np.arange(N)/N
     laminar = np.fft.fft2(-FORCE/0.10 * np.cos(y)[None, :] * np.ones((N, 1)))
     a, b = common + tails[0] + laminar, common + tails[1] + laminar
@@ -94,19 +110,27 @@ def observables(z: np.ndarray) -> dict[str, float]:
     return {"enstrophy": enstrophy, **bands}
 
 
-def dissipation_proxies(z: np.ndarray, nu: float) -> dict[str, float]:
-    power = np.abs(z)**2
+def dissipation_proxies(z: np.ndarray, cutoff: int) -> dict[str, float]:
     radial = np.sqrt(K2)
-    order = np.argsort(radial.ravel())
-    cumulative = np.cumsum(power.ravel()[order])
-    total = float(cumulative[-1]) if cumulative.size else 0.0
-    k99 = float(radial.ravel()[order[min(
-        int(np.searchsorted(cumulative, 0.99*total)), len(order)-1)]]) if total else 0.0
-    enstrophy = 0.5*float(np.sum(power)/N**4)
-    dissipation_rate = 2.0*nu*enstrophy
-    kappa_kolmogorov_proxy = (dissipation_rate/nu**3)**0.25 if dissipation_rate > 0 else 0.0
-    return {"k99_vorticity_spectrum": k99,
-            "kappa_energy_dissipation_proxy": float(kappa_kolmogorov_proxy)}
+    enstrophy_spectrum = np.abs(z)**2
+    energy_spectrum = enstrophy_spectrum / K2SAFE
+    def k99(power: np.ndarray) -> float:
+        order = np.argsort(radial.ravel())
+        cumulative = np.cumsum(power.ravel()[order])
+        total = float(cumulative[-1]) if cumulative.size else 0.0
+        return float(radial.ravel()[order[min(
+            int(np.searchsorted(cumulative, 0.99*total)), len(order)-1)]]) if total else 0.0
+    high = DEALIAS & (~low_mask(cutoff))
+    total_z = float(np.sum(enstrophy_spectrum)/N**4)
+    total_e = float(np.sum(energy_spectrum)/N**4)
+    high_z = float(np.sum(enstrophy_spectrum[high])/N**4)
+    high_e = float(np.sum(energy_spectrum[high])/N**4)
+    return {
+        "k99_energy_spectrum": k99(energy_spectrum),
+        "k99_enstrophy_spectrum": k99(enstrophy_spectrum),
+        "high_mode_enstrophy_fraction": high_z/max(total_z, 1e-14),
+        "high_mode_energy_fraction": high_e/max(total_e, 1e-14),
+    }
 
 
 def integrate(z: np.ndarray, nu: float, max_t: float) -> list[tuple[float, np.ndarray]]:
@@ -157,7 +181,7 @@ def run() -> dict:
                         "nu": nu, "T": horizon, "K": k, "seed": seed,
                         "low_fiber_gap": low_gap,
                         **{f"D_sample_{name}": value for name, value in maxima.items()},
-                        **dissipation_proxies(last_a, nu),
+                        **dissipation_proxies(last_a, k),
                     })
     summaries = []
     for nu in NU_VALUES:
