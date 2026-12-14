@@ -1,39 +1,73 @@
 # NS3D-T02 — Phase insufficiency counterexample
 
 ## Question
-Do the two recorded scalar diagnostics (E_1) and (D_2) determine the
-instantaneous stretching value within the tested finite-dimensional triad
+
+Do the two scalar diagnostics \(E_1\) and \(D_2\) determine instantaneous
+vorticity stretching within this finite-dimensional, divergence-free Fourier
 family?
 
-## Historical analytical record
-The prior research ledger reports the triad wavevectors
-[
-a=(1,0,0),\quad b=(0,1,1),\quad c=(-1,-1,-1),
-]
-with phase law
-[
-E_1=9,\qquad D_2=46,\qquad P(\theta)=-2\sin\theta.
-]
-Thus the canonical phase values are (P(0)=0), (P(\pi/2)=-2), and
-(P(\pi)=0), while (E_1,D_2) remain fixed.
+## Fourier convention and explicit realization
 
-## Reconstruction status
-- The analytical phase law is encoded and tested in `src/ns3d/t02.py`.
-- The historical record says an independent (8^3) physical-space quadrature
-  returned (P=-2) at (\theta=\pi/2).
-- The original Fourier coefficient convention, complete velocity/vorticity
-  coefficients, and raw quadrature script are not currently recovered.
-- Therefore the physical-space check is **historically reported, not yet
-  independently reproduced** in this repository.
+Use the \(2\pi\)-periodic cube and the convention
 
-## Required next step
-Recover or re-derive the exact real/complex Fourier coefficient convention
-from the original derivation before implementing a second, independent
-physical-space evaluation. The physical-space implementation must not call
-the analytical `stretching()` function.
+\[
+u(x)=\sum_{k\in K} U_k e^{i k\cdot x},
+\qquad U_{-k}=\overline{U_k}.
+\]
+
+The three positive-mode wavevectors and velocity coefficients are
+
+\[
+\begin{array}{c|c}
+k & U_k(\theta)\\\hline
+(1,0,0) & e^{i\theta}(0,1,0)\\
+(0,1,1) & (1,0,0)\\
+(-1,-1,-1) & (1,-1,0)
+\end{array}
+\]
+
+with negative-mode coefficients fixed by Hermitian conjugacy. Each mode is
+divergence-free because \(k\cdot U_k=0\). The phase is applied only to the
+\((1,0,0)\) mode.
+
+For
+\[
+E_1=\frac12\langle|\omega|^2\rangle,\quad
+D_2=\langle|\nabla\omega|^2\rangle,\quad
+P=\langle\omega\cdot S\omega\rangle,\quad
+S=\frac12(\nabla u+\nabla u^T),
+\]
+the three positive modes have squared vorticity amplitudes \(1,2,6\) and
+squared wave numbers \(1,2,3\). Therefore
+\[
+E_1=1+2+6=9,\qquad
+D_2=2(1\cdot1+2\cdot2+3\cdot6)=46.
+\]
+A direct Fourier convolution sum gives
+\[
+P(\theta)=-2\sin\theta.
+\]
+
+This coefficient-level construction is an explicit new realization of the
+historically reported wavevectors, invariants, and phase law. The original
+historical script and its coefficient serialization remain unrecovered; this
+work is therefore not labelled a byte-for-byte or source-level reproduction.
+
+## Independent numerical check
+
+- src/ns3d/t02.py evaluates the Fourier convolution sum for
+  \(\langle\omega\cdot S\omega\rangle\).
+- src/ns3d/t02_physical.py independently samples \(u\) and its derivatives on
+  an \(8^3\) periodic grid, forms curl and strain in physical space, and
+  averages \(\omega\cdot S\omega\). It does not call the Fourier stretching
+  evaluator.
+- experiments/NS3D-T02/run_reconstruction.py records environment metadata,
+  source-file hashes, numerical outputs, and a SHA-256 digest under results/raw/.
+- Run with python experiments/NS3D-T02/run_reconstruction.py.
 
 ## Claim boundary
-A successful finite-dimensional counterexample shows that these two recorded
-scalar diagnostics do not determine instantaneous stretching in this tested
-class. It is not a theorem about all Navier–Stokes states, and it is not a
-regularity or blow-up result.
+
+The result is a finite-dimensional counterexample to the sufficiency of
+\((E_1,D_2)\) for the instantaneous stretching target in this tested class.
+It is not a theorem about all Navier–Stokes states, future-time prediction,
+regularity, or blow-up.
