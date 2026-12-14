@@ -49,3 +49,15 @@ jobs:
           path: |
             results/raw/NS-3D-03-hh-budget.json
             results/raw/NS-3D-03-hh-budget.json.sha256
+
+      - name: Execute and archive NS-3D-03 unit-RMS follow-up
+        run: python experiments/NS-3D-03-HH-BUDGET/run_unit_rms_followup.py
+      - name: Upload NS-3D-03 unit-RMS outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS-3D-03-unit-RMS-followup
+          path: |
+            results/raw/NS-3D-03-unit-RMS.json
+            results/raw/NS-3D-03-unit-RMS.json.sha256
+            results/raw/NS-3D-03-unit-RMS-cases.csv
+            results/raw/NS-3D-03-unit-RMS-summary.csv
