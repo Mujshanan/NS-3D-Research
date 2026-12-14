@@ -31,9 +31,10 @@ cylindrical material acceleration.
 
 For a particle starting at (r0,z0),
 `r=r0*exp(-a*t/2)` and `z=z0*exp(a*t)`. Thus its centrifugal-equivalent
-quantity is `u_theta^2/r = Omega^2*r0*exp(3*a*t/2)`. At a fixed Eulerian
-radius, the same spatial quantity is `Omega^2*exp(2*a*t)*r`; the two
-evaluations must not be conflated.
+quantity is `u_theta^2/r = Omega^2*r0*exp(3*a*t/2)`. At the fixed Eulerian radius `r=r0`, it is `Omega^2*r0*exp(2*a*t)`.
+The fixed-radius and particle-following values therefore have different
+time exponents; evaluating the Eulerian field at the particle current radius
+would, correctly, give the same instantaneous value.
 
 ## Verification implementation
 
