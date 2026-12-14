@@ -1,0 +1,48 @@
+name: RIPS-E21-E sensor-grid phase-shift audit
+on:
+  push:
+    branches: [research/rips-e21e-sensor-grid-phase-shift]
+  pull_request:
+    branches: [research/rips-e21d-spatial-aliasing-audit]
+    paths:
+      - "experiments/RIPS-E21-E/**"
+      - "tests/test_rips_e21e.py"
+      - "docs/RIPS-E21-E-preregistered-phase-shift-protocol.md"
+      - ".github/workflows/rips-e21e.yml"
+jobs:
+  e21e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numerical dependencies
+        run: python -m pip install --upgrade numpy pytest
+      - name: Acceptance tests
+        run: pytest -q tests/test_rips_e21e.py
+      - name: Execute E21-E
+        run: python experiments/RIPS-E21-E/run_experiment.py
+      - name: Validate outputs and checksum
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root=Path("results/raw")
+          data=json.loads((root/"RIPS-E21-E.json").read_text())
+          assert len(data["rows"]) == 4536
+          assert len({r["pair_id"] for r in data["rows"]}) == 24
+          digest=hashlib.sha256((root/"RIPS-E21-E.json").read_bytes()).hexdigest()
+          assert digest == (root/"RIPS-E21-E.json.sha256").read_text().split()[0]
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RIPS-E21-E
+          path: |
+            results/raw/RIPS-E21-E.json
+            results/raw/RIPS-E21-E.json.sha256
+            results/raw/RIPS-E21-E-phase-results.csv
+            results/raw/RIPS-E21-E-ci-run.txt
+          if-no-files-found: error
+          retention-days: 90
