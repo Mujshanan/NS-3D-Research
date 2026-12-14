@@ -51,5 +51,6 @@ jobs:
             results/raw/RIPS-E21-C.json.sha256
             results/raw/RIPS-E21-C-baseline.csv
             results/raw/RIPS-E21-C-refined.csv
+            results/raw/RIPS-E21-C-ci-run.txt
           if-no-files-found: error
           retention-days: 90
