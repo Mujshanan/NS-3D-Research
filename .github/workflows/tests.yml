@@ -32,3 +32,10 @@ jobs:
           path: |
             results/raw/NS3D-T01-reconstruction.json
             results/raw/NS3D-T01-reconstruction.json.sha256
+      - name: Execute and archive NS-3D-02 instantaneous enstrophy identity
+        run: python experiments/NS3D-T02-TRIAD-PARTITION/audit_enstrophy_identity.py
+      - name: Upload NS-3D-02 enstrophy identity
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS-3D-02-enstrophy-identity
+          path: results/raw/NS-3D-02-enstrophy-identity.json
