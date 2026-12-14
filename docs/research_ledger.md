@@ -103,3 +103,18 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Enrichment:** verifies that appended features preserve the base coordinates and that the exact matched-pair set is a subset; this finite-data monotonicity check does not prove the selected enrichment meets a target error.
 - **Historical E15:** still HISTORICAL_REPORTED / UNRECOVERED. The last recorded status was running; the original observation times, initial states, observable definitions, solver settings, and raw trajectories are missing.
 - **Claim boundary:** the utility is not a Navier–Stokes solver, does not reconstruct E15, and does not prove a PDE predictive-sufficiency theorem.
+
+
+## NS-3D-02 — independent triad partition and snapshot enstrophy diagnostics
+
+- **Source provenance:** the implementation was supplied in conversation from the former Deepnote notebook and preserved at `recovery/NS-3D-02-independent-triad-partition.py`. Original Deepnote execution output and runtime metadata remain unrecovered.
+- **New execution classification:** `NEW_INDEPENDENT_EXECUTION_OF_RECOVERED_SOURCE`; this is not an original Deepnote output.
+- **Configuration:** N=24, KMAX=3, KC=1.5, seed=20261205, nu=0.1; 122 nonzero supported modes.
+- **Physical/Fourier identity:** P_phys=1.7146801751722106e-5; P_triad=1.7146801751722356e-5; absolute discrepancy=2.507217523872729e-19.
+- **Aggregation identities:** eight-to-six discrepancy=6.776263578034403e-21; six-to-four discrepancy=0.
+- **Constraint/reality checks:** Hermitian residual=0; divergence residual=1.734723475976807e-18; imaginary residual=9.926167350636332e-22.
+- **Snapshot diagnostics:** E1=0.03754658948089765; D2=0.5014746384046624; |P|/(nu D2)=0.00034192759590537014.
+- **Raw output:** `results/raw/NS-3D-02-reconstruction.json`.
+- **Tests:** `tests/test_ns3d_02_recovery.py` checks physical/Fourier agreement and the two aggregation identities. The source-level numerical checks were independently executed during reconstruction; CI for the final PR head must be confirmed separately.
+- **Critical limitation:** the code does not evolve the field or compute dE1/dt. It therefore does not test the conditional enstrophy budget suggested by the experiment title; it only reports a one-time snapshot ratio. A budget test requires a specified evolution and a consistent time derivative.
+- **Claim boundary:** one finite-dimensional seeded field and one cutoff; no universal pathway inequality, regularity criterion, or blow-up conclusion.
