@@ -27,6 +27,14 @@ spectral/physical discrepancy 3.17e-12. This is not a recovery of the
 historical Deepnote artifacts. See
 [T01 protocol](experiments/NS3D-T01/README.md).
 
+### NS3D-T03 — predictive sufficiency
+A finite-sample diagnostic now measures future-observable spread among states
+with matching retained representations and checks the matched-pair monotonicity
+of representation enrichment. It is a data diagnostic, not a Navier–Stokes
+solver or a continuum theorem. The historical E15 run remains unrecovered.
+See [the T03 protocol](experiments/NS3D-T03/README.md) and
+[the predictive-sufficiency definitions](docs/predictive_sufficiency.md).
+
 ## Quick start
 ```bash
 python -m pip install -e ".[test]"

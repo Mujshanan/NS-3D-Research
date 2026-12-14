@@ -27,3 +27,9 @@
 - Keep historical 12/12 comparisons and the reported 2.740863092043355e-16 discrepancy separate from new-run counts and discrepancies.
 - Check the eight-bin sum against a separately evaluated unpartitioned triad sum, and check the total against a physical-space evaluator that does not call the spectral partition implementation.
 - For a cubic product with componentwise Fourier support K, require 3K < N before treating the sampled zero mode as alias-safe; explicitly reject the Nyquist boundary.
+
+## T03-specific rules
+- The historical E15 run is recorded as running with no recovered final output; do not infer its missing observation times, state vectors, or solver configuration.
+- A finite-sample predictive-diameter calculation is not a universal predictive-sufficiency theorem.
+- Report exact representation equality separately from positive-tolerance pairwise-neighborhood diagnostics; the latter is not transitive.
+- Enrichment monotonicity applies to exact matched-pair sets when the enriched representation preserves base coordinates unchanged. It does not prove that enrichment restores sufficiency at a target tolerance.
