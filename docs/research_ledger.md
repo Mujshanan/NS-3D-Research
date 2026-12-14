@@ -189,3 +189,29 @@ This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish
 - **Monotonicity caveat:** exact D is monotone under nested projections. Since current sampled ensembles are independently generated for each K, empirical maxima need not be monotone; a nested-pair design is required for a strict empirical consistency check.
 - **Claim boundary:** finite-dimensional empirical diagnostic only; no upper bound on the all-pairs supremum, continuum/global-attractor certificate, asymptotic determining-modes theorem, viscosity-uniform estimate, or blow-up conclusion.
 - **Implementation:** `experiments/NS2D-T03-E20/run_experiment.py`; tests: `tests/test_ns2d_t03_e20.py`; protocol: `experiments/NS2D-T03-E20/README.md`. Exact-head Actions verification remains to be checked.
+
+
+---
+
+## Verification addendum — 2026-12-14
+
+### NS2D-T03-E20 — exact-head execution verified
+
+- **Commit:** 58cfcac8da14c0e8d18f40d50fa779eb4bcce190.
+- **GitHub Actions run:** 49371752870; job 151946155566 completed successfully.
+- **Pytest:** passed.
+- **Execution:** Phase A generated 96 paired initial conditions; Phase B generated 117 fresh-seed/tail-geometry pairs; 192 summary rows were written.
+- **Archiving:** JSON, SHA-256 sidecar, and summary CSV uploaded as artifact NS2D-T03-E20-finite-horizon-cutoff (artifact ID 16799371955; ZIP SHA-256 120e199141b199860b45884c50978d94c303e25f3f18075a452d3247650ee92d).
+- **Interpretation:** this verifies implementation execution and artifact upload only. The finite-sample maxima remain lower bounds on the all-pairs fibre supremum; passing Phase B samples do not certify predictive sufficiency.
+
+### NS2D-T04-E01 — sparse-observation fibre non-uniqueness
+
+- **Classification:** FINITE_DIMENSIONAL_OBSERVATION_FIBRE_DIAGNOSTIC.
+- **Question:** can two distinct dealiased vorticity states have identical initial readings at a fixed sparse sensor array and subsequently develop different states or sensor readings under the same 2D Galerkin dynamics?
+- **Construction:** a real trigonometric basis spans the retained dealiased modes. An SVD of the 16-sensor evaluation matrix identifies its row space. Independent coefficient vectors are projected onto the numerical nullspace, producing distinct equal-RMS perturbations that vanish at every sensor. Both are added to the same base state.
+- **Matrix:** N=48; viscosities 0.10 and 0.05; horizon 0.8; seeds 11, 23, 37; perturbation amplitudes 10% and 20% of base RMS; 12 pairs.
+- **Metrics:** normalized full-state vorticity separation, normalized separation at the same sensors over time, and relative enstrophy separation.
+- **Tests:** sensor-matrix rank/nullity, initial sensor equality, nontrivial hidden-state separation, de-aliasing/zero mean, and short-trajectory metric generation.
+- **Outputs:** raw JSON, SHA-256 sidecar, and summary CSV; workflow archives all three.
+- **Claim boundary:** this tests one fixed sparse observation operator and a finite set of generated pairs. A future-separation witness refutes predictive sufficiency for that tested pair/operator/horizon/tolerance; passing pairs do not establish an all-pairs upper bound. No continuum, global-attractor, posterior-calibration, or 3D regularity claim follows.
+- **Verification status:** implementation and CI execution are pending the exact branch-head workflow result. Do not report numerical findings until the run completes and its outputs are inspected.

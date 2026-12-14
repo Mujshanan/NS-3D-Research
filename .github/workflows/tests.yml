@@ -82,3 +82,14 @@ jobs:
             results/raw/NS2D-T03-E20.json
             results/raw/NS2D-T03-E20.json.sha256
             results/raw/NS2D-T03-E20-summary.csv
+
+      - name: Execute and archive NS2D-T04-E01 observation-fibre experiment
+        run: python experiments/NS2D-T04-E01-observation-fibre/run_experiment.py
+      - name: Upload NS2D-T04-E01 observation-fibre outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS2D-T04-E01-observation-fibre
+          path: |
+            results/raw/NS2D-T04-E01-observation-fibre.json
+            results/raw/NS2D-T04-E01-observation-fibre.json.sha256
+            results/raw/NS2D-T04-E01-observation-fibre.csv
