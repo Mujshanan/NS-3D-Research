@@ -162,3 +162,16 @@ This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish
 - **Raw output:** `results/raw/NS3D-T04-E01.json`, with SHA-256 sidecar; GitHub Actions archives both.
 - **Verification status:** implementation committed to the recovery branch; CI result pending. Do not describe the numerical runner as passed until the exact head commit's workflow is successful.
 - **Claim boundary:** the exact field is smooth for every finite time. No viscosity, turbulence, Galerkin truncation, finite-time singularity, or general 3D regularity conclusion is involved.
+
+
+## NS2D-T03-E20 — finite-horizon observable cutoff matrix
+
+- **Classification:** `FINITE_DIMENSIONAL_EMPIRICAL_FIBER_DIAGNOSTIC`; implementation and CI execution status must be read from the exact branch-head workflow.
+- **Model:** forced 2D periodic vorticity Fourier–Galerkin system, N=48, strict rectangular 2/3 dealiasing, RK4 with dt=0.005.
+- **Matrix:** viscosities 0.20, 0.10, 0.05, 0.025; horizons 0.2, 0.4, 0.8, 1.6; cutoffs K=1,...,8; tolerances 0.05, 0.10, 0.20; seeds 11, 23, 37.
+- **Fiber construction:** for each (nu,K,seed), the two initial fields share every retained Fourier coefficient at |k|<=K; independent high-mode tails are normalized to equal initial L2 amplitude. Low-mode mismatch is checked numerically.
+- **Observables:** normalized full-state vorticity L2 distance (the norm of the difference field, not the difference of field norms), enstrophy, and two spectral-band enstrophies. Scalar metrics use fixed pair-specific normalization scales computed at t=0.
+- **Output:** per-pair/per-horizon sampled maxima, empirical qualifying cutoff for each tolerance, 99%-cumulative vorticity-spectrum wavenumber, and a dimensional energy-dissipation proxy. Raw JSON, SHA-256 sidecar, and summary CSV are archived by Actions.
+- **Interpretation:** the sampled maximum is a lower bound on the true all-pairs fiber supremum. A sampled violating pair refutes that cutoff for the tested pair; a passing sample does not certify the supremum. No qualifying K through 8 is right-censored, not proof that the true cutoff is infinite.
+- **Scale caveat:** the energy-dissipation proxy is not asserted to be the Kolmogorov wavenumber or the 2D enstrophy-cascade scale. Resolution/timestep refinement and a 2D-appropriate cascade scale remain follow-up work.
+- **Claim boundary:** no continuum/global-attractor certificate, asymptotic determining-modes theorem, viscosity-uniform estimate, or blow-up conclusion.
