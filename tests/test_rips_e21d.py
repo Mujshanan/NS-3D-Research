@@ -10,8 +10,8 @@ SPEC.loader.exec_module(MODULE)
 
 def test_sensor_resolution_contract_matches_e21c():
     assert MODULE.RESOLUTIONS=={4:16,8:64,16:256}
-    assert MODULE.E21C.sensor_points(16)<=MODULE.E21C.sensor_points(64)
-    assert MODULE.E21C.sensor_points(64)<=MODULE.E21C.sensor_points(256)
+    assert set(MODULE.E21C.sensor_points(16))<=set(MODULE.E21C.sensor_points(64))
+    assert set(MODULE.E21C.sensor_points(64))<=set(MODULE.E21C.sensor_points(256))
 
 def test_spectral_split_reconstructs_field():
     rng=np.random.default_rng(7)
