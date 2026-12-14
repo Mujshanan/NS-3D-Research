@@ -44,7 +44,7 @@ def test_material_and_eulerian_radius_evaluations_are_distinct():
     assert abs(p["centrifugal_material"] -
                p["centrifugal_material_exact"]) < 1e-12
     assert not np.isclose(p["centrifugal_material"],
-                          p["centrifugal_eulerian_same_radius"],
+                          p["centrifugal_eulerian_fixed_r0"],
                           rtol=1e-6, atol=1e-12)
 
 
