@@ -88,7 +88,7 @@ Both exponents are stronger than \(1/20\):
 
 Thus weakening both estimates to the common gain \(\varepsilon^{1/20}\) is legitimate at the level of exponents.
 
-**Dependency:** the \(m+33\) loss is not an unexplained constant introduced only in Theorem 8.1. Section 7.4.4–7.4.5 accounts for the derivative costs in the linear and quadratic reconstructions. The stated accounting gives a maximum of 25 derivatives in the listed path, below the chosen allowance \(q=33\). The additional margin is part of the common Sobolev bookkeeping.
+**Dependency:** the \(m+33\) loss is not an unexplained constant introduced only in Theorem 8.1. Section 7.4.4–7.4.5 accounts for the derivative costs in the linear and quadratic reconstructions. The stated accounting has two related bounds: the linear reconstruction uses \(1+3+3+4+2+1=14\) derivatives for decoding and the five correction rows, then a common ten-derivative shift, giving at most 24; the quadratic estimate separately records \(11+2+1+1+10=25\). Both are below the chosen allowance \(q=33\). The additional margin is part of the common Sobolev bookkeeping.
 
 ### 2.3 Localized estimates are separately required
 
