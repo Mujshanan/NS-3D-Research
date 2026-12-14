@@ -2,6 +2,7 @@
 from __future__ import annotations
 import csv, hashlib, importlib.util, json, os, platform
 from itertools import product
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
 
@@ -33,7 +34,7 @@ def layouts(side):
                     "x_indices":x,"y_indices":y,"sensors":sensors})
     return out
 
-def make_base(nu,seed):
+def _make_base_uncached(nu,seed):
     rng=np.random.default_rng(seed)
     common=np.fft.fft2(rng.standard_normal((N,N)))*E20.low_mask(4)
     y=2*np.pi*np.arange(N)/N
@@ -41,6 +42,41 @@ def make_base(nu,seed):
     base=E20.DEALIAS*(common+laminar)
     base[E20.ZERO]=0.0
     return base,E20.spectral_norm(base)
+
+@lru_cache(maxsize=None)
+def _cached_base(nu,seed):
+    base,base_rms=_make_base_uncached(nu,seed)
+    base.setflags(write=False)
+    return base,base_rms
+
+def make_base(nu,seed,use_cache=True):
+    return _cached_base(float(nu),int(seed)) if use_cache else _make_base_uncached(nu,seed)
+
+@lru_cache(maxsize=None)
+def _cached_observation_rowspace(side,dx,dy):
+    step=N//side
+    x=(dx+np.arange(side)*step)%N
+    y=(dy+np.arange(side)*step)%N
+    sensors=tuple((int(i),int(j)) for i in x for j in y)
+    A=E21C.observation_matrix(sensors)
+    _,singular,vh=np.linalg.svd(A,full_matrices=False)
+    rank=int(np.sum(singular>singular[0]*RANK_TOL))
+    rowspace=vh[:rank].copy()
+    rowspace.setflags(write=False)
+    sigma_min=float(singular[rank-1]) if rank else 0.0
+    return rowspace,rank,sigma_min
+
+def _observation_rowspace(layout,side,use_cache=True):
+    if use_cache:
+        return _cached_observation_rowspace(side,int(layout["dx"]),int(layout["dy"]))
+    A=E21C.observation_matrix(layout["sensors"])
+    _,singular,vh=np.linalg.svd(A,full_matrices=False)
+    rank=int(np.sum(singular>singular[0]*RANK_TOL))
+    return vh[:rank],rank,float(singular[rank-1]) if rank else 0.0
+
+def clear_caches():
+    _cached_base.cache_clear()
+    _cached_observation_rowspace.cache_clear()
 
 def project_perturbation(seed,target_rms,rowspace,sensors):
     rng=np.random.default_rng(seed)
@@ -57,12 +93,9 @@ def project_perturbation(seed,target_rms,rowspace,sensors):
         raise RuntimeError(f"phase nullspace residual {relative} exceeds tolerance")
     return field,relative
 
-def make_phase_pair(nu,seed,level,side,layout):
-    base,base_rms=make_base(nu,seed)
-    A=E21C.observation_matrix(layout["sensors"])
-    _,singular,vh=np.linalg.svd(A,full_matrices=False)
-    rank=int(np.sum(singular>singular[0]*RANK_TOL))
-    rowspace=vh[:rank]
+def make_phase_pair(nu,seed,level,side,layout,use_cache=True):
+    base,base_rms=make_base(nu,seed,use_cache=use_cache)
+    rowspace,rank,sigma_min=_observation_rowspace(layout,side,use_cache=use_cache)
     target=level*base_rms
     phase_index=layout["phase_index"]
     # Distinct, deterministic streams for each template, density and phase.
@@ -88,7 +121,7 @@ def make_phase_pair(nu,seed,level,side,layout):
       "phase_index":phase_index,"base_rms":base_rms,"target_perturbation_rms":target,
       "initial_sensor_mismatch_normalized":initial,"full_state_gap_normalized":full_gap,
       "observation_rank":rank,"observation_nullity":int(E21C.BASIS.shape[0]-rank),
-      "singular_value_min_retained":float(singular[rank-1]) if rank else 0.0,
+      "singular_value_min_retained":sigma_min,
       "p_null_residual_relative":pres,"q_null_residual_relative":qres,
       "p_seed":pseed,"q_seed":qseed}
     return a,b,meta
