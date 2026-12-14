@@ -87,12 +87,11 @@ def initial_pair(k: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
 def observables(z: np.ndarray) -> dict[str, float]:
     # Parseval-normalized spectral enstrophy and full-state vorticity L2.
     enstrophy = 0.5 * float(np.sum(np.abs(z)**2) / N**4)
-    full_l2 = spectral_norm(z)
     bands = {
-        "band_energy_1_3": 0.5*float(np.sum(np.abs(z[(np.sqrt(K2)>=1)&(np.sqrt(K2)<4)])**2)/N**4),
-        "band_energy_4_8": 0.5*float(np.sum(np.abs(z[(np.sqrt(K2)>=4)&(np.sqrt(K2)<9)])**2)/N**4),
+        "band_enstrophy_1_3": 0.5*float(np.sum(np.abs(z[(np.sqrt(K2)>=1)&(np.sqrt(K2)<4)])**2)/N**4),
+        "band_enstrophy_4_8": 0.5*float(np.sum(np.abs(z[(np.sqrt(K2)>=4)&(np.sqrt(K2)<9)])**2)/N**4),
     }
-    return {"full_state_l2": full_l2, "enstrophy": enstrophy, **bands}
+    return {"enstrophy": enstrophy, **bands}
 
 
 def dissipation_proxies(z: np.ndarray, nu: float) -> dict[str, float]:
@@ -133,23 +132,25 @@ def run() -> dict:
                     raise RuntimeError(f"low-mode fiber mismatch: {low_gap}")
                 ta, tb = integrate(a0, nu, max(HORIZONS)), integrate(b0, nu, max(HORIZONS))
                 pair_count += 1
+                initial_a, initial_b = observables(a0), observables(b0)
+                scalar_names = ("enstrophy", "band_enstrophy_1_3", "band_enstrophy_4_8")
+                fixed_scales = {
+                    name: max(0.5*(initial_a[name]+initial_b[name]), 1e-10)
+                    for name in scalar_names
+                }
                 for horizon in HORIZONS:
-                    obs_diffs = {name: [] for name in (
-                        "full_state_l2", "enstrophy", "band_energy_1_3", "band_energy_4_8")}
+                    obs_diffs = {name: [] for name in ("full_state_l2", *scalar_names)}
                     last_a = None
                     for (time_a, za), (time_b, zb) in zip(ta, tb):
                         if time_a > horizon + 1e-12:
                             break
                         oa, ob = observables(za), observables(zb)
-                        for name in obs_diffs:
-                            # Normalize scalar observables by pooled magnitude scale.
-                            if name == "full_state_l2":
-                                scale = max(oa[name], ob[name], 1e-12)
-                                delta = abs(oa[name]-ob[name])/scale
-                            else:
-                                scale = max(oa[name], ob[name], 1e-10)
-                                delta = abs(oa[name]-ob[name])/scale
-                            obs_diffs[name].append(float(delta))
+                        obs_diffs["full_state_l2"].append(
+                            spectral_norm(za-zb) /
+                            max(spectral_norm(a0), spectral_norm(b0), 1e-10))
+                        for name in scalar_names:
+                            obs_diffs[name].append(
+                                abs(oa[name]-ob[name]) / fixed_scales[name])
                         last_a = za
                     maxima = {name: max(vals) for name, vals in obs_diffs.items()}
                     rows.append({
@@ -163,7 +164,7 @@ def run() -> dict:
         for horizon in HORIZONS:
             subset = [r for r in rows if r["nu"] == nu and r["T"] == horizon]
             for observable in ("full_state_l2", "enstrophy",
-                               "band_energy_1_3", "band_energy_4_8"):
+                               "band_enstrophy_1_3", "band_enstrophy_4_8"):
                 for tol in TOLERANCES:
                     by_k = []
                     for k in CUTOFFS:
@@ -193,6 +194,10 @@ def run() -> dict:
             "seeds": list(SEEDS), "dt": DT, "sample_every_steps": SAMPLE_EVERY,
             "force_amplitude": FORCE,
         },
+        "observable_metric": (
+            "full-state distance is the normalized L2 norm of the difference field; "
+            "scalar observable differences use fixed pair-specific scales computed at t=0"
+        ),
         "initial_pair_contract": (
             "each pair shares all Fourier coefficients with |k|<=K; "
             "independent high-mode tails are separately normalized to equal L2 amplitude"
