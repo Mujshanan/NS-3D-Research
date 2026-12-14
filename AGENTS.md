@@ -20,3 +20,10 @@
 - The historical analytical record is (E_1=9), (D_2=46), and (P(\theta)=-2\sin\theta).
 - Verify the phase values at (0,\pi/2,\pi).
 - The original Fourier coefficient convention and raw physical-space quadrature script have not yet been recovered. Do not claim the independent physical-space check has been reproduced until that convention is reconstructed and the check is implemented independently.
+
+## T01-specific rules
+- The historical eight-way partition report does not preserve the original coefficient serialization or the exact low/high cutoff convention.
+- Any new reconstruction must state its coefficient family, ordered slot convention, and cutoff inequality explicitly.
+- Keep historical 12/12 comparisons and the reported 2.740863092043355e-16 discrepancy separate from new-run counts and discrepancies.
+- Check the eight-bin sum against a separately evaluated unpartitioned triad sum, and check the total against a physical-space evaluator that does not call the spectral partition implementation.
+- For a cubic product with componentwise Fourier support K, require 3K < N before treating the sampled zero mode as alias-safe; explicitly reject the Nyquist boundary.

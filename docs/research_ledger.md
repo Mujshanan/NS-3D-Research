@@ -15,7 +15,7 @@ Last updated: 2026-12-14
 
 | Experiment | Historical report | Current repository status |
 |---|---|---|
-| NS3D-T01 | Eight-way Fourier triad partition; grids 8, 10, 12; seeds 17, 29; cutoffs 1.5, 2.5, 3.5; 4/4 unit tests; 12/12 physical-space comparisons; max discrepancy (2.740863092043355×10^-16). | HISTORICAL_REPORTED; original source and raw outputs UNRECOVERED. A separate new deterministic reconstruction is now implemented; awaiting CI execution. |
+| NS3D-T01 | Eight-way Fourier triad partition; grids 8, 10, 12; seeds 17, 29; cutoffs 1.5, 2.5, 3.5; 4/4 unit tests; 12/12 physical-space comparisons; max discrepancy (2.740863092043355×10^-16). | HISTORICAL_REPORTED; original source and raw outputs UNRECOVERED. A separate new deterministic reconstruction passed CI (18 comparisons; max discrepancy 3.17e-12); see execution record below. |
 | NS3D-T02 | (E1=9), (D2=46), (P(θ)=-2 sin θ); canonical phase values 0, -2, 0; reported (8^3) physical-space check gave -2 at (π/2). | NEW_RESULT: an explicit independent Fourier realization reproduces the invariants and phase law; independent 8^3 physical-space quadrature agrees to 4.45e-16. Original historical source convention remains UNRECOVERED. |
 | NS3D-T03 | Open question: whether equal initial eight-pathway vectors can yield different stretching derivatives or future stretching. No completed theorem/counterexample. | OPEN; no result claimed |
 | NS3D-T04 | Four matched-enstrophy geometries and proposed stretching-first diagnostics. | Historical summary only; raw arrays/scripts UNRECOVERED |
@@ -75,3 +75,20 @@ This new realization independently demonstrates, within this explicitly defined 
 ## Provenance rule
 
 Never overwrite a historical report with a new value. Add a dated reconstruction entry with source commit, configuration, environment, raw output path, and SHA-256 hashes. A new analytical unit test does not upgrade a historical numerical result to REPRODUCED.
+
+### NS3D-T01 — executed new reconstruction
+
+- **Classification:** NEW_RESULT for the explicitly defined finite Fourier family; historical source and raw outputs remain UNRECOVERED.
+- **Implementation commit:** 1da14e56463c8f633bee0bdfad6440ccba4f74d3; closure-lookup optimization and final run commit: 25621b22f0322d61622c748a4e4e0060d9f71cfc.
+- **GitHub Actions:** run #17 passed: https://github.com/Mujshanan/NS-3D-Research/actions/runs/49355014592
+- **Tests:** 28 passed in 1.01 s.
+- **Runtime:** Python 3.11.18; NumPy 2.4.6; pytest 9.2.0.
+- **Matrix:** 2 seeds × 3 cutoffs × 3 grid sizes = 18 independent physical-space comparisons.
+- **Maximum spectral/physical discrepancy:** 3.169020601490047e-12.
+- **Maximum divergence residual:** 3.907985046680551e-14.
+- **Maximum partition-sum residual:** 3.367978261572297e-12.
+- **Maximum velocity and gradient imaginary residuals:** 0.0 in the recorded run.
+- **Aliasing check:** componentwise support K=2 gives 3K=6; N=8,10,12 are accepted and N=6 is rejected.
+- **Raw output:** results/raw/NS3D-T01-reconstruction.json, archived as Actions artifact NS3D-T01-reconstruction (ID 16791738079; expires 2027-03-14).
+- **Raw JSON SHA-256:** acc427d4d3404b11b30d0eb703d40faa6a4316f0f388432e16d39f4405d8ccd5.
+- **Claim boundary:** these results establish finite-matrix partition completeness and agreement with an independently evaluated physical-space stretching integral for the new field family. They do not recover the historical T01 experiment, establish a general continuum aliasing theorem, or imply a regularity/blow-up result.

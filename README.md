@@ -20,10 +20,11 @@ quadrature check. The original historical coefficient convention remains
 unrecovered. See [T02 protocol](experiments/NS3D-T02/README.md).
 
 ### NS3D-T01 — eight-way triad partition
-A new deterministic reconstruction is being added for the ordered
-LLL/LLH/LHL/LHH/HLL/HLH/HHL/HHH partition, with an independent physical-space
-stretching evaluator and explicit aliasing boundary checks. It is not a
-recovery of the historical Deepnote artifacts. See
+A new deterministic reconstruction of the ordered LLL/LLH/LHL/LHH/HLL/HLH/HHL/HHH
+partition passed CI, including an independent physical-space stretching
+evaluator and aliasing boundary checks. The 18-case matrix had maximum
+spectral/physical discrepancy 3.17e-12. This is not a recovery of the
+historical Deepnote artifacts. See
 [T01 protocol](experiments/NS3D-T01/README.md).
 
 ## Quick start
