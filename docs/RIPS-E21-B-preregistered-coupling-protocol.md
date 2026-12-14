@@ -25,7 +25,7 @@ For each pair report
 
 A pair is a *sampled violation* if D_sensor > 0.01. A pair not violating is only a sampled pass; it does not certify the all-pairs fibre supremum.
 
-The 0.01 threshold is a declared engineering-scale discrimination threshold for this confirmatory protocol, not a value inferred from E21-A. E21-A remains a pilot and is excluded from the confirmatory sample.
+The 0.01 threshold is a declared study discrimination threshold, not a physically calibrated engineering tolerance and not a value inferred from E21-A. E21-A remains a pilot and is excluded from the confirmatory sample.
 
 ## 3. Secondary diagnostics (not additional pass criteria)
 
