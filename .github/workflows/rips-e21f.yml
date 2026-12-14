@@ -3,7 +3,7 @@ on:
   push:
     branches: [research/rips-e21f-phase-specific-fibres]
   pull_request:
-    branches: [research/rips-e21e-grid-phase-audit]
+    branches: [research/rips-e21e-grid-phase-audit, research/rips-e21f-phase-specific-fibres]
     paths:
       - "experiments/RIPS-E21-F/**"
       - "tests/test_rips_e21f.py"
@@ -23,8 +23,10 @@ jobs:
       - name: Acceptance tests
         run: pytest -q tests/test_rips_e21f.py
       - name: Execute E21-F
+        if: github.event_name == 'push'
         run: python experiments/RIPS-E21-F/run_experiment.py
       - name: Validate output cardinality and checksums
+        if: github.event_name == 'push'
         run: |
           python - <<'PY'
           import hashlib, json
@@ -38,6 +40,7 @@ jobs:
           assert digest == (root/"RIPS-E21-F.json.sha256").read_text().split()[0]
           PY
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
         with:
           name: RIPS-E21-F
           path: |
