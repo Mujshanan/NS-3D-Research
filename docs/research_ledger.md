@@ -29,7 +29,17 @@ Last updated: 2026-12-14
 - Canonical values: (P(0)=0), (P(\pi/2)=-2), (P(\pi)=0).
 - Original Fourier coefficient convention: UNRECOVERED.
 - Historical physical-space quadrature code and raw output: UNRECOVERED.
-- Current test suite: analytical checks only; test execution status must be populated from CI or a local run before marking the repository baseline as passed.
+- Current test suite: CI passed on 2026-12-14 (GitHub Actions run #3, commit e62fb2bc3ea37fd9a5f8b621f2e5e3f1706e9c66). This validates packaging and the encoded analytical regression tests only; it does not validate the historical Fourier reconstruction or physical-space quadrature.
+
+## Baseline audit — 2026-12-14
+
+- Repository: https://github.com/Mujshanan/NS-3D-Research
+- Default branch: main; visibility: public.
+- Baseline commit: e62fb2bc3ea37fd9a5f8b621f2e5e3f1706e9c66.
+- Initial structure includes project instructions, package metadata, T02 analytic module and runner, tests, research ledger, and a GitHub Actions pytest workflow.
+- CI run #3 completed successfully. The workflow installed the editable package with the test extra and ran pytest.
+- No numerical run artifact, environment manifest, raw output file, or SHA-256 run manifest is yet committed. The analytic runner has not been independently recorded as an execution artifact.
+- Scope of the current green CI: software/package baseline and analytical formula regression only. It is not an independent derivation of the phase law.
 
 ## Provenance rule
 Never overwrite a historical report with a new value. Add a dated reconstruction entry with source commit, configuration, environment, raw output path, and SHA-256 hashes. A new analytical unit test does not upgrade a historical numerical result to REPRODUCED.
