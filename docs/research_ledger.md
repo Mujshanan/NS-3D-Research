@@ -17,7 +17,7 @@ Last updated: 2026-12-14
 |---|---|---|
 | NS3D-T01 | Eight-way Fourier triad partition; grids 8, 10, 12; seeds 17, 29; cutoffs 1.5, 2.5, 3.5; 4/4 unit tests; 12/12 physical-space comparisons; max discrepancy (2.740863092043355×10^-16). | HISTORICAL_REPORTED; original source and raw outputs UNRECOVERED. A separate new deterministic reconstruction passed CI (18 comparisons; max discrepancy 3.17e-12); see execution record below. |
 | NS3D-T02 | (E1=9), (D2=46), (P(θ)=-2 sin θ); canonical phase values 0, -2, 0; reported (8^3) physical-space check gave -2 at (π/2). | NEW_RESULT: an explicit independent Fourier realization reproduces the invariants and phase law; independent 8^3 physical-space quadrature agrees to 4.45e-16. Original historical source convention remains UNRECOVERED. |
-| NS3D-T03 | Open question: whether equal initial eight-pathway vectors can yield different stretching derivatives or future stretching. No completed theorem/counterexample. | OPEN; no result claimed |
+| NS3D-T03 | Open question: whether equal initial eight-pathway vectors can yield different stretching derivatives or future stretching. Historical E15 was last recorded running. | OPEN; a generic finite-sample predictive-diameter/enrichment diagnostic is implemented and tested; no recovered E15 result or PDE counterexample is claimed |
 | NS3D-T04 | Four matched-enstrophy geometries and proposed stretching-first diagnostics. | Historical summary only; raw arrays/scripts UNRECOVERED |
 
 ## NS3D-T01 — new deterministic reconstruction protocol
@@ -93,3 +93,14 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Raw output:** results/raw/NS3D-T01-reconstruction.json, archived as Actions artifact NS3D-T01-reconstruction (ID 16791738079; expires 2027-03-14).
 - **Raw JSON SHA-256:** acc427d4d3404b11b30d0eb703d40faa6a4316f0f388432e16d39f4405d8ccd5.
 - **Claim boundary:** these results establish finite-matrix partition completeness and agreement with an independently evaluated physical-space stretching integral for the new field family. They do not recover the historical T01 experiment, establish a general continuum aliasing theorem, or imply a regularity/blow-up result.
+
+## NS3D-T03 — finite-sample predictive-sufficiency diagnostic
+
+- **Implementation:** `src/ns3d/predictive_sufficiency.py`.
+- **Tests:** `tests/test_predictive_sufficiency.py`; included in Actions run #20.
+- **CI:** https://github.com/Mujshanan/NS-3D-Research/actions/runs/49355736339 — 34 tests passed across the repository.
+- **Exact matching:** computes the maximum sampled future-observable separation over pairs with exactly equal representation rows; returns null diameter when no matched pair exists.
+- **Approximate matching:** positive tolerance uses pairwise Euclidean neighborhoods and is explicitly not treated as an equivalence relation.
+- **Enrichment:** verifies that appended features preserve the base coordinates and that the exact matched-pair set is a subset; this finite-data monotonicity check does not prove the selected enrichment meets a target error.
+- **Historical E15:** still HISTORICAL_REPORTED / UNRECOVERED. The last recorded status was running; the original observation times, initial states, observable definitions, solver settings, and raw trajectories are missing.
+- **Claim boundary:** the utility is not a Navier–Stokes solver, does not reconstruct E15, and does not prove a PDE predictive-sufficiency theorem.
