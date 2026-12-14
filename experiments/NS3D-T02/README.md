@@ -43,9 +43,10 @@ squared wave numbers \(1,2,3\). Therefore
 E_1=1+2+6=9,\qquad
 D_2=2(1\cdot1+2\cdot2+3\cdot6)=46.
 \]
-A direct Fourier convolution sum gives
+
+The twelve nonzero ordered triad terms in the Fourier convolution sum reduce to
 \[
-P(\theta)=-2\sin\theta.
+P(\theta)=i e^{i\theta}-i e^{-i\theta}=-2\sin\theta.
 \]
 
 This coefficient-level construction is an explicit new realization of the
