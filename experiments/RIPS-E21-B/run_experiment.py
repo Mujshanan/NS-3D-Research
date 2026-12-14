@@ -132,7 +132,7 @@ def member_diagnostics(trajectory,sensors):
         ens.append(E20.observables(z)["enstrophy"])
     times=np.asarray(times); numer=np.asarray(numer); denom=np.asarray(denom)
     cinst=numer/(denom+DENOM_EPS)
-    j8=float(np.trapz(numer,times)/(np.trapz(denom,times)+DENOM_EPS))
+    j8=float(np.trapezoid(numer,times)/(np.trapezoid(denom,times)+DENOM_EPS))
     return {"times":times,"sensor":sensor,"c8_max":float(np.max(cinst)),
             "j8":j8,"enstrophy":np.asarray(ens)}
 
