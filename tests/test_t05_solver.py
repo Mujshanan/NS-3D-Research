@@ -114,3 +114,16 @@ def test_phase_pair_has_identical_initial_fourier_magnitudes():
     assert theta_zero.invariants()["enstrophy"] == pytest.approx(
         theta_quarter.invariants()["enstrophy"], abs=2e-13
     )
+
+
+def test_half_step_configuration_preserves_baseline_snapshot_times():
+    baseline = T05Config(n=12, dt=0.0005, final_time=0.25, save_every=4)
+    half = T05Config(n=12, dt=0.00025, final_time=0.25, save_every=8)
+    baseline.validate()
+    half.validate()
+    base_steps = round(baseline.final_time / baseline.dt)
+    half_steps = round(half.final_time / half.dt)
+    base_saved = np.arange(0, base_steps + 1, baseline.save_every) * baseline.dt
+    half_saved = np.arange(0, half_steps + 1, half.save_every) * half.dt
+    np.testing.assert_array_equal(base_saved, half_saved)
+    assert len(base_saved) == 126
