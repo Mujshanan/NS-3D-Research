@@ -68,3 +68,22 @@ The pilot additionally compares the tangent prediction for one finite-amplitude 
 ## Claim boundary
 
 E21-G is a finite-dimensional, finite-horizon numerical sensitivity diagnostic for the declared solver, sensor layout, initial state, and normalization. It does not establish a continuum observability theorem, an all-pairs fibre bound, or a universal sensor-switching law. No scientific conclusion should be drawn from the pilot until its archived output, convergence residual, and provenance are inspected.
+
+
+## First pilot result — 2026-12-15
+
+- **Execution:** GitHub Actions run [49461062491](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49461062491), successful. The E21-G-specific tests, pilot execution, and artifact upload all passed.
+- **Commit:** `57ad84cd1627974d415f7a4ba5a39f0355c14cd8`.
+- **Artifact:** `RIPS-E21-G-pilot`, artifact ID `16842641151`; ZIP SHA-256 `a722f20efeed6fdd34c96cdb44e1c204da7bb666d8ab71dbda3f901518012196`.
+- **Raw JSON SHA-256:** `203f48c2200e68ba79bc7cfde2387707ce1d6dfa06a3a902592063d0beb0ef71`.
+- **Configuration:** (N=48), (
+u=0.10), (T=0.8), (dt=0.005), 160 RK4 steps; 4×4 sensor grid, phase ((0,7)), 16 sensors; seed 111, perturbation level 0.10.
+- **Observation fibre:** rank 16, nullity 944; initial normalized sensor mismatch (3.82\times10^{-16}).
+- **Restricted sensitivity:** (sigma_{\max}=5.5235548715); Gramian eigenvalue (30.5096584189); Lanczos residual (1.08\times10^{-7}), converged in 15 iterations.
+- **Finite-pair check:** initial normalized full-state gap (0.139295); tangent-predicted terminal sensor RMS (0.01905538); nonlinear terminal sensor RMS (0.01906015); relative difference (2.5047\times10^{-4}) (about 0.025%).
+
+### Interpretation
+
+For this one phase-conditioned fibre and baseline trajectory, the discrete tangent/adjoint pipeline identifies a nonzero largest first-order terminal sensor response among initially invisible directions. For the selected finite-amplitude E21-F pair, the tangent prediction closely matches the nonlinear terminal sensor RMS.
+
+This is a single finite-dimensional pilot. It does not show that the largest singular value is representative across phases, sensor densities, viscosities, or pair templates. The finite-pair agreement is not a uniform nonlinear remainder bound. The next experiment should replicate the diagnostic over a preregistered, stratified subset of E21-F phases and densities, while retaining per-case Lanczos residuals and independent finite-difference checks.
