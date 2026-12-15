@@ -46,6 +46,6 @@ These are unit-level implementation checks. They validate the audit path on manu
 - No N=64 production run.
 - No raw trajectory artifact or solver environment lock.
 
-The independent audit path is now implemented and unit-tested. The next engineering gate is a small end-to-end solver run with archived configuration, float64 velocity snapshots, precision metadata, output hashes, and independently computed residuals. Only then should the N=48 reconstruction run be attempted. The historical table remains **HISTORICAL_REPORTED / PARTIALLY_REPRODUCED**.
+The independent audit path is implemented and unit-tested. `experiments/NS3D-T05/run_smoke_audit.py` now runs both phases at N=12 over a short horizon, compares production pressure with the separately reconstructed pressure, evaluates independent divergence/pressure/momentum residuals, and writes float64 velocity arrays plus a hash-bound JSON report. GitHub Actions runs this smoke test and uploads its outputs. This is only an integration smoke test; it does not validate the target-resolution dynamics. The next gate is to review the archived smoke artifact and then prepare the N=48 reconstruction run. The historical table remains **HISTORICAL_REPORTED / PARTIALLY_REPRODUCED**.
 
 This is a finite-resolution numerical diagnostic project. It makes no claim about different regularity classes, singularity, blow-up, or solving the 3D Navier–Stokes existence and smoothness problem.
