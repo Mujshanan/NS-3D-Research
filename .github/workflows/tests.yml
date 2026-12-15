@@ -64,3 +64,25 @@ jobs:
             results/raw/NS3D-T05-N48-phase-pair/run-report.json
             results/raw/NS3D-T05-N48-phase-pair/run-report.json.sha256
           retention-days: 30
+
+  n64:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ns3d-t05-new-solver' && contains(github.event.head_commit.message, '[run-n64]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e .
+      - name: Run sequential N64 phase pair and independent audits
+        run: python experiments/NS3D-T05/run_phase_pair.py --n 64
+      - name: Upload N64 raw trajectories and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS3D-T05-N64-phase-pair
+          path: |
+            results/raw/NS3D-T05-N64-phase-pair/*.npy
+            results/raw/NS3D-T05-N64-phase-pair/run-report.json
+            results/raw/NS3D-T05-N64-phase-pair/run-report.json.sha256
+          retention-days: 30
