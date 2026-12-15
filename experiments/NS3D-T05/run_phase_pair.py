@@ -46,6 +46,7 @@ def run_phase_pair(n: int) -> Path:
         "dealiasing": "componentwise two-thirds truncation",
         "projection": "Leray",
         "time_integrator": "classical RK4",
+        "ckn": {"radius": 0.5, "time_interval": [0.0, 0.25], "pressure_centers_per_axis": 16, "C_centers": "all grid centers", "D_centers": "16^3 periodic lattice", "space_quadrature": "periodic voxel-center ball rule", "time_quadrature": "trapezoidal"},
         "purpose": (
             "N=12 long-horizon integration check"
             if n == 12 else
