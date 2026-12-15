@@ -215,3 +215,45 @@ This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish
 - **Outputs:** raw JSON, SHA-256 sidecar, and summary CSV; workflow archives all three.
 - **Claim boundary:** this tests one fixed sparse observation operator and a finite set of generated pairs. A future-separation witness refutes predictive sufficiency for that tested pair/operator/horizon/tolerance; passing pairs do not establish an all-pairs upper bound. No continuum, global-attractor, posterior-calibration, or 3D regularity claim follows.
 - **Verification status:** implementation and CI execution are pending the exact branch-head workflow result. Do not report numerical findings until the run completes and its outputs are inspected.
+
+
+## RIPS-E21-G — discrete tangent/adjoint pilot (2026-12-15)
+
+- **Branch:** `research/rips-e21g-discrete-tangent-adjoint`; base: `research/rips-e21f-phase-specific-fibres`.
+- **Implementation commit at pilot:** `57ad84cd1627974d415f7a4ba5a39f0355c14cd8`.
+- **Components:** exact tangent of the actual RK4 stages; RHS adjoint and reverse-mode RK4 adjoint; point-sensor adjoint; phase-specific initial nullspace projection; matrix-free (BB^T); fully reorthogonalized Lanczos largest-eigenvalue estimate.
+- **Validation:** RHS JVP versus central differences; multi-step RK4 tangent versus nonlinear-map central differences; RHS and one-/multi-step RK4 transpose identities; directional-gradient finite differences; sensor sampling adjoint; nullspace projector idempotence and observation-null residual; matrix-free Gramian compared with an explicitly assembled 16×16 sensor-space matrix.
+- **Pilot configuration:** (N=48), (
+u=0.10), (T=0.8), (dt=0.005), 160 steps; 4×4 sensors at phase ((0,7)); seed 111, perturbation level 0.10.
+- **Observation fibre:** rank 16, nullity 944; normalized initial sensor mismatch (3.82\times10^{-16}).
+- **Restricted largest singular value:** (sigma_{\max}=5.5235548715); Gramian eigenvalue (30.5096584189); Lanczos residual (1.08\times10^{-7}), converged in 15 iterations.
+- **Finite-pair comparison:** initial normalized full-state gap 0.139295; tangent-predicted terminal sensor RMS 0.01905538; nonlinear terminal sensor RMS 0.01906015; relative difference (2.5047\times10^{-4}).
+- **CI:** [run 49461062491](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49461062491), success; E21-G tests, pilot, and artifact upload passed.
+- **Artifact:** `RIPS-E21-G-pilot`, ID 16842641151; ZIP SHA-256 `a722f20efeed6fdd34c96cdb44e1c204da7bb666d8ab71dbda3f901518012196`.
+- **Raw JSON SHA-256:** `203f48c2200e68ba79bc7cfde2387707ce1d6dfa06a3a902592063d0beb0ef71`.
+
+**Interpretation boundary:** one finite-dimensional phase, one initial pair, one baseline trajectory, and one finite horizon. The sensitivity is local and first-order. The finite-pair agreement is not a uniform nonlinear remainder bound. No continuum observability theorem, all-pairs fibre bound, or universal sensor-switching law follows. Next: a preregistered stratified subset across phases and sensor densities, with residual and finite-difference checks retained per case.
+
+
+### E21-G six-case phase/density audit — verified
+
+- **Execution:** [GitHub Actions run 49463398654](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49463398654), success on commit `2eb4f6b37e0d31933381b667c9e21b54eefacd66`. The E21-G tangent tests, pilot, six-case audit, JSON/CSV serialization checks, and uploads all passed.
+- **Artifact:** `RIPS-E21-G-stratified`, ID `16843173214`; ZIP SHA-256 `94d977a07087b207c3c4c36d145618cd1ccc39a11c9e4d2c8eaacb9a47a3713c`.
+- **Raw JSON SHA-256:** `d36c85c336aaf1081d83f7c0d1d0a5797e09d5856125ecbfdc6949a81a363560`; strict JSON parsing and sidecar digest check passed.
+- **Six cases:** two phase offsets at each of 4×4, 8×8, and 16×16 sensor grids; fixed `nu=0.10`, seed 111, amplitude 0.10, horizon 0.8, timestep 0.005.
+- **Fibre residual:** maximum normalized initial sensor mismatch (4.9723\times10^{-16}).
+- **Lanczos:** 6/6 converged; maximum eigen-residual (1.0478\times10^{-6}), under the configured relative criterion (10^{-7}\times|\lambda_{\max}|).
+- **Restricted sensitivity values:** 4×4: 5.65927, 5.52501; 8×8: 4.37021, 4.37123; 16×16: 3.63478, 3.63428.
+- **Finite-pair tangent/nonlinear agreement:** maximum relative discrepancy 0.0011074 (0.1107%).
+- **Serialization repair:** JSON now ends with a real newline; CSV nested sensitivity objects are flattened into columns. Workflow assertions check the six-case cardinality, Lanczos convergence, JSON parse, and CSV schema.
+
+**Interpretation boundary:** the decreasing normalized sensitivity across these three densities is a descriptive six-case observation, not a general monotonic density law. There are only two phases per density, and each phase uses a newly constructed pair. The comparisons do not isolate a causal phase effect. One viscosity, one seed, and one amplitude are represented.
+
+### E21-G expanded phase/spectral audit — implementation and protocol
+
+- **Runner:** `experiments/RIPS-E21-G/run_phase_spectral.py`.
+- **Design:** nine deterministic phase offsets per density, three densities, 27 cases total; fixed viscosity/seed/amplitude and the same horizon/timestep as the six-case audit.
+- **Spectral descriptors:** for each of the two phase-conditioned perturbations and their difference, record physical RMS, RMS relative to baseline, energy-weighted radial spectral centroid, and fraction of Fourier energy above (|k|\ge N/6) on the 2/3-dealiased support.
+- **Numerical checks:** retain each case's initial fibre mismatch, Lanczos convergence/residual, and finite-pair tangent/nonlinear discrepancy. Workflow validates JSON/CSV structure and spectral fraction bounds before upload.
+- **Current status:** implementation is committed; expanded audit workflow is running/pending inspection. Do not report its 27-case findings until the exact-head run succeeds and the artifact, JSON sidecar, and rows are inspected.
+- **Claim boundary:** spectral centroids and high-band fractions describe the generated perturbations. They do not alone identify a causal mechanism for sensitivity changes, nor prove a density law, probabilistic statement, all-pairs bound, or continuum observability theorem.

@@ -1,0 +1,85 @@
+name: RIPS-E21-G pilot
+
+on:
+  push:
+    branches:
+      - research/rips-e21g-discrete-tangent-adjoint
+
+jobs:
+  e21g-pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[test]"
+      - run: pytest -q tests/test_rips_e21g_tangent.py
+      - name: Execute E21-G discrete tangent-adjoint pilot
+        run: python experiments/RIPS-E21-G/run_pilot.py
+      - name: Upload E21-G pilot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIPS-E21-G-pilot
+          path: |
+            results/raw/RIPS-E21-G-pilot.json
+            results/raw/RIPS-E21-G-pilot.json.sha256
+
+      - name: Execute stratified E21-G phase/density audit
+        run: python experiments/RIPS-E21-G/run_stratified.py
+      - name: Validate stratified evidence serialization
+        run: |
+          python -m json.tool results/raw/RIPS-E21-G-stratified.json > /dev/null
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          data = json.loads(Path("results/raw/RIPS-E21-G-stratified.json").read_text())
+          assert data["case_count"] == 6
+          assert len(data["rows"]) == 6
+          assert all(row["restricted_sensitivity"]["converged"] for row in data["rows"])
+          with Path("results/raw/RIPS-E21-G-stratified.csv").open(newline="") as stream:
+              reader = csv.DictReader(stream)
+              rows = list(reader)
+              assert len(rows) == 6
+              assert "sensitivity_sigma_max" in reader.fieldnames
+              assert "sensitivity_converged" in reader.fieldnames
+              assert "restricted_sensitivity" not in reader.fieldnames
+          PY
+      - name: Upload stratified E21-G evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIPS-E21-G-stratified
+          path: |
+            results/raw/RIPS-E21-G-stratified.json
+            results/raw/RIPS-E21-G-stratified.json.sha256
+            results/raw/RIPS-E21-G-stratified.csv
+
+      - name: Execute expanded E21-G phase/spectral audit
+        run: python experiments/RIPS-E21-G/run_phase_spectral.py
+      - name: Validate expanded phase/spectral evidence
+        run: |
+          python -m json.tool results/raw/RIPS-E21-G-phase-spectral.json > /dev/null
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          data = json.loads(Path("results/raw/RIPS-E21-G-phase-spectral.json").read_text())
+          assert data["case_count"] == 27
+          assert len(data["rows"]) == 27
+          assert all(row["restricted_sensitivity"]["converged"] for row in data["rows"])
+          assert all(row["spectral_diagnostics"]["pair_difference"]["rms"] > 0 for row in data["rows"])
+          assert all(0 <= row["spectral_diagnostics"]["pair_difference"]["high_mode_energy_fraction_k_ge_N_over_6"] <= 1 for row in data["rows"])
+          with Path("results/raw/RIPS-E21-G-phase-spectral.csv").open(newline="") as stream:
+              reader = csv.DictReader(stream)
+              rows = list(reader)
+              assert len(rows) == 27
+              assert "sensitivity_sigma_max" in reader.fieldnames
+              assert "spectrum_pair_difference_spectral_centroid_radial_wavenumber" in reader.fieldnames
+          PY
+      - name: Upload expanded E21-G phase/spectral evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIPS-E21-G-phase-spectral
+          path: |
+            results/raw/RIPS-E21-G-phase-spectral.json
+            results/raw/RIPS-E21-G-phase-spectral.json.sha256
+            results/raw/RIPS-E21-G-phase-spectral.csv
