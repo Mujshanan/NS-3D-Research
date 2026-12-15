@@ -1,0 +1,64 @@
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+
+SCRIPT = Path(__file__).resolve().parents[1] / "experiments" / "RIPS-E21-G" / "tangent.py"
+SPEC = importlib.util.spec_from_file_location("rips_e21g_tangent", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(MODULE)
+
+
+def test_tangent_rhs_matches_rhs_central_difference():
+    f = MODULE.E21F
+    e20 = MODULE.E20
+    layout = f.layouts(4)[5]
+    z, _, _ = f.make_phase_pair(0.10, 111, 0.10, 4, layout)
+    direction = np.fft.fft2(np.random.default_rng(19).standard_normal((e20.N, e20.N)))
+    direction *= e20.DEALIAS
+    direction[e20.ZERO] = 0.0
+    eps = 1e-6
+    fd = (e20.rhs(z + eps*direction, 0.10)
+          - e20.rhs(z - eps*direction, 0.10)) / (2*eps)
+    jvp = MODULE.tangent_rhs(z, direction, 0.10)
+    scale = max(e20.spectral_norm(fd), e20.spectral_norm(jvp), 1e-14)
+    assert e20.spectral_norm(fd-jvp) / scale < 2e-7
+
+
+def test_discrete_rk4_tangent_matches_nonlinear_map_finite_difference():
+    f = MODULE.E21F
+    e20 = MODULE.E20
+    layout = f.layouts(4)[5]
+    z, _, _ = f.make_phase_pair(0.10, 111, 0.10, 4, layout)
+    rng = np.random.default_rng(23)
+    direction = np.fft.fft2(rng.standard_normal((e20.N, e20.N))) * e20.DEALIAS
+    direction[e20.ZERO] = 0.0
+    direction /= max(e20.spectral_norm(direction), 1e-14)
+    old_dt = e20.DT
+    try:
+        e20.DT = 0.005
+        _, _, error = MODULE.central_difference_jvp(
+            z, direction, 0.10, steps=3, epsilon=1e-5
+        )
+    finally:
+        e20.DT = old_dt
+    assert error < 2e-7
+
+
+def test_tangent_preserves_dealiased_zero_mean_subspace():
+    f = MODULE.E21F
+    e20 = MODULE.E20
+    layout = f.layouts(4)[2]
+    z, _, _ = f.make_phase_pair(0.10, 222, 0.20, 4, layout)
+    direction = np.fft.fft2(np.random.default_rng(29).standard_normal((e20.N, e20.N)))
+    direction *= e20.DEALIAS
+    direction[e20.ZERO] = 0.0
+    old_dt = e20.DT
+    try:
+        e20.DT = 0.005
+        _, out = MODULE.integrate_tangent(z, direction, 0.10, 4)
+    finally:
+        e20.DT = old_dt
+    assert out[e20.ZERO] == 0
+    assert np.max(np.abs(out[~e20.DEALIAS])) == 0
