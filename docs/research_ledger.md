@@ -128,3 +128,14 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Classification:** documentation/protocol update only. Existing N=24–48 values remain HISTORICAL_REPORTED / PARTIALLY_REPRODUCED research-session evidence; this update is not a new numerical result and does not upgrade their status.
 - **Next blocking input:** recover and commit the exact solver source, per-run configuration, environment lock, and original raw arrays (or explicitly approve a newly implemented solver as a new reconstruction, not a reproduction of the historical run).
 - **Claim boundary:** no regularity theorem, different regularity classification, singularity, blow-up, or CMI conclusion is claimed.
+
+
+## NS3D-T05 — new solver-core reconstruction (2026-12-15)
+
+- **Classification:** NEW_ANALYTICAL_RECONSTRUCTION / implementation milestone; not a recovery of the historical solver and not a reproduced PDE experiment.
+- Added `src/ns3d/t05_solver.py`: complex128 Fourier state, componentwise two-thirds truncation, Leray projection, classical RK4, initial-condition construction, energy/enstrophy/cubic-moment/divergence diagnostics, and zero-mean pressure reconstruction from the dealiased Poisson source.
+- Added `tests/test_t05_solver.py`: 8 parametrized/unit checks covering initial invariants, translation-gauge invariance, initial pressure-Poisson consistency, short-run divergence control, and configuration validation. Local test execution: 8 passed.
+- Added `experiments/NS3D-T05/NEW_SOLVER.md` and `reconstruction_config.json`. The latter is explicitly marked CONFIGURATION_ONLY_NOT_EXECUTED and specifies N=48/N=64 as planned resolutions.
+- **Not established:** independent pressure audit, independent momentum residual, CKN integration, uncertainty bounds, N=48 reproduction, N=64 run, or GitHub Actions pass. The current pressure check is a solver-level consistency test, not an independent audit implementation.
+- **Next gate:** add a separately coded audit path and archive a small end-to-end run with source/config/environment/output hashes before attempting N=48. Do not upgrade historical results to REPRODUCED.
+- **Claim boundary:** finite-dimensional numerical diagnostics only; no regularity theorem, different regularity classification, singularity, blow-up, or resolution of the 3D Navier–Stokes problem is claimed.
