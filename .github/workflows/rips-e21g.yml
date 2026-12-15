@@ -27,6 +27,24 @@ jobs:
 
       - name: Execute stratified E21-G phase/density audit
         run: python experiments/RIPS-E21-G/run_stratified.py
+      - name: Validate stratified evidence serialization
+        run: |
+          python -m json.tool results/raw/RIPS-E21-G-stratified.json > /dev/null
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          data = json.loads(Path("results/raw/RIPS-E21-G-stratified.json").read_text())
+          assert data["case_count"] == 6
+          assert len(data["rows"]) == 6
+          assert all(row["restricted_sensitivity"]["converged"] for row in data["rows"])
+          with Path("results/raw/RIPS-E21-G-stratified.csv").open(newline="") as stream:
+              reader = csv.DictReader(stream)
+              rows = list(reader)
+              assert len(rows) == 6
+              assert "sensitivity_sigma_max" in reader.fieldnames
+              assert "sensitivity_converged" in reader.fieldnames
+              assert "restricted_sensitivity" not in reader.fieldnames
+          PY
       - name: Upload stratified E21-G evidence
         uses: actions/upload-artifact@v4
         with:
