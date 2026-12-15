@@ -123,11 +123,12 @@ def rhs_adjoint(z: np.ndarray, lam: np.ndarray, nu: float) -> np.ndarray:
     ux = np.fft.ifft2(ux_hat).real
     uy = np.fft.ifft2(uy_hat).real
 
-    # Adjoint of -u(v) . grad(q), using Lx^T=-Delta^{-1} d_y
-    # and Ly^T=Delta^{-1} d_x for u(v)=(d_y Delta^{-1}v,-d_x Delta^{-1}v).
+    # Adjoint of -u(v) . grad(q). The implemented velocity map is
+    # ux=+i*Ky/K2*v and uy=-i*Kx/K2*v, hence Lx^T=Delta^{-1} d_y
+    # and Ly^T=-Delta^{-1} d_x.
     a_hat = np.fft.fft2(-mu * qx)
     b_hat = np.fft.fft2(-mu * qy)
-    velocity_part = (1j * E20.KY * a_hat - 1j * E20.KX * b_hat) / E20.K2SAFE
+    velocity_part = (-1j * E20.KY * a_hat + 1j * E20.KX * b_hat) / E20.K2SAFE
 
     # Adjoint of -u(q) . grad(v) is div(mu*u(q)); div(u)=0.
     transport_part = np.fft.fft2(ux * mux + uy * muy)
