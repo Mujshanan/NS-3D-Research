@@ -44,3 +44,15 @@ python experiments/NS3D-T01/run_reconstruction.py
 ```
 
 See the [research ledger](docs/research_ledger.md) for evidence status.
+
+
+### NS3D-T05 — phase-fibre CKN diagnostics
+A finite-resolution study compares two translation-quotient phase states with
+matched initial Fourier magnitudes, energy, and enstrophy. The research-session
+record reports phase-conditioned finite-scale CKN diagnostic differences
+through N=48, time-step halving, dense center scans, and local center refinement.
+The repository reproduction and raw-output bundle are still pending; N=64 and
+independent double-precision pressure/momentum audits have not been completed.
+This is not a regularity or blow-up result. See
+[the T05 protocol](experiments/NS3D-T05/README.md) and
+[the research ledger](docs/research_ledger.md).
