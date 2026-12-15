@@ -132,3 +132,30 @@ def test_multistep_discrete_adjoint_matches_tangent_and_finite_difference():
     assert abs(lhs-rhs) / max(abs(lhs), abs(rhs), 1e-12) < 2e-9
     grad_fd = _real_spectral_inner(covector, fd)
     assert abs(grad_fd-rhs) / max(abs(grad_fd), abs(rhs), 1e-12) < 2e-7
+
+
+def test_sensor_adjoint_matches_point_sampling_pairing():
+    e20 = MODULE.E20
+    f = MODULE.E21F
+    layout = f.layouts(4)[13]
+    state = _random_admissible(61)
+    weights = np.random.default_rng(62).standard_normal(len(layout["sensors"]))
+    covector = MODULE.sensor_adjoint(weights, layout["sensors"])
+    sampled = MODULE.sensor_jvp(state, layout["sensors"])
+    lhs = _real_spectral_inner(covector, state)
+    rhs = float(np.dot(weights, sampled))
+    assert abs(lhs-rhs) / max(abs(lhs), abs(rhs), 1e-12) < 2e-12
+
+
+def test_phase_nullspace_projector_is_observation_null_and_idempotent():
+    f = MODULE.E21F
+    layout = f.layouts(4)[17]
+    rowspace, rank = MODULE.layout_rowspace(layout)
+    state = _random_admissible(71)
+    hidden = MODULE.project_hidden(state, rowspace)
+    hidden_twice = MODULE.project_hidden(hidden, rowspace)
+    sampled = MODULE.sensor_jvp(hidden, layout["sensors"])
+    assert rank == 16
+    assert np.max(np.abs(sampled)) < 2e-10
+    err = MODULE.E20.spectral_norm(hidden-hidden_twice)
+    assert err / max(MODULE.E20.spectral_norm(hidden), 1e-14) < 2e-10
