@@ -35,8 +35,8 @@ def run() -> dict:
     normalization = np.sqrt(len(sensors))*meta["base_rms"]
     linear_sensor = sensor_jvp(tangent_delta_T, sensors)/normalization
     nonlinear_sensor = sensor_jvp(states_b[-1]-states_a[-1], sensors)/normalization
-    linear_rms = float(np.linalg.norm(linear_sensor)/np.sqrt(len(sensors)))
-    nonlinear_rms = float(np.linalg.norm(nonlinear_sensor)/np.sqrt(len(sensors)))
+    linear_rms = float(np.linalg.norm(linear_sensor))
+    nonlinear_rms = float(np.linalg.norm(nonlinear_sensor))
     pair_prediction_error = abs(linear_rms-nonlinear_rms)/max(nonlinear_rms, 1e-14)
 
     sensitivity = largest_restricted_sensitivity(
