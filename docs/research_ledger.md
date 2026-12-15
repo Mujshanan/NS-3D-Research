@@ -187,3 +187,6 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Quadrature limitation:** the center-in-ball rule selects 251 voxel centers and gives volume 0.5629756544 versus analytic 0.5235987756 (+7.5204%). These values reproduce the reported discrete convention; they are not accurate continuum ball integrals.
 - **Sensitivity check:** a 12^3 subcell cut-cell weighted quadrature run is pending. Its results must be reported separately from the center-in-ball convention.
 - **Evidence label:** NEW_RECONSTRUCTION_RUN with strong numerical agreement to HISTORICAL_REPORTED CKN values; not historical source recovery, rigorous CKN enclosure, or a continuum supremum.
+
+
+- **Phase-fibre invariant check from the N=48 arrays:** both phases start at E=7.75 and Omega=8.125; M(0)=1.5 for theta=0 and approximately 0 for theta=pi/2. At T=0.25, the recorded cubic moments are 1.2667215884 and approximately 0, respectively. Final energies are 7.3379408393 and 7.3379408468; final enstrophies are 8.6619630294 and 8.6619617849. These are discrete solver observables, not invariant-in-time quantities; the small differences in E/Omega reflect phase-dependent evolution and numerical discretization.
