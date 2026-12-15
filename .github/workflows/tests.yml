@@ -42,3 +42,25 @@ jobs:
             results/raw/NS3D-T05-smoke/*.npy
             results/raw/NS3D-T05-smoke/smoke-report.json
             results/raw/NS3D-T05-smoke/smoke-report.json.sha256
+
+  n48:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ns3d-t05-new-solver' && contains(github.event.head_commit.message, '[run-n48]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e .
+      - name: Run sequential N48 phase pair and independent audits
+        run: python experiments/NS3D-T05/run_phase_pair.py --n 48
+      - name: Upload N48 raw trajectories and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS3D-T05-N48-phase-pair
+          path: |
+            results/raw/NS3D-T05-N48-phase-pair/*.npy
+            results/raw/NS3D-T05-N48-phase-pair/run-report.json
+            results/raw/NS3D-T05-N48-phase-pair/run-report.json.sha256
+          retention-days: 30
