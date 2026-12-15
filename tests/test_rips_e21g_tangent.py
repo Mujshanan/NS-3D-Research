@@ -159,3 +159,37 @@ def test_phase_nullspace_projector_is_observation_null_and_idempotent():
     assert np.max(np.abs(sampled)) < 2e-10
     err = MODULE.E20.spectral_norm(hidden-hidden_twice)
     assert err / max(MODULE.E20.spectral_norm(hidden), 1e-14) < 2e-10
+
+
+def test_matrix_free_restricted_gramian_matches_explicit_sensor_matrix():
+    f = MODULE.E21F
+    e20 = MODULE.E20
+    layout = f.layouts(4)[3]
+    z0, _, meta = f.make_phase_pair(0.10, 111, 0.10, 4, layout)
+    old_dt = e20.DT
+    try:
+        e20.DT = 0.005
+        states = MODULE.primal_trajectory(z0, 0.10, steps=2)
+        rowspace, rank = MODULE.layout_rowspace(layout)
+        m = len(layout["sensors"])
+        eye = np.eye(m)
+        gram = np.column_stack([
+            MODULE.restricted_gram_action(
+                eye[:, j], states, 0.10, rowspace, layout["sensors"],
+                normalization=np.sqrt(m)*meta["base_rms"]
+            ) for j in range(m)
+        ])
+        symmetry_error = np.linalg.norm(gram-gram.T) / max(np.linalg.norm(gram), 1e-14)
+        eigenvalues = np.linalg.eigvalsh(0.5*(gram+gram.T))
+        estimate = MODULE.largest_restricted_sensitivity(
+            states, 0.10, rowspace, layout["sensors"],
+            normalization=np.sqrt(m)*meta["base_rms"],
+            iterations=100, seed=73, tolerance=1e-8
+        )
+    finally:
+        e20.DT = old_dt
+    exact_sigma = np.sqrt(max(float(eigenvalues[-1]), 0.0))
+    assert rank == 16
+    assert symmetry_error < 2e-8
+    assert eigenvalues[0] > -1e-9
+    assert abs(estimate["sigma_max"]-exact_sigma) / max(exact_sigma, 1e-12) < 2e-5
