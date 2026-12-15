@@ -185,7 +185,7 @@ def main() -> None:
     for row in result["rows"]:
         flat = {k: v for k, v in row.items()
                 if k not in {"restricted_sensitivity", "spectral_diagnostics"}}
-        flat.update({f"sensitivity_{k}:": v
+        flat.update({f"sensitivity_{k}": v
                      for k, v in row["restricted_sensitivity"].items()})
         for group, values in row["spectral_diagnostics"].items():
             if isinstance(values, dict):
