@@ -280,41 +280,58 @@ def largest_restricted_sensitivity(
     seed: int = 20261215,
     tolerance: float = 1e-9,
 ) -> dict[str, float | int | str | bool]:
-    """Power-iterate the largest singular value of the hidden-direction map."""
+    """Estimate sigma_max by fully reorthogonalized matrix-free Lanczos."""
     if iterations < 1:
         raise ValueError("iterations must be positive")
     if tolerance <= 0:
         raise ValueError("tolerance must be positive")
     rng = np.random.default_rng(seed)
-    vector = rng.standard_normal(len(sensors))
-    vector /= np.linalg.norm(vector)
+    q = rng.standard_normal(len(sensors))
+    q /= np.linalg.norm(q)
+    q_previous = np.zeros_like(q)
+    beta_previous = 0.0
+    basis: list[np.ndarray] = []
+    diagonal: list[float] = []
+    off_diagonal: list[float] = []
     eigenvalue = 0.0
     residual = float("inf")
     used = 0
-    for used in range(1, iterations+1):
+
+    for used in range(1, min(iterations, len(sensors))+1):
+        basis.append(q.copy())
         image = restricted_gram_action(
-            vector, states, nu, rowspace, sensors, normalization
+            q, states, nu, rowspace, sensors, normalization
         )
-        image_norm = float(np.linalg.norm(image))
-        if image_norm <= 1e-15:
-            eigenvalue = 0.0
+        work = image - beta_previous*q_previous
+        alpha = float(np.dot(q, work))
+        work -= alpha*q
+        for vector in basis:
+            work -= float(np.dot(vector, work))*vector
+        beta = float(np.linalg.norm(work))
+        diagonal.append(alpha)
+        tri = np.diag(np.asarray(diagonal, dtype=float))
+        if off_diagonal:
+            off = np.asarray(off_diagonal, dtype=float)
+            tri += np.diag(off, 1) + np.diag(off, -1)
+        values, vectors = np.linalg.eigh(tri)
+        index = int(np.argmax(values))
+        eigenvalue = float(values[index])
+        residual = float(beta*abs(vectors[-1, index]))
+        if residual <= tolerance*max(abs(eigenvalue), 1e-14):
+            break
+        if beta <= 1e-14:
             residual = 0.0
             break
-        next_vector = image / image_norm
-        next_image = restricted_gram_action(
-            next_vector, states, nu, rowspace, sensors, normalization
-        )
-        eigenvalue = float(np.dot(next_vector, next_image))
-        residual = float(np.linalg.norm(next_image - eigenvalue*next_vector))
-        vector = next_vector
-        if residual <= tolerance * max(abs(eigenvalue), 1e-14):
-            break
+        off_diagonal.append(beta)
+        q_previous, q = q, work/beta
+        beta_previous = beta
+
     return {
         "sigma_max": float(np.sqrt(max(eigenvalue, 0.0))),
         "gram_eigenvalue": eigenvalue,
         "eigen_residual": residual,
         "iterations": used,
-        "converged": bool(residual <= tolerance * max(abs(eigenvalue), 1e-14)),
+        "converged": bool(residual <= tolerance*max(abs(eigenvalue), 1e-14)),
         "normalization": float(normalization),
-        "method": "matrix_free_power_iteration_on_BBT",
+        "method": "matrix_free_fully_reorthogonalized_lanczos_on_BBT",
     }
