@@ -62,3 +62,73 @@ def test_tangent_preserves_dealiased_zero_mean_subspace():
         e20.DT = old_dt
     assert out[e20.ZERO] == 0
     assert np.max(np.abs(out[~e20.DEALIAS])) == 0
+
+
+def _real_spectral_inner(a, b):
+    return float(np.real(np.vdot(a, b)) / MODULE.E20.N**4)
+
+
+def _random_admissible(seed):
+    e20 = MODULE.E20
+    z = np.fft.fft2(np.random.default_rng(seed).standard_normal((e20.N, e20.N)))
+    z *= e20.DEALIAS
+    z[e20.ZERO] = 0.0
+    return z
+
+
+def test_rhs_adjoint_satisfies_transpose_identity():
+    e20 = MODULE.E20
+    z = _random_admissible(31)
+    direction = _random_admissible(32)
+    covector = _random_admissible(33)
+    jvp = MODULE.tangent_rhs(z, direction, 0.10)
+    vjp = MODULE.rhs_adjoint(z, covector, 0.10)
+    lhs = _real_spectral_inner(covector, jvp)
+    rhs = _real_spectral_inner(vjp, direction)
+    assert abs(lhs-rhs) / max(abs(lhs), abs(rhs), 1e-12) < 2e-10
+
+
+def test_discrete_rk4_adjoint_satisfies_one_step_transpose_identity():
+    e20 = MODULE.E20
+    z = _random_admissible(41)
+    direction = _random_admissible(42)
+    covector = _random_admissible(43)
+    old_dt = e20.DT
+    try:
+        e20.DT = 0.005
+        _, tangent = MODULE.tangent_rk4_step(z, direction, 0.10)
+        adjoint = MODULE.adjoint_rk4_step(z, covector, 0.10)
+    finally:
+        e20.DT = old_dt
+    lhs = _real_spectral_inner(covector, tangent)
+    rhs = _real_spectral_inner(adjoint, direction)
+    assert abs(lhs-rhs) / max(abs(lhs), abs(rhs), 1e-12) < 5e-10
+
+
+def test_multistep_discrete_adjoint_matches_tangent_and_finite_difference():
+    e20 = MODULE.E20
+    z = _random_admissible(51)
+    direction = _random_admissible(52)
+    covector = _random_admissible(53)
+    old_dt = e20.DT
+    try:
+        e20.DT = 0.005
+        states = [z.copy()]
+        x = z.copy()
+        for _ in range(4):
+            x = e20.rk4_step(x, 0.10)
+            states.append(x.copy())
+        _, tangent = MODULE.integrate_tangent(z, direction, 0.10, 4)
+        adjoint = MODULE.integrate_adjoint(states, covector, 0.10)
+        plus, _ = MODULE.integrate_tangent(z + 1e-5*direction,
+                                           np.zeros_like(direction), 0.10, 4)
+        minus, _ = MODULE.integrate_tangent(z - 1e-5*direction,
+                                            np.zeros_like(direction), 0.10, 4)
+        fd = (plus-minus)/(2e-5)
+    finally:
+        e20.DT = old_dt
+    lhs = _real_spectral_inner(covector, tangent)
+    rhs = _real_spectral_inner(adjoint, direction)
+    assert abs(lhs-rhs) / max(abs(lhs), abs(rhs), 1e-12) < 2e-9
+    grad_fd = _real_spectral_inner(covector, fd)
+    assert abs(grad_fd-rhs) / max(abs(grad_fd), abs(rhs), 1e-12) < 2e-7
