@@ -149,3 +149,14 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Scope:** the independent audit path is implemented and checked on manufactured data. It has not yet audited any NS3D-T05 solver trajectory; no T05 trajectory archive has been generated.
 - **Still outstanding:** archive writer/runner, environment and source/config/output hashes, solver-vs-audit pressure comparison, T05 momentum residual evaluation, CKN ball integration, uncertainty analysis, N=48, then N=64.
 - **Evidence status:** NEW_ANALYTICAL_RECONSTRUCTION / tested audit implementation only; no numerical experiment status upgrade.
+
+
+## NS3D-T05 — end-to-end solver/audit smoke run (2026-12-15)
+
+- **Classification:** integration smoke test only; not N=48 reproduction, not historical-data recovery, and not evidence about continuum regularity.
+- **Execution:** GitHub Actions run [#312](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49516842268) succeeded. The full repository suite passed (45 tests); the existing T01/T02 reconstruction steps and T05 smoke execution/artifact upload also passed.
+- **Configuration:** N=12; \(\nu=0.1\); \(dt=0.001\); \(T=0.004\); 5 float64 velocity snapshots for each of \(\theta=0\) and \(\theta=\pi/2\). Runtime: Python 3.11.18, NumPy 2.4.6, Linux x86_64.
+- **Independent audit maxima across both phases and all saved times:** divergence \(L^\infty\) = 7.123738515854745e-15; dealiased pressure-Poisson residual \(L^\infty\) = 8.326672684688674e-17; relative solver-vs-independent pressure \(L^2\) gap = 2.782987313232644e-14; relative momentum residual = 1.5958762869954255e-6. The momentum residual uses second-order finite differences on the saved time grid; it is not a time-continuous residual bound.
+- **Archived artifact:** Actions artifact [NS3D-T05-smoke, ID 16866868543](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49516842268); archive SHA-256: `f43ee51ac3fadd3a70f7d6ca916ff94c683347c4540b9b1316622ac0346beca5`; report SHA-256: `1c6e346c7b0e76dad0e06d02873052455ad6212cf7f5598102052ea2ae0dbaa6`. Both phase arrays are float64 and their SHA-256 values are recorded in the report.
+- **Interpretation:** this verifies the N=12 production-to-audit data path, precision retention, pressure comparison, and artifact hashing. It does not validate N=48/N=64 dynamics, CKN integration, center search, or uncertainty.
+- **Next gate:** review the smoke artifact and implement the memory-bounded N=48 run/archive path. Only after N=48 reproduction and audits pass should N=64 be attempted.
