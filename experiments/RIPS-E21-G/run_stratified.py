@@ -144,17 +144,25 @@ def main() -> None:
     out = ROOT/"results"/"raw"
     out.mkdir(parents=True, exist_ok=True)
     path = out/"RIPS-E21-G-stratified.json"
-    payload = json.dumps(result, indent=2, sort_keys=True)+"\\n"
+    payload = json.dumps(result, indent=2, sort_keys=True)+"\n"
     path.write_text(payload, encoding="utf-8")
     digest = hashlib.sha256(payload.encode()).hexdigest()
     path.with_suffix(".json.sha256").write_text(
-        f"{digest}  {path.name}\\n", encoding="utf-8"
+        f"{digest}  {path.name}\n", encoding="utf-8"
     )
-    fields = list(dict.fromkeys(k for row in result["rows"] for k in row))
+    flat_rows = []
+    for row in result["rows"]:
+        flat = {key: value for key, value in row.items() if key != "restricted_sensitivity"}
+        flat.update({
+            f"sensitivity_{key}": value
+            for key, value in row["restricted_sensitivity"].items()
+        })
+        flat_rows.append(flat)
+    fields = list(dict.fromkeys(k for row in flat_rows for k in row))
     with (out/"RIPS-E21-G-stratified.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(result["rows"])
+        writer.writerows(flat_rows)
     print(json.dumps({
         "experiment": result["experiment"],
         "case_count": result["case_count"],
