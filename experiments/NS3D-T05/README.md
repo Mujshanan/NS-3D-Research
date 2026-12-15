@@ -111,3 +111,40 @@ N=64 has **not** been run. Independent double-precision pressure and momentum au
 A small data-analysis execution probe succeeded, but this did not make the historical PDE run reproducible. A scoped repository code search found no NS3D-T05 solver implementation, and this repository still lacks the complete source/configuration, environment lock, and raw trajectory bundle required to reproduce N=48. Accordingly, no N=48 rerun, pressure audit, momentum audit, or N=64 simulation was performed in this session. The historical numerical tables above remain research-session evidence only.
 
 A new [repository reproduction and residual-audit protocol](VALIDATION_PROTOCOL.md) now defines explicit source/configuration, precision, pressure, divergence, momentum, sequential N=64, CKN, and uncertainty gates. This is a documentation improvement, not a numerical reproduction or new numerical result.
+
+
+## New repository-native N=48 reconstruction — 2026-12-15
+
+**Classification: NEW_RECONSTRUCTION_RUN; not recovery of the historical solver or its CKN results.**
+
+Two independent GitHub Actions executions completed successfully:
+- [Run #1](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49517255682), artifact ID 16867462790, archive digest `sha256:0e766ed44bb51125f6c988d66d67d9471e509176328253b9f25b4e33bc61a9eb`.
+- [Run #2](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49517567160), artifact ID 16867846104, archive digest `sha256:df93b8f7d604cff07473720564978a4ea5fbca894c871e47a9b86b7933104ba9`.
+
+Both used N=48, nu=0.1, dt=0.0005, T=0.25, save_every=4, 126 snapshots, complex128 Fourier state, and float64 physical snapshots. The two phase-array files are byte-for-byte identical across the independent executions:
+- theta=0: `98fd99ab12f67f3424ed64fe3746bc6ae83da4e6391dd045b9026bda0ad07602`
+- theta=pi/2: `27ab29362b0088df41a95ed4df0aacd125b3374e527375d8cb102bbf441c4ded`
+
+The report files differ only in recorded platform string (the two hosted runners used different Linux kernel/host identifiers); source hashes, configuration, and velocity arrays agree.
+
+### Independent N=48 audit
+
+| Metric | theta=0 | theta=pi/2 |
+|---|---:|---:|
+| Maximum divergence L-infinity | 5.25595e-14 | 5.53203e-14 |
+| Maximum pressure-Poisson residual L-infinity | 8.88178e-15 | 8.88178e-15 |
+| Maximum relative production/independent pressure L2 gap | 8.13533e-15 | 8.81882e-15 |
+| Maximum relative finite-difference momentum L2 residual | 6.38006e-6 | 6.34883e-6 |
+
+The momentum diagnostic uses a second-order derivative from the saved snapshots (spacing 0.002). It is a finite-difference residual, not a continuous-time residual bound. The pressure and divergence diagnostics establish numerical consistency of the archived fields and independent audit path, not convergence or regularity.
+
+### New CKN implementation gate
+
+The repository now includes `src/ns3d/ckn.py` and tests for periodic ball offsets, constant-field C normalization, zero pressure deviation, and cylinder-window validation. The N=48 runner has been extended to compute:
+- C at every N^3 grid center;
+- D at a 16^3 periodic center lattice;
+- a fresh pressure-Poisson reconstruction at every saved time;
+- a separate local pressure mean for each center and time;
+- trapezoidal time integration and voxel-center periodic ball quadrature.
+
+The CKN outputs from this new runner are not yet available. The spatial ball quadrature is finite-resolution and voxel-centered; maxima are sampled-center maxima, not continuous-center suprema. The historical CKN tables above remain historical reports until a new CKN run and uncertainty checks are archived.
