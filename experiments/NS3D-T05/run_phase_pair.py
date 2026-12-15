@@ -32,13 +32,13 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run_phase_pair(n: int) -> Path:
+def run_phase_pair(n: int, dt: float = 0.0005, save_every: int = 4) -> Path:
     config = {
         "n": n,
         "viscosity": 0.1,
-        "dt": 0.0005,
+        "dt": float(dt),
         "final_time": 0.25,
-        "save_every": 4,
+        "save_every": int(save_every),
         "theta_values": [0.0, float(np.pi / 2.0)],
         "alpha": 0.0,
         "beta": 0.0,
@@ -46,7 +46,7 @@ def run_phase_pair(n: int) -> Path:
         "dealiasing": "componentwise two-thirds truncation",
         "projection": "Leray",
         "time_integrator": "classical RK4",
-        "ckn": {"radius": 0.5, "time_interval": [0.0, 0.25], "pressure_centers_per_axis": 16, "C_centers": "all grid centers", "D_centers": "16^3 periodic lattice", "ball_subdivisions_per_axis": (12 if n <= 48 else 16), "space_quadrature": "periodic voxel-center quadrature with subcell cut-cell weights", "time_quadrature": "trapezoidal with every-other-snapshot coarsening check", "D_local_refinement": "all grid centers within +/-3 nodes of 16^3 lattice maximum"},
+        "ckn": {"radius": 0.5, "time_interval": [0.0, 0.25], "saved_dt": float(dt * save_every), "pressure_centers_per_axis": 16, "C_centers": "all grid centers", "D_centers": "16^3 periodic lattice", "ball_subdivisions_per_axis": (12 if n <= 48 else 16), "space_quadrature": "periodic voxel-center quadrature with subcell cut-cell weights", "time_quadrature": "trapezoidal with every-other-snapshot coarsening check", "D_local_refinement": "all grid centers within +/-3 nodes of 16^3 lattice maximum"},
         "purpose": (
             "N=12 long-horizon integration check"
             if n == 12 else
@@ -63,7 +63,8 @@ def run_phase_pair(n: int) -> Path:
         save_steps.append(steps)
     times = np.asarray(save_steps, dtype=np.float64) * cfg.dt
     bytes_per_phase = len(times) * 3 * n**3 * np.dtype(np.float64).itemsize
-    outdir = ROOT / "results" / "raw" / f"NS3D-T05-N{n}-phase-pair"
+    suffix = "" if (abs(dt - 0.0005) < 1e-15 and save_every == 4) else f"-dt{str(dt).replace(chr(46), chr(112))}"
+    outdir = ROOT / "results" / "raw" / f"NS3D-T05-N{n}{suffix}-phase-pair"
     if outdir.exists():
         raise FileExistsError(f"refusing to overwrite existing evidence directory: {outdir}")
     free = shutil.disk_usage(outdir.parent if outdir.parent.exists() else ROOT).free
@@ -178,8 +179,10 @@ def run_phase_pair(n: int) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--n", type=int, choices=(12, 48, 64), default=48)
+    parser.add_argument("--dt", type=float, default=0.0005)
+    parser.add_argument("--save-every", type=int, default=4)
     args = parser.parse_args()
-    run_phase_pair(args.n)
+    run_phase_pair(args.n, dt=args.dt, save_every=args.save_every)
 
 
 if __name__ == "__main__":
