@@ -165,3 +165,20 @@ The center-in-ball voxel quadrature returned:
 These match the prior research-session N=48 center-scan values to the reported precision. The trajectory arrays have the same SHA-256 values as the two independent N=48 audit runs above. This is strong evidence that the specified initial family and discrete diagnostic convention reproduce the reported N=48 phase-conditioned CKN values in the new solver reconstruction. It does not recover historical source or certify a continuum statement.
 
 The center-in-ball rule includes 251 grid points in the radius-0.5 ball and gives a discrete volume of 0.5629756544 versus analytic volume 0.5235987756 (relative difference +7.5204%). A separate 12^3 subcell cut-cell rule is being run as a quadrature sensitivity check; it must be reported separately and not silently substituted into this historical-comparison result.
+
+
+### N=48 cut-cell quadrature sensitivity run
+
+GitHub Actions run [49525461023](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49525461023) completed with artifact [16871482468](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49525461023). The cut-cell report SHA-256 is `6baf2f06a12d854cd1be94470128b0267441fda9abc364715306e0b52ac28f6b`; artifact archive digest is `sha256:0bbb606b15d90b149dc6ee9dc63cee28acc6c0894f834db43ac3e99e3160937b`.
+
+The 12^3 subcell cut-cell quadrature gives discrete ball volume 0.5235270689 versus analytic 0.5235987756 (relative difference -0.013695%). Its CKN values are:
+| Diagnostic | theta=0 | theta=pi/2 |
+|---|---:|---:|
+| Full-grid C maximum | 32.18916325 | 28.84565791 |
+| Full-grid C mean | 11.80798020 | 11.81447287 |
+| 16^3-lattice D maximum | 0.25321674 | 0.20290307 |
+| 16^3-lattice D mean | 0.07486505 | 0.07530387 |
+
+The underlying velocity-array hashes are unchanged from the center-in-ball run. Thus the difference is quadrature convention, not a different PDE trajectory. Relative to theta=0, the phase gap in the sampled maxima is 10.39% for C and 19.87% for D; the phase gaps in the means are much smaller (about 0.055% and 0.586%). The sampled-maxima phase contrast therefore persists under the cut-cell volume correction, while the absolute diagnostic values are materially quadrature-sensitive.
+
+Both center sets remain finite samples: C uses all N^3 grid centers and D uses a 16^3 lattice. Continuous-center maximization, local sub-grid refinement, and temporal quadrature coarsening checks remain outstanding.
