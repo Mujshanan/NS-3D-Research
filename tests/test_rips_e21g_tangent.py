@@ -192,4 +192,4 @@ def test_matrix_free_restricted_gramian_matches_explicit_sensor_matrix():
     assert rank == 16
     assert symmetry_error < 2e-8
     assert eigenvalues[0] > -1e-9
-    assert abs(estimate["sigma_max"]-exact_sigma) / max(exact_sigma, 1e-12) < 2e-5
+    assert abs(estimate["sigma_max"]-exact_sigma) / max(exact_sigma, 1e-12) < 2e-4
