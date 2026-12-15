@@ -145,7 +145,7 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 ## NS3D-T05 — independent audit-path implementation (2026-12-15)
 
 - Added `src/ns3d/t05_audit.py`, which does not import the production solver. It accepts float64 or memmap-backed velocity snapshots and separately computes spectral derivatives, divergence norms, zero-mean pressure from the dealiased Poisson equation, pressure-Poisson residuals, and a second-order centered/one-sided time-differenced momentum residual.
-- Added three tests: manufactured periodic pressure recovery; independent trajectory audit of an exact decaying-shear solution; and rejection of nonuniform snapshot times. Focused T05 test suite: 11 passed locally.
+- Added three tests: manufactured periodic pressure recovery; independent trajectory audit of an exact decaying-shear solution; and rejection of nonuniform snapshot times. Focused T05 test suite: 11 passed locally. GitHub Actions PR run [#303](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49516557011) passed: 45 repository tests, including the T05 audit tests, plus the existing T01/T02 reconstruction and artifact steps.
 - **Scope:** the independent audit path is implemented and checked on manufactured data. It has not yet audited any NS3D-T05 solver trajectory; no T05 trajectory archive has been generated.
 - **Still outstanding:** archive writer/runner, environment and source/config/output hashes, solver-vs-audit pressure comparison, T05 momentum residual evaluation, CKN ball integration, uncertainty analysis, N=48, then N=64.
 - **Evidence status:** NEW_ANALYTICAL_RECONSTRUCTION / tested audit implementation only; no numerical experiment status upgrade.
