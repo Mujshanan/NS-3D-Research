@@ -60,3 +60,19 @@ def test_center_indicator_rule_retains_historical_voxel_count():
     volume = float(np.sum(weights) * dx**3)
     analytic = 4.0 * np.pi * 0.5**3 / 3.0
     assert volume / analytic - 1.0 == pytest.approx(0.0752042989, abs=1e-9)
+
+
+def test_local_D_grid_refinement_contains_the_coarse_lattice_maximum():
+    from ns3d.t05_solver import T05Config, T05Solver
+
+    solver = T05Solver(T05Config(n=12), theta=0.0)
+    snapshot = solver.physical_velocity()
+    trajectory = np.stack([snapshot, snapshot])
+    report = ckn_phase_diagnostics(
+        np.array([0.0, 0.25]), trajectory,
+        radius=0.5, pressure_centers_per_axis=4
+    )
+    refined = report["D_local_grid_refinement"]
+    assert refined["candidate_count"] == 343
+    assert refined["max"] >= refined["coarse_lattice_max"] - 1e-12
+    assert refined["is_continuous_supremum"] is False
