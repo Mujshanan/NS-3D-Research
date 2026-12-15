@@ -100,3 +100,17 @@ def test_independent_audit_rejects_nonuniform_snapshot_times():
     trajectory = np.zeros((3, 3, 12, 12, 12), dtype=np.float64)
     with pytest.raises(ValueError, match="uniformly spaced"):
         audit_trajectory([0.0, 0.1, 0.25], trajectory, viscosity=0.1)
+
+
+def test_phase_pair_has_identical_initial_fourier_magnitudes():
+    theta_zero = T05Solver(T05Config(n=12), 0.0)
+    theta_quarter = T05Solver(T05Config(n=12), math.pi / 2.0)
+    np.testing.assert_allclose(
+        np.abs(theta_zero.u_hat), np.abs(theta_quarter.u_hat), atol=2e-13
+    )
+    assert theta_zero.invariants()["energy"] == pytest.approx(
+        theta_quarter.invariants()["energy"], abs=2e-13
+    )
+    assert theta_zero.invariants()["enstrophy"] == pytest.approx(
+        theta_quarter.invariants()["enstrophy"], abs=2e-13
+    )
