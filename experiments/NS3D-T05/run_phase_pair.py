@@ -46,11 +46,11 @@ def run_phase_pair(n: int) -> Path:
         "dealiasing": "componentwise two-thirds truncation",
         "projection": "Leray",
         "time_integrator": "classical RK4",
-        "ckn": {"radius": 0.5, "time_interval": [0.0, 0.25], "pressure_centers_per_axis": 16, "C_centers": "all grid centers", "D_centers": "16^3 periodic lattice", "space_quadrature": "periodic voxel-center quadrature with 12^3 subcell cut-cell weights", "time_quadrature": "trapezoidal with every-other-snapshot coarsening check", "D_local_refinement": "all grid centers within +/-3 nodes of 16^3 lattice maximum"},
+        "ckn": {"radius": 0.5, "time_interval": [0.0, 0.25], "pressure_centers_per_axis": 16, "C_centers": "all grid centers", "D_centers": "16^3 periodic lattice", "ball_subdivisions_per_axis": (12 if n <= 48 else 16), "space_quadrature": "periodic voxel-center quadrature with subcell cut-cell weights", "time_quadrature": "trapezoidal with every-other-snapshot coarsening check", "D_local_refinement": "all grid centers within +/-3 nodes of 16^3 lattice maximum"},
         "purpose": (
             "N=12 long-horizon integration check"
             if n == 12 else
-            "new N=48 reconstruction; not recovery of historical source"
+            ("new N=48 reconstruction; not recovery of historical source" if n == 48 else "new N=64 reconstruction; not recovery of historical source")
         ),
     }
     cfg = T05Config(
@@ -138,7 +138,8 @@ def run_phase_pair(n: int) -> Path:
         archived_velocity = np.load(array_path, mmap_mode="r")
         independent_audit = audit_trajectory(times, archived_velocity, cfg.viscosity)
         ckn_report = ckn_phase_diagnostics(
-            times, archived_velocity, radius=0.5, pressure_centers_per_axis=16
+            times, archived_velocity, radius=0.5, pressure_centers_per_axis=16,
+            ball_subdivisions=(12 if n <= 48 else 16)
         )
         report["phases"][phase] = {
             "theta": float(theta),
@@ -176,7 +177,7 @@ def run_phase_pair(n: int) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--n", type=int, choices=(12, 48), default=48)
+    parser.add_argument("--n", type=int, choices=(12, 48, 64), default=48)
     args = parser.parse_args()
     run_phase_pair(args.n)
 
