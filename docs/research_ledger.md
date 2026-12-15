@@ -160,3 +160,17 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Archived artifact:** Actions artifact [NS3D-T05-smoke, ID 16866868543](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49516842268); archive SHA-256: `f43ee51ac3fadd3a70f7d6ca916ff94c683347c4540b9b1316622ac0346beca5`; report SHA-256: `1c6e346c7b0e76dad0e06d02873052455ad6212cf7f5598102052ea2ae0dbaa6`. Both phase arrays are float64 and their SHA-256 values are recorded in the report.
 - **Interpretation:** this verifies the N=12 production-to-audit data path, precision retention, pressure comparison, and artifact hashing. It does not validate N=48/N=64 dynamics, CKN integration, center search, or uncertainty.
 - **Next gate:** review the smoke artifact and implement the memory-bounded N=48 run/archive path. Only after N=48 reproduction and audits pass should N=64 be attempted.
+
+
+## NS3D-T05 — new repository-native N=48 reconstruction (2026-12-15)
+
+- **Classification:** NEW_RECONSTRUCTION_RUN; not recovery of historical solver or historical CKN values.
+- **Execution:** GitHub Actions runs [49517255682](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49517255682) and [49517567160](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49517567160) both succeeded and archived full phase-pair arrays.
+- **Configuration:** N=48; nu=0.1; dt=0.0005; T=0.25; save_every=4; 126 snapshots; complex128 Fourier state; float64 physical arrays; classical RK4; two-thirds componentwise truncation; Leray projection.
+- **Array hashes (identical across both independent executions):** theta=0: `98fd99ab12f67f3424ed64fe3746bc6ae83da4e6391dd045b9026bda0ad07602`; theta=pi/2: `27ab29362b0088df41a95ed4df0aacd125b3374e527375d8cb102bbf441c4ded`.
+- **Independent audit maxima, theta=0:** divergence L-infinity 5.25595e-14; pressure-Poisson L-infinity 8.88178e-15; relative production/independent pressure L2 gap 8.13533e-15; relative finite-difference momentum L2 residual 6.38006e-6.
+- **Independent audit maxima, theta=pi/2:** divergence L-infinity 5.53203e-14; pressure-Poisson L-infinity 8.88178e-15; relative pressure gap 8.81882e-15; relative finite-difference momentum L2 residual 6.34883e-6.
+- **Caveat:** momentum uses second-order differences on saved snapshots separated by 0.002. These are discrete audit diagnostics, not continuous-time residual bounds or convergence estimates. The two execution reports differ in platform identifier, but both source/configuration hashes and both velocity-array hashes agree.
+- **Artifacts:** run 49517255682 artifact 16867462790 (archive digest `sha256:0e766ed44bb51125f6c988d66d67d9471e509176328253b9f25b4e33bc61a9eb`); run 49517567160 artifact 16867846104 (archive digest `sha256:df93b8f7d604cff07473720564978a4ea5fbca894c871e47a9b86b7933104ba9`).
+- **CKN implementation:** `src/ns3d/ckn.py` now implements C on all N^3 grid centers and D on a 16^3 center lattice, with fresh independent pressure reconstruction, per-center/per-time local pressure means, periodic voxel-center ball quadrature, and trapezoidal time integration. Constant-field normalization and window checks are unit-tested. The new N=48 CKN execution is pending; historical CKN numbers remain HISTORICAL_REPORTED.
+- **Claim boundary:** no continuous-center supremum, rigorous CKN enclosure, different regularity class, singularity, blow-up, or Navier–Stokes regularity theorem is claimed.
