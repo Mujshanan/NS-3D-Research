@@ -24,3 +24,14 @@ jobs:
           path: |
             results/raw/RIPS-E21-G-pilot.json
             results/raw/RIPS-E21-G-pilot.json.sha256
+
+      - name: Execute stratified E21-G phase/density audit
+        run: python experiments/RIPS-E21-G/run_stratified.py
+      - name: Upload stratified E21-G evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIPS-E21-G-stratified
+          path: |
+            results/raw/RIPS-E21-G-stratified.json
+            results/raw/RIPS-E21-G-stratified.json.sha256
+            results/raw/RIPS-E21-G-stratified.csv
