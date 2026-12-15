@@ -182,3 +182,26 @@ The 12^3 subcell cut-cell quadrature gives discrete ball volume 0.5235270689 ver
 The underlying velocity-array hashes are unchanged from the center-in-ball run. Thus the difference is quadrature convention, not a different PDE trajectory. Relative to theta=0, the phase gap in the sampled maxima is 10.39% for C and 19.87% for D; the phase gaps in the means are much smaller (about 0.055% and 0.586%). The sampled-maxima phase contrast therefore persists under the cut-cell volume correction, while the absolute diagnostic values are materially quadrature-sensitive.
 
 Both center sets remain finite samples: C uses all N^3 grid centers and D uses a 16^3 lattice. Continuous-center maximization, local sub-grid refinement, and temporal quadrature coarsening checks remain outstanding.
+
+
+### N=48 temporal coarsening and local D-center grid refinement
+
+The updated cut-cell run [49527026090](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49527026090) completed and archived artifact [16872028032](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49527026090). Report SHA-256: `3b511ff8d5d6f28e6157590f7713d023e7dabafb6819ba90c57fbf83219b3dfa`; artifact digest: `sha256:18ced05c42152394e561106742cabb3419689c95012e1ee6c4b1334a26bcaa11`.
+
+Temporal quadrature was recomputed using 126 saved times (dt=0.002) and a 64-point every-other-snapshot set (nominal dt=0.004, retaining the final endpoint). Relative changes in the sampled maxima were:
+- C maximum: -1.1722e-5 (theta=0), -1.0879e-5 (theta=pi/2);
+- D maximum on the 16^3 lattice: +3.1282e-5 (theta=0), +3.3263e-5 (theta=pi/2).
+
+This is a time-quadrature sensitivity check on the archived integrands, not a PDE time-step convergence test.
+
+A second D search evaluated all grid centers in a 7^3 neighborhood around each 16^3-lattice maximum:
+| Diagnostic | theta=0 | theta=pi/2 |
+|---|---:|---:|
+| 16^3-lattice D maximum | 0.25321674 | 0.20290307 |
+| Local 7^3 grid-center D maximum | 0.25686832 | 0.20734912 |
+| Increase over coarse lattice | 1.4421% | 2.1912% |
+| Refined grid-center index | [0,13,12] | [44,13,12] |
+
+The refined sampled-maxima phase gap is 19.2780%. This search improves the center sampling but is not sub-grid interpolation or a continuous-center supremum. The C maximum is already scanned over all N^3 grid centers.
+
+The two velocity-array hashes remain unchanged from the earlier N=48 runs. N=64 is now prepared behind a separate explicit CI gate, but remains unlaunched pending review of these N=48 uncertainty diagnostics.
