@@ -117,3 +117,14 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Not completed:** N=64; independent double-precision pressure audit; independent momentum residual audit; certified continuous-center supremum; uncertainty enclosure.
 - **Claim boundary:** phase-conditioned differences are observed in this finite-resolution example. No different regularity classification, singularity, blow-up, or CMI conclusion follows.
 - **Next:** reproduce N=48 in-repository; independently reconstruct pressure and evaluate divergence/momentum residuals; then run N=64 sequentially and quantify uncertainty. See [NS3D-T05 protocol](../experiments/NS3D-T05/README.md).
+
+
+## NS3D-T05 — execution review and audit protocol (2026-12-15)
+
+- A small data-analysis runtime probe succeeded. This verifies execution availability only, not the availability or reproducibility of the historical solver.
+- A scoped GitHub code search for the NS3D-T05 pseudospectral/RK4 solver returned no matching implementation. The existing experiment record confirms that the full source, exact configuration, environment lock, and raw trajectory bundle are not yet archived.
+- Consequently, no N=48 repository rerun, independent pressure reconstruction, momentum residual audit, or N=64 run was performed in this session.
+- **New documentation artifact:** `experiments/NS3D-T05/VALIDATION_PROTOCOL.md` specifies explicit reproduction gates, float64/complex128 retention, independent pressure/divergence/momentum checks, sequential N=64 execution, CKN centerwise outputs, and uncertainty categories.
+- **Classification:** documentation/protocol update only. Existing N=24–48 values remain HISTORICAL_REPORTED / PARTIALLY_REPRODUCED research-session evidence; this update is not a new numerical result and does not upgrade their status.
+- **Next blocking input:** recover and commit the exact solver source, per-run configuration, environment lock, and original raw arrays (or explicitly approve a newly implemented solver as a new reconstruction, not a reproduction of the historical run).
+- **Claim boundary:** no regularity theorem, different regularity classification, singularity, blow-up, or CMI conclusion is claimed.
