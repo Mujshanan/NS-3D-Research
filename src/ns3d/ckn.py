@@ -38,7 +38,7 @@ def _periodic_ball_sum(field: np.ndarray, offsets: np.ndarray) -> np.ndarray:
 def _center_lattice(n: int, count_per_axis: int) -> np.ndarray:
     if count_per_axis < 1 or count_per_axis > n:
         raise ValueError("center count must be between 1 and N")
-    indices = np.rint(np.linspace(0, n, count_per_axis, endpoint=False)).astype(int) % n
+    indices = (np.arange(count_per_axis, dtype=np.int64) * n) // count_per_axis
     x, y, z = np.meshgrid(indices, indices, indices, indexing="ij")
     return np.stack((x.ravel(), y.ravel(), z.ravel()), axis=1)
 
