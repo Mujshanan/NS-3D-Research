@@ -1,0 +1,26 @@
+name: RIPS-E21-G pilot
+
+on:
+  push:
+    branches:
+      - research/rips-e21g-discrete-tangent-adjoint
+
+jobs:
+  e21g-pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[test]"
+      - run: pytest -q tests/test_rips_e21g_tangent.py
+      - name: Execute E21-G discrete tangent-adjoint pilot
+        run: python experiments/RIPS-E21-G/run_pilot.py
+      - name: Upload E21-G pilot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIPS-E21-G-pilot
+          path: |
+            results/raw/RIPS-E21-G-pilot.json
+            results/raw/RIPS-E21-G-pilot.json.sha256
