@@ -148,3 +148,20 @@ The repository now includes `src/ns3d/ckn.py` and tests for periodic ball offset
 - trapezoidal time integration and voxel-center periodic ball quadrature.
 
 The CKN outputs from this new runner are not yet available. The spatial ball quadrature is finite-resolution and voxel-centered; maxima are sampled-center maxima, not continuous-center suprema. The historical CKN tables above remain historical reports until a new CKN run and uncertainty checks are archived.
+
+
+### N=48 CKN reproduction check — center-in-ball voxel convention
+
+GitHub Actions run [49524889347](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49524889347) completed the N=48 phase pair and archived artifact [16870837334](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49524889347). Report SHA-256: `1d85113d26aeafa9bbcb1e183da8d88533945467e8d9ce2f5e96893dff474765`.
+
+The center-in-ball voxel quadrature returned:
+| Diagnostic | theta=0 | theta=pi/2 |
+|---|---:|---:|
+| Full-grid C maximum | 34.5519178377 | 30.9676475547 |
+| Full-grid C mean | 12.6977300203 | 12.7047119240 |
+| 16^3-lattice D maximum | 0.2779696178 | 0.2226413755 |
+| 16^3-lattice D mean | 0.0818337399 | 0.0823326384 |
+
+These match the prior research-session N=48 center-scan values to the reported precision. The trajectory arrays have the same SHA-256 values as the two independent N=48 audit runs above. This is strong evidence that the specified initial family and discrete diagnostic convention reproduce the reported N=48 phase-conditioned CKN values in the new solver reconstruction. It does not recover historical source or certify a continuum statement.
+
+The center-in-ball rule includes 251 grid points in the radius-0.5 ball and gives a discrete volume of 0.5629756544 versus analytic volume 0.5235987756 (relative difference +7.5204%). A separate 12^3 subcell cut-cell rule is being run as a quadrature sensitivity check; it must be reported separately and not silently substituted into this historical-comparison result.
