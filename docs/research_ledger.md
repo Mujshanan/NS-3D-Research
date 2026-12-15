@@ -210,3 +210,13 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - Added an N64 run mode with a 16^3 subcell ball-weight preflight; the analytic ball-volume discrepancy is below 2e-4 for the chosen N64 rule.
 - Added a gated GitHub Actions N64 job. It only runs on an explicit `[run-n64]` commit on the research branch. N64 has not been launched; it remains gated on the updated N48 temporal and center-refinement audit.
 - Latest push CI run [49527822013](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49527822013): 52 tests passed. The updated N48 CKN uncertainty run [49527026090](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49527026090) is still running.
+
+
+### NS3D-T05 — N=48 temporal coarsening and local D-center grid refinement
+
+- **Execution:** GitHub Actions run [49527026090](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49527026090), artifact 16872028032; report SHA-256 `3b511ff8d5d6f28e6157590f7713d023e7dabafb6819ba90c57fbf83219b3dfa`; archive digest `sha256:18ced05c42152394e561106742cabb3419689c95012e1ee6c4b1334a26bcaa11`.
+- **Temporal quadrature:** 126 points at dt=0.002 compared with 64 every-other-snapshot points (nominal dt=0.004, final endpoint retained). Relative Cmax changes: -1.1722e-5 (theta=0), -1.0879e-5 (theta=pi/2). Relative Dmax changes: +3.1282e-5, +3.3263e-5. This measures time-quadrature sensitivity on saved integrands, not PDE time-discretization error.
+- **Local D grid refinement:** 343 grid centers within +/-3 nodes of the 16^3-lattice maximum. Refined Dmax: 0.2568683236 at [0,13,12] (theta=0), 0.2073491199 at [44,13,12] (theta=pi/2), respectively +1.4421% and +2.1912% over the coarse lattice maxima.
+- **Refined sampled D phase gap:** 19.2780% relative to theta=0. This remains a finite grid-center scan, not sub-grid interpolation or a continuous-center supremum.
+- **C scan:** already covers all N^3 grid centers; maxima remain 32.18916325 and 28.84565791 under the cut-cell quadrature.
+- **Conclusion:** temporal quadrature coarsening is small for these saved integrands; center sampling changes D maxima by about 1.4–2.2%. The phase-conditioned sampled-maxima contrast persists. N64 remains gated; PDE time-step convergence and continuous-center enclosure are still outstanding.
