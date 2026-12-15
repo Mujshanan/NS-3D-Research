@@ -201,3 +201,12 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Phase contrast in sampled maxima:** 10.3871% for C and 19.8698% for D, relative to theta=0. Mean contrasts are much smaller: 0.0550% for C and 0.5861% for D.
 - The underlying phase arrays are byte-identical to the center-in-ball run; the changed CKN values are due solely to spatial quadrature. This shows the sampled-maxima phase contrast persists under a ball-volume-corrected cut-cell rule, while absolute CKN magnitudes remain quadrature-sensitive.
 - **Still outstanding:** temporal quadrature coarsening, local D-center refinement, and N=64 comparison. No continuous-center supremum is claimed.
+
+
+### NS3D-T05 — uncertainty gates and N64 runner preparation
+
+- Added temporal quadrature coarsening: integrate the same saved instantaneous C/D fields on all 126 snapshots and on a coarser every-other-snapshot set (with the final endpoint retained).
+- Added a local D-center grid scan over a 7^3 set of grid centers around the 16^3-lattice maximum. This is a finite grid refinement, not sub-grid interpolation or a continuous supremum.
+- Added an N64 run mode with a 16^3 subcell ball-weight preflight; the analytic ball-volume discrepancy is below 2e-4 for the chosen N64 rule.
+- Added a gated GitHub Actions N64 job. It only runs on an explicit `[run-n64]` commit on the research branch. N64 has not been launched; it remains gated on the updated N48 temporal and center-refinement audit.
+- Latest push CI run [49527822013](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49527822013): 52 tests passed. The updated N48 CKN uncertainty run [49527026090](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49527026090) is still running.
