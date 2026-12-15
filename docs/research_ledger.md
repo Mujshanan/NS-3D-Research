@@ -233,3 +233,27 @@ u=0.10), (T=0.8), (dt=0.005), 160 steps; 4×4 sensors at phase ((0,7)); seed 111
 - **Raw JSON SHA-256:** `203f48c2200e68ba79bc7cfde2387707ce1d6dfa06a3a902592063d0beb0ef71`.
 
 **Interpretation boundary:** one finite-dimensional phase, one initial pair, one baseline trajectory, and one finite horizon. The sensitivity is local and first-order. The finite-pair agreement is not a uniform nonlinear remainder bound. No continuum observability theorem, all-pairs fibre bound, or universal sensor-switching law follows. Next: a preregistered stratified subset across phases and sensor densities, with residual and finite-difference checks retained per case.
+
+
+### E21-G six-case phase/density audit — verified
+
+- **Execution:** [GitHub Actions run 49463398654](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49463398654), success on commit `2eb4f6b37e0d31933381b667c9e21b54eefacd66`. The E21-G tangent tests, pilot, six-case audit, JSON/CSV serialization checks, and uploads all passed.
+- **Artifact:** `RIPS-E21-G-stratified`, ID `16843173214`; ZIP SHA-256 `94d977a07087b207c3c4c36d145618cd1ccc39a11c9e4d2c8eaacb9a47a3713c`.
+- **Raw JSON SHA-256:** `d36c85c336aaf1081d83f7c0d1d0a5797e09d5856125ecbfdc6949a81a363560`; strict JSON parsing and sidecar digest check passed.
+- **Six cases:** two phase offsets at each of 4×4, 8×8, and 16×16 sensor grids; fixed `nu=0.10`, seed 111, amplitude 0.10, horizon 0.8, timestep 0.005.
+- **Fibre residual:** maximum normalized initial sensor mismatch (4.9723\times10^{-16}).
+- **Lanczos:** 6/6 converged; maximum eigen-residual (1.0478\times10^{-6}), under the configured relative criterion (10^{-7}\times|\lambda_{\max}|).
+- **Restricted sensitivity values:** 4×4: 5.65927, 5.52501; 8×8: 4.37021, 4.37123; 16×16: 3.63478, 3.63428.
+- **Finite-pair tangent/nonlinear agreement:** maximum relative discrepancy 0.0011074 (0.1107%).
+- **Serialization repair:** JSON now ends with a real newline; CSV nested sensitivity objects are flattened into columns. Workflow assertions check the six-case cardinality, Lanczos convergence, JSON parse, and CSV schema.
+
+**Interpretation boundary:** the decreasing normalized sensitivity across these three densities is a descriptive six-case observation, not a general monotonic density law. There are only two phases per density, and each phase uses a newly constructed pair. The comparisons do not isolate a causal phase effect. One viscosity, one seed, and one amplitude are represented.
+
+### E21-G expanded phase/spectral audit — implementation and protocol
+
+- **Runner:** `experiments/RIPS-E21-G/run_phase_spectral.py`.
+- **Design:** nine deterministic phase offsets per density, three densities, 27 cases total; fixed viscosity/seed/amplitude and the same horizon/timestep as the six-case audit.
+- **Spectral descriptors:** for each of the two phase-conditioned perturbations and their difference, record physical RMS, RMS relative to baseline, energy-weighted radial spectral centroid, and fraction of Fourier energy above (|k|\ge N/6) on the 2/3-dealiased support.
+- **Numerical checks:** retain each case's initial fibre mismatch, Lanczos convergence/residual, and finite-pair tangent/nonlinear discrepancy. Workflow validates JSON/CSV structure and spectral fraction bounds before upload.
+- **Current status:** implementation is committed; expanded audit workflow is running/pending inspection. Do not report its 27-case findings until the exact-head run succeeds and the artifact, JSON sidecar, and rows are inspected.
+- **Claim boundary:** spectral centroids and high-band fractions describe the generated perturbations. They do not alone identify a causal mechanism for sensitivity changes, nor prove a density law, probabilistic statement, all-pairs bound, or continuum observability theorem.
