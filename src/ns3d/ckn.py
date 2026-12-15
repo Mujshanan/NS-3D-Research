@@ -32,9 +32,31 @@ def ball_weights(n: int, radius: float, subdivisions: int = 12):
     return np.asarray(offsets, dtype=np.int64), np.asarray(weights, dtype=np.float64)
 
 
+def center_indicator_weights(n: int, radius: float):
+    """Historical voxel-center inclusion rule: unit weights inside the ball."""
+    dx = 2.0 * np.pi / n
+    reach = int(np.ceil(radius / dx))
+    offsets = []
+    for i in range(-reach, reach + 1):
+        for j in range(-reach, reach + 1):
+            for k in range(-reach, reach + 1):
+                if dx * dx * (i*i + j*j + k*k) <= radius * radius:
+                    offsets.append((i, j, k))
+    return np.asarray(offsets, dtype=np.int64), np.ones(len(offsets), dtype=np.float64)
+
+
 def ball_offsets(n: int, radius: float) -> np.ndarray:
     """Return all periodic voxel cells intersecting the ball."""
     return ball_weights(n, radius)[0]
+
+
+def _trapezoid_weights(times: np.ndarray) -> np.ndarray:
+    weights = np.zeros(len(times), dtype=np.float64)
+    weights[0] = 0.5 * (times[1] - times[0])
+    weights[-1] = 0.5 * (times[-1] - times[-2])
+    if len(times) > 2:
+        weights[1:-1] = 0.5 * (times[2:] - times[:-2])
+    return weights
 
 
 def _periodic_ball_sum(
@@ -76,6 +98,8 @@ def ckn_phase_diagnostics(
     radius: float = 0.5,
     pressure_centers_per_axis: int = 16,
     ball_subdivisions: int = 12,
+    ball_rule: str = "cut_cell",
+    refine_d_half_width: int = 3,
 ) -> dict:
     """Compute C on every grid center and D on a sampled center lattice.
 
@@ -97,7 +121,14 @@ def ckn_phase_diagnostics(
         raise ValueError("saved interval must equal r^2 for the CKN cylinder")
 
     dx = 2.0 * np.pi / n
-    offsets, weights = ball_weights(n, radius, ball_subdivisions)
+    if ball_rule == "cut_cell":
+        offsets, weights = ball_weights(n, radius, ball_subdivisions)
+        space_rule = "periodic voxel-center quadrature with subcell-estimated cut-cell weights"
+    elif ball_rule == "center_indicator":
+        offsets, weights = center_indicator_weights(n, radius)
+        space_rule = "periodic voxel-center inclusion indicator"
+    else:
+        raise ValueError("ball_rule must be 'cut_cell' or 'center_indicator'")
     weight_sum = float(np.sum(weights))
     voxel_volume = dx**3
     discrete_ball_volume = weight_sum * voxel_volume
@@ -106,6 +137,14 @@ def ckn_phase_diagnostics(
     center_idx = tuple(centers.T)
     c_integrand = np.zeros((n, n, n), dtype=np.float64)
     d_integrand = np.zeros(len(centers), dtype=np.float64)
+    fine_time_weights = _trapezoid_weights(t)
+    coarse_indices = list(range(0, len(t), 2))
+    if coarse_indices[-1] != len(t) - 1:
+        coarse_indices.append(len(t) - 1)
+    coarse_weights = _trapezoid_weights(t[coarse_indices])
+    coarse_weight_by_index = dict(zip(coarse_indices, coarse_weights))
+    c_coarse = np.zeros((n, n, n), dtype=np.float64)
+    d_coarse = np.zeros(len(centers), dtype=np.float64)
     audit_max = {
         "div_linf": 0.0,
         "pressure_poisson_linf": 0.0,
@@ -135,19 +174,52 @@ def ckn_phase_diagnostics(
         for key in ("pressure_poisson_linf", "pressure_mean_abs", "pressure_imaginary_linf"):
             audit_max[key] = max(audit_max[key], float(pdiag[key]))
 
-        time_factor = 0.5 if it in (0, len(t)-1) else 1.0
-        c_integrand += time_factor * c_spatial * voxel_volume
-        d_integrand += time_factor * d_spatial * voxel_volume
+        c_integrand += fine_time_weights[it] * c_spatial * voxel_volume
+        d_integrand += fine_time_weights[it] * d_spatial * voxel_volume
+        if it in coarse_weight_by_index:
+            coarse_weight = coarse_weight_by_index[it]
+            c_coarse += coarse_weight * c_spatial * voxel_volume
+            d_coarse += coarse_weight * d_spatial * voxel_volume
         if it % 16 == 0:
             print(f"CKN snapshot {it+1}/{len(t)}", flush=True)
 
-    time_weight = float(dt[0]) / radius**2
-    c_values = c_integrand * time_weight
-    d_values = d_integrand * time_weight
+    c_values = c_integrand / radius**2
+    d_values = d_integrand / radius**2
+    c_coarse_values = c_coarse / radius**2
+    d_coarse_values = d_coarse / radius**2
     flat_c = c_values.ravel()
     c_argmax = int(np.argmax(flat_c))
     c_index = np.unravel_index(c_argmax, c_values.shape)
     d_argmax = int(np.argmax(d_values))
+    coarse_c_flat = c_coarse_values.ravel()
+    coarse_d_max = float(np.max(d_coarse_values))
+    coarse_c_max = float(np.max(coarse_c_flat))
+    coarse_c_mean = float(np.mean(coarse_c_flat))
+    coarse_d_mean = float(np.mean(d_coarse_values))
+
+    # Refine the coarse D maximum on every grid center in a local periodic cube.
+    d_coarse_center = centers[d_argmax]
+    fine_candidates = np.asarray([
+        ((d_coarse_center + np.array([i, j, k])) % n)
+        for i in range(-refine_d_half_width, refine_d_half_width + 1)
+        for j in range(-refine_d_half_width, refine_d_half_width + 1)
+        for k in range(-refine_d_half_width, refine_d_half_width + 1)
+    ], dtype=np.int64)
+    candidate_tuple = tuple(fine_candidates.T)
+    candidate_sum = np.zeros(len(fine_candidates), dtype=np.float64)
+    cx, cy, cz = fine_candidates.T
+    for it in range(len(t)):
+        pressure, _ = reconstruct_pressure(np.asarray(velocity[it], dtype=np.float64))
+        local_means = np.zeros(len(fine_candidates), dtype=np.float64)
+        for (oi, oj, ok), weight in zip(offsets, weights):
+            local_means += weight * pressure[(cx + oi) % n, (cy + oj) % n, (cz + ok) % n]
+        local_means /= weight_sum
+        d_spatial_local = _local_pressure_deviation_sum(
+            pressure, offsets, weights, fine_candidates, local_means
+        )
+        candidate_sum += fine_time_weights[it] * d_spatial_local * voxel_volume
+    d_refined_values = candidate_sum / radius**2
+    refined_argmax = int(np.argmax(d_refined_values))
     return {
         "definition": {
             "radius": float(radius),
@@ -155,8 +227,9 @@ def ckn_phase_diagnostics(
             "time_snapshots": int(len(t)),
             "saved_dt": float(dt[0]),
             "time_rule": "trapezoidal",
-            "space_rule": "periodic voxel-center quadrature with subcell-estimated cut-cell weights",
-            "ball_subdivisions_per_axis": int(ball_subdivisions),
+            "space_rule": space_rule,
+            "ball_rule": ball_rule,
+            "ball_subdivisions_per_axis": int(ball_subdivisions) if ball_rule == "cut_cell" else None,
             "voxel_spacing": float(dx),
             "intersecting_voxel_count": int(len(offsets)),
             "discrete_ball_volume": float(discrete_ball_volume),
@@ -181,6 +254,25 @@ def ckn_phase_diagnostics(
             "min": float(np.min(d_values)),
             "center_indices": centers.tolist(),
             "values": d_values.tolist(),
+        },
+        "temporal_coarsening": {
+            "coarse_snapshot_count": int(len(coarse_indices)),
+            "coarse_saved_dt_nominal": float(2.0 * dt[0]),
+            "C_max": coarse_c_max,
+            "C_mean": coarse_c_mean,
+            "D_max": coarse_d_max,
+            "D_mean": coarse_d_mean,
+            "C_max_relative_change": float((coarse_c_max - float(flat_c[c_argmax])) / max(abs(float(flat_c[c_argmax])), 1e-30)),
+            "D_max_relative_change": float((coarse_d_max - float(d_values[d_argmax])) / max(abs(float(d_values[d_argmax])), 1e-30)),
+        },
+        "D_local_grid_refinement": {
+            "method": f"all grid centers within +/-{refine_d_half_width} nodes of the 16^3-lattice maximum",
+            "candidate_count": int(len(fine_candidates)),
+            "max": float(d_refined_values[refined_argmax]),
+            "max_center_index": [int(v) for v in fine_candidates[refined_argmax]],
+            "coarse_lattice_max": float(d_values[d_argmax]),
+            "relative_increase_over_coarse": float((d_refined_values[refined_argmax] - d_values[d_argmax]) / max(abs(d_values[d_argmax]), 1e-30)),
+            "is_continuous_supremum": False,
         },
         "independent_field_audit_maxima": audit_max,
     }
