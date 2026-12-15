@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from ns3d.t05_solver import T05Config, T05Solver
 from ns3d.t05_audit import audit_trajectory, reconstruct_pressure
+from ns3d.ckn import ckn_phase_diagnostics
 
 
 def sha256(path: Path) -> str:
@@ -135,8 +136,12 @@ def run_phase_pair(n: int) -> Path:
 
         archived_velocity = np.load(array_path, mmap_mode="r")
         independent_audit = audit_trajectory(times, archived_velocity, cfg.viscosity)
+        ckn_report = ckn_phase_diagnostics(
+            times, archived_velocity, radius=0.5, pressure_centers_per_axis=16
+        )
         report["phases"][phase] = {
             "theta": float(theta),
+            "ckn": ckn_report,
             "velocity_file": array_path.name,
             "velocity_dtype": str(archived_velocity.dtype),
             "velocity_shape": list(archived_velocity.shape),
