@@ -49,3 +49,18 @@ These are unit-level implementation checks. They validate the audit path on manu
 The independent audit path is implemented and unit-tested. `experiments/NS3D-T05/run_smoke_audit.py` now runs both phases at N=12 over a short horizon, compares production pressure with the separately reconstructed pressure, evaluates independent divergence/pressure/momentum residuals, and writes float64 velocity arrays plus a hash-bound JSON report. GitHub Actions runs this smoke test and uploads its outputs. This is only an integration smoke test; it does not validate the target-resolution dynamics. The next gate is to review the archived smoke artifact and then prepare the N=48 reconstruction run. The historical table remains **HISTORICAL_REPORTED / PARTIALLY_REPRODUCED**.
 
 This is a finite-resolution numerical diagnostic project. It makes no claim about different regularity classes, singularity, blow-up, or solving the 3D Navier–Stokes existence and smoothness problem.
+
+
+## Smoke-run evidence (2026-12-15)
+
+GitHub Actions run [#312](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49516842268) passed all 45 repository tests and executed the N=12 integration smoke run for both phases. The run produced 5 float64 velocity snapshots per phase at \(dt=0.001\), \(T=0.004\).
+
+Across the two phases, the reported maxima were:
+- divergence \(L^\infty\): \(7.12374\times10^{-15}\);
+- dealiased pressure-Poisson residual \(L^\infty\): \(8.32668\times10^{-17}\);
+- relative production-vs-independent pressure \(L^2\) gap: \(2.78299\times10^{-14}\);
+- relative momentum residual: \(1.59588\times10^{-6}\), using second-order finite differences over the saved time grid.
+
+The raw arrays and hash-bound report are in Actions artifact [NS3D-T05-smoke, ID 16866868543](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49516842268). Report SHA-256: `1c6e346c7b0e76dad0e06d02873052455ad6212cf7f5598102052ea2ae0dbaa6`.
+
+**Interpretation:** this validates the small-resolution solver-to-audit pipeline and artifact generation only. It is not an N=48 or N=64 result, not a reproduction of the historical table, and not a CKN or regularity result.
