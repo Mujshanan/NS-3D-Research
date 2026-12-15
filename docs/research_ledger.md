@@ -103,3 +103,17 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Enrichment:** verifies that appended features preserve the base coordinates and that the exact matched-pair set is a subset; this finite-data monotonicity check does not prove the selected enrichment meets a target error.
 - **Historical E15:** still HISTORICAL_REPORTED / UNRECOVERED. The last recorded status was running; the original observation times, initial states, observable definitions, solver settings, and raw trajectories are missing.
 - **Claim boundary:** the utility is not a Navier–Stokes solver, does not reconstruct E15, and does not prove a PDE predictive-sufficiency theorem.
+
+
+## NS3D-T05 — phase-fibre CKN diagnostic study (2026-12-15)
+
+- **Research question:** whether finite-scale CKN cylinder diagnostics are determined by matched initial Fourier magnitudes, energy, and enstrophy, or retain dependence on a translation-quotient phase.
+- **Initial family:** two x-directed harmonics in the e2 component, plus independent z/e1 and y/e3 modes; quotient phase theta = gamma - 2 alpha. The cubic invariant M=<u2^3>=(3 A^2 D/4) cos(theta) distinguishes the quotient phases.
+- **Compared phases:** theta=0 and theta=pi/2. Parameters A=2, D=0.5, B=3, C=1.5, nu=0.1; E=7.75 and enstrophy=8.125 for both.
+- **Reported numerical method:** periodic Fourier pseudospectral NS, two-thirds dealiasing, Leray projection, RK4; T=0.25, r=0.5.
+- **Reported evidence:** N=24,32,40,48 sweep; N=48 dt halving; 4096-center scan; local sub-grid center refinement. At N=48 the locally refined C maxima were 34.5519178 vs 30.9676476 and D maxima 0.2819781 vs 0.2275061 for theta=0 vs pi/2.
+- **Classification:** PARTIALLY_REPRODUCED / research-session numerical evidence. Full solver source, raw arrays, environment lock, and hashed output bundle are not yet committed here. This ledger entry is a faithful status record, not an independently rerun repository result.
+- **Precision caveat:** the N=48 half-step snapshots stored velocity and pressure as float32; the evolved Fourier state was double precision. Those stored pressure arrays do not support a stringent independent double-precision pressure residual audit.
+- **Not completed:** N=64; independent double-precision pressure audit; independent momentum residual audit; certified continuous-center supremum; uncertainty enclosure.
+- **Claim boundary:** phase-conditioned differences are observed in this finite-resolution example. No different regularity classification, singularity, blow-up, or CMI conclusion follows.
+- **Next:** reproduce N=48 in-repository; independently reconstruct pressure and evaluate divergence/momentum residuals; then run N=64 sequentially and quantify uncertainty. See [NS3D-T05 protocol](../experiments/NS3D-T05/README.md).
