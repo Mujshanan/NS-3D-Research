@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ns3d.ckn import ball_offsets, ball_weights, ckn_phase_diagnostics
+from ns3d.ckn import ball_offsets, ball_weights, center_indicator_weights, ckn_phase_diagnostics
 
 
 def test_ball_offsets_are_symmetric_and_include_only_intersecting_cells():
@@ -38,6 +38,9 @@ def test_ckn_constant_velocity_has_analytic_C_and_zero_D():
     assert report["D"]["max"] < 1e-13
     assert report["D"]["mean_over_sampled_centers"] < 1e-13
     assert report["definition"]["center_maxima_are_sampled"] is True
+    assert report["temporal_coarsening"]["C_max_relative_change"] == pytest.approx(0.0, abs=1e-13)
+    assert report["temporal_coarsening"]["D_max_relative_change"] == pytest.approx(0.0, abs=1e-13)
+    assert report["D_local_grid_refinement"]["max"] == pytest.approx(0.0, abs=1e-13)
 
 
 def test_ckn_rejects_wrong_cylinder_time_length():
@@ -46,3 +49,14 @@ def test_ckn_rejects_wrong_cylinder_time_length():
     velocity = np.zeros((2, 3, n, n, n), dtype=np.float64)
     with pytest.raises(ValueError, match="equal r\\^2"):
         ckn_phase_diagnostics(times, velocity, radius=0.5, pressure_centers_per_axis=4)
+
+
+
+def test_center_indicator_rule_retains_historical_voxel_count():
+    offsets, weights = center_indicator_weights(48, 0.5)
+    assert len(offsets) == 251
+    assert np.all(weights == 1.0)
+    dx = 2.0 * np.pi / 48
+    volume = float(np.sum(weights) * dx**3)
+    analytic = 4.0 * np.pi * 0.5**3 / 3.0
+    assert volume / analytic - 1.0 == pytest.approx(0.0752042989, abs=1e-9)
