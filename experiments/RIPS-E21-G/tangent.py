@@ -235,3 +235,86 @@ def sensor_adjoint(
     out *= E20.DEALIAS
     out[E20.ZERO] = 0.0
     return out
+
+def primal_trajectory(z0: np.ndarray, nu: float, steps: int) -> list[np.ndarray]:
+    """Store x_0,...,x_n for a later exact discrete-adjoint sweep."""
+    if steps < 0:
+        raise ValueError("steps must be nonnegative")
+    states = [z0.copy()]
+    x = z0.copy()
+    for _ in range(steps):
+        x = E20.rk4_step(x, nu)
+        states.append(x.copy())
+    return states
+
+
+def restricted_gram_action(
+    sensor_weights: np.ndarray,
+    states: list[np.ndarray],
+    nu: float,
+    rowspace: np.ndarray,
+    sensors: tuple[tuple[int, int], ...],
+    normalization: float = 1.0,
+) -> np.ndarray:
+    """Apply B B^T to sensor-space weights without forming the large matrix."""
+    if normalization <= 0:
+        raise ValueError("normalization must be positive")
+    terminal_covector = sensor_adjoint(
+        np.asarray(sensor_weights, dtype=float) / normalization, sensors
+    )
+    initial_covector = integrate_adjoint(states, terminal_covector, nu)
+    hidden_covector = project_hidden(initial_covector, rowspace)
+    _, terminal_tangent = integrate_tangent(
+        states[0], hidden_covector, nu, len(states)-1
+    )
+    return sensor_jvp(terminal_tangent, sensors) / normalization
+
+
+def largest_restricted_sensitivity(
+    states: list[np.ndarray],
+    nu: float,
+    rowspace: np.ndarray,
+    sensors: tuple[tuple[int, int], ...],
+    normalization: float = 1.0,
+    iterations: int = 40,
+    seed: int = 20261215,
+    tolerance: float = 1e-9,
+) -> dict[str, float | int | str | bool]:
+    """Power-iterate the largest singular value of the hidden-direction map."""
+    if iterations < 1:
+        raise ValueError("iterations must be positive")
+    if tolerance <= 0:
+        raise ValueError("tolerance must be positive")
+    rng = np.random.default_rng(seed)
+    vector = rng.standard_normal(len(sensors))
+    vector /= np.linalg.norm(vector)
+    eigenvalue = 0.0
+    residual = float("inf")
+    used = 0
+    for used in range(1, iterations+1):
+        image = restricted_gram_action(
+            vector, states, nu, rowspace, sensors, normalization
+        )
+        image_norm = float(np.linalg.norm(image))
+        if image_norm <= 1e-15:
+            eigenvalue = 0.0
+            residual = 0.0
+            break
+        next_vector = image / image_norm
+        next_image = restricted_gram_action(
+            next_vector, states, nu, rowspace, sensors, normalization
+        )
+        eigenvalue = float(np.dot(next_vector, next_image))
+        residual = float(np.linalg.norm(next_image - eigenvalue*next_vector))
+        vector = next_vector
+        if residual <= tolerance * max(abs(eigenvalue), 1e-14):
+            break
+    return {
+        "sigma_max": float(np.sqrt(max(eigenvalue, 0.0))),
+        "gram_eigenvalue": eigenvalue,
+        "eigen_residual": residual,
+        "iterations": used,
+        "converged": bool(residual <= tolerance * max(abs(eigenvalue), 1e-14)),
+        "normalization": float(normalization),
+        "method": "matrix_free_power_iteration_on_BBT",
+    }
