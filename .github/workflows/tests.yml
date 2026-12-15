@@ -32,3 +32,13 @@ jobs:
           path: |
             results/raw/NS3D-T01-reconstruction.json
             results/raw/NS3D-T01-reconstruction.json.sha256
+      - name: Execute NS3D-T05 small solver/audit smoke test
+        run: python experiments/NS3D-T05/run_smoke_audit.py
+      - name: Upload NS3D-T05 smoke outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: NS3D-T05-smoke
+          path: |
+            results/raw/NS3D-T05-smoke/*.npy
+            results/raw/NS3D-T05-smoke/smoke-report.json
+            results/raw/NS3D-T05-smoke/smoke-report.json.sha256
