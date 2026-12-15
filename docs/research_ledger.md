@@ -174,3 +174,16 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Artifacts:** run 49517255682 artifact 16867462790 (archive digest `sha256:0e766ed44bb51125f6c988d66d67d9471e509176328253b9f25b4e33bc61a9eb`); run 49517567160 artifact 16867846104 (archive digest `sha256:df93b8f7d604cff07473720564978a4ea5fbca894c871e47a9b86b7933104ba9`).
 - **CKN implementation:** `src/ns3d/ckn.py` now implements C on all N^3 grid centers and D on a 16^3 center lattice, with fresh independent pressure reconstruction, per-center/per-time local pressure means, periodic voxel-center ball quadrature, and trapezoidal time integration. Constant-field normalization and window checks are unit-tested. The new N=48 CKN execution is pending; historical CKN numbers remain HISTORICAL_REPORTED.
 - **Claim boundary:** no continuous-center supremum, rigorous CKN enclosure, different regularity class, singularity, blow-up, or Navier–Stokes regularity theorem is claimed.
+
+
+### NS3D-T05 — N=48 CKN comparison under center-in-ball voxel quadrature
+
+- **Execution:** GitHub Actions run [49524889347](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49524889347), artifact 16870837334; report SHA-256 `1d85113d26aeafa9bbcb1e183da8d88533945467e8d9ce2f5e96893dff474765`.
+- **N=48 C maxima:** theta=0: 34.5519178377; theta=pi/2: 30.9676475547.
+- **N=48 C means:** theta=0: 12.6977300203; theta=pi/2: 12.7047119240.
+- **N=48 D maxima on 16^3 center lattice:** theta=0: 0.2779696178; theta=pi/2: 0.2226413755.
+- **N=48 D means:** theta=0: 0.0818337399; theta=pi/2: 0.0823326384.
+- These agree with the historical reported N=48 full-grid C and 16^3 D diagnostics to the displayed precision. The run uses the newly committed solver and same explicit initial-data family, not recovered historical source. Both velocity-array hashes match the independent N=48 audit runs.
+- **Quadrature limitation:** the center-in-ball rule selects 251 voxel centers and gives volume 0.5629756544 versus analytic 0.5235987756 (+7.5204%). These values reproduce the reported discrete convention; they are not accurate continuum ball integrals.
+- **Sensitivity check:** a 12^3 subcell cut-cell weighted quadrature run is pending. Its results must be reported separately from the center-in-ball convention.
+- **Evidence label:** NEW_RECONSTRUCTION_RUN with strong numerical agreement to HISTORICAL_REPORTED CKN values; not historical source recovery, rigorous CKN enclosure, or a continuum supremum.
