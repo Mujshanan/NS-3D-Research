@@ -140,3 +140,12 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 - **Not established:** independent pressure audit, independent momentum residual, CKN integration, uncertainty bounds, N=48 reproduction, N=64 run, or GitHub Actions pass. The current pressure check is a solver-level consistency test, not an independent audit implementation.
 - **Next gate:** add a separately coded audit path and archive a small end-to-end run with source/config/environment/output hashes before attempting N=48. Do not upgrade historical results to REPRODUCED.
 - **Claim boundary:** finite-dimensional numerical diagnostics only; no regularity theorem, different regularity classification, singularity, blow-up, or resolution of the 3D Navier–Stokes problem is claimed.
+
+
+## NS3D-T05 — independent audit-path implementation (2026-12-15)
+
+- Added `src/ns3d/t05_audit.py`, which does not import the production solver. It accepts float64 or memmap-backed velocity snapshots and separately computes spectral derivatives, divergence norms, zero-mean pressure from the dealiased Poisson equation, pressure-Poisson residuals, and a second-order centered/one-sided time-differenced momentum residual.
+- Added three tests: manufactured periodic pressure recovery; independent trajectory audit of an exact decaying-shear solution; and rejection of nonuniform snapshot times. Focused T05 test suite: 11 passed locally.
+- **Scope:** the independent audit path is implemented and checked on manufactured data. It has not yet audited any NS3D-T05 solver trajectory; no T05 trajectory archive has been generated.
+- **Still outstanding:** archive writer/runner, environment and source/config/output hashes, solver-vs-audit pressure comparison, T05 momentum residual evaluation, CKN ball integration, uncertainty analysis, N=48, then N=64.
+- **Evidence status:** NEW_ANALYTICAL_RECONSTRUCTION / tested audit implementation only; no numerical experiment status upgrade.
