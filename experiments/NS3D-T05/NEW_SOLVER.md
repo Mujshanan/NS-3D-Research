@@ -64,3 +64,16 @@ Across the two phases, the reported maxima were:
 The raw arrays and hash-bound report are in Actions artifact [NS3D-T05-smoke, ID 16866868543](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49516842268). Report SHA-256: `1c6e346c7b0e76dad0e06d02873052455ad6212cf7f5598102052ea2ae0dbaa6`.
 
 **Interpretation:** this validates the small-resolution solver-to-audit pipeline and artifact generation only. It is not an N=48 or N=64 result, not a reproduction of the historical table, and not a CKN or regularity result.
+
+
+## CKN quadrature and center uncertainty implementation
+
+The CKN module now provides:
+- a center-in-ball voxel indicator rule for matching the earlier discrete CKN convention;
+- a subcell cut-cell weighted rule (12^3 subcell midpoints), with the ball-volume error recorded;
+- fine trapezoidal time integration and an every-other-snapshot coarsening comparison (including the shorter terminal interval);
+- C at all N^3 grid centers;
+- D on a 16^3 periodic center lattice, followed by a local 7^3 grid-center scan around the lattice maximum;
+- a fresh independent pressure reconstruction and a center/time-specific local pressure mean.
+
+The local D scan is still a finite grid-center search, not sub-grid interpolation or a continuous supremum. Temporal coarsening estimates the time-quadrature sensitivity of the archived integrand; it does not estimate the PDE time-integration error. The updated N=48 execution is in progress.
