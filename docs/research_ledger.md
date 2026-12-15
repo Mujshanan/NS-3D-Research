@@ -190,3 +190,14 @@ Never overwrite a historical report with a new value. Add a dated reconstruction
 
 
 - **Phase-fibre invariant check from the N=48 arrays:** both phases start at E=7.75 and Omega=8.125; M(0)=1.5 for theta=0 and approximately 0 for theta=pi/2. At T=0.25, the recorded cubic moments are 1.2667215884 and approximately 0, respectively. Final energies are 7.3379408393 and 7.3379408468; final enstrophies are 8.6619630294 and 8.6619617849. These are discrete solver observables, not invariant-in-time quantities; the small differences in E/Omega reflect phase-dependent evolution and numerical discretization.
+
+
+### NS3D-T05 — N=48 subcell cut-cell quadrature sensitivity
+
+- **Execution:** GitHub Actions run [49525461023](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49525461023), artifact 16871482468; report SHA-256 `6baf2f06a12d854cd1be94470128b0267441fda9abc364715306e0b52ac28f6b`; archive digest `sha256:0bbb606b15d90b149dc6ee9dc63cee28acc6c0894f834db43ac3e99e3160937b`.
+- **Quadrature:** 12^3 subcell midpoint estimate of voxel cut-cell fractions; 365 intersecting cells. Discrete ball volume 0.5235270689 vs analytic 0.5235987756 (relative difference -1.3695e-4).
+- **C maxima:** 32.18916325 (theta=0), 28.84565791 (theta=pi/2); means 11.80798020, 11.81447287.
+- **D maxima on 16^3 lattice:** 0.25321674 (theta=0), 0.20290307 (theta=pi/2); means 0.07486505, 0.07530387.
+- **Phase contrast in sampled maxima:** 10.3871% for C and 19.8698% for D, relative to theta=0. Mean contrasts are much smaller: 0.0550% for C and 0.5861% for D.
+- The underlying phase arrays are byte-identical to the center-in-ball run; the changed CKN values are due solely to spatial quadrature. This shows the sampled-maxima phase contrast persists under a ball-volume-corrected cut-cell rule, while absolute CKN magnitudes remain quadrature-sensitive.
+- **Still outstanding:** temporal quadrature coarsening, local D-center refinement, and N=64 comparison. No continuous-center supremum is claimed.
