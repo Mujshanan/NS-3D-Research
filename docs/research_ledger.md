@@ -215,3 +215,21 @@ This run evaluates eta_2=0 only. It does not select or prove an eta_2, establish
 - **Outputs:** raw JSON, SHA-256 sidecar, and summary CSV; workflow archives all three.
 - **Claim boundary:** this tests one fixed sparse observation operator and a finite set of generated pairs. A future-separation witness refutes predictive sufficiency for that tested pair/operator/horizon/tolerance; passing pairs do not establish an all-pairs upper bound. No continuum, global-attractor, posterior-calibration, or 3D regularity claim follows.
 - **Verification status:** implementation and CI execution are pending the exact branch-head workflow result. Do not report numerical findings until the run completes and its outputs are inspected.
+
+
+## RIPS-E21-G — discrete tangent/adjoint pilot (2026-12-15)
+
+- **Branch:** `research/rips-e21g-discrete-tangent-adjoint`; base: `research/rips-e21f-phase-specific-fibres`.
+- **Implementation commit at pilot:** `57ad84cd1627974d415f7a4ba5a39f0355c14cd8`.
+- **Components:** exact tangent of the actual RK4 stages; RHS adjoint and reverse-mode RK4 adjoint; point-sensor adjoint; phase-specific initial nullspace projection; matrix-free (BB^T); fully reorthogonalized Lanczos largest-eigenvalue estimate.
+- **Validation:** RHS JVP versus central differences; multi-step RK4 tangent versus nonlinear-map central differences; RHS and one-/multi-step RK4 transpose identities; directional-gradient finite differences; sensor sampling adjoint; nullspace projector idempotence and observation-null residual; matrix-free Gramian compared with an explicitly assembled 16×16 sensor-space matrix.
+- **Pilot configuration:** (N=48), (
+u=0.10), (T=0.8), (dt=0.005), 160 steps; 4×4 sensors at phase ((0,7)); seed 111, perturbation level 0.10.
+- **Observation fibre:** rank 16, nullity 944; normalized initial sensor mismatch (3.82\times10^{-16}).
+- **Restricted largest singular value:** (sigma_{\max}=5.5235548715); Gramian eigenvalue (30.5096584189); Lanczos residual (1.08\times10^{-7}), converged in 15 iterations.
+- **Finite-pair comparison:** initial normalized full-state gap 0.139295; tangent-predicted terminal sensor RMS 0.01905538; nonlinear terminal sensor RMS 0.01906015; relative difference (2.5047\times10^{-4}).
+- **CI:** [run 49461062491](https://github.com/Mujshanan/NS-3D-Research/actions/runs/49461062491), success; E21-G tests, pilot, and artifact upload passed.
+- **Artifact:** `RIPS-E21-G-pilot`, ID 16842641151; ZIP SHA-256 `a722f20efeed6fdd34c96cdb44e1c204da7bb666d8ab71dbda3f901518012196`.
+- **Raw JSON SHA-256:** `203f48c2200e68ba79bc7cfde2387707ce1d6dfa06a3a902592063d0beb0ef71`.
+
+**Interpretation boundary:** one finite-dimensional phase, one initial pair, one baseline trajectory, and one finite horizon. The sensitivity is local and first-order. The finite-pair agreement is not a uniform nonlinear remainder bound. No continuum observability theorem, all-pairs fibre bound, or universal sensor-switching law follows. Next: a preregistered stratified subset across phases and sensor densities, with residual and finite-difference checks retained per case.
