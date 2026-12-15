@@ -1,0 +1,50 @@
+name: publish-n64-report
+
+on:
+  push:
+    branches:
+      - ns3d-t05-new-solver
+    paths:
+      - .github/workflows/publish-n64-report.yml
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ns3d-t05-new-solver
+      - name: Download the completed N64 evidence artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: NS3D-T05-N64-phase-pair
+          path: /tmp/n64-artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 49619956110
+      - name: Publish the compact report in the repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s /tmp/n64-artifact/run-report.json
+          test -s /tmp/n64-artifact/run-report.json.sha256
+          cd /tmp/n64-artifact
+          sha256sum --check run-report.json.sha256
+          cd -
+          mkdir -p results/reports
+          cp /tmp/n64-artifact/run-report.json results/reports/NS3D-T05-N64-run-report.json
+          cp /tmp/n64-artifact/run-report.json.sha256 results/reports/NS3D-T05-N64-run-report.json.sha256
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/reports/NS3D-T05-N64-run-report.json results/reports/NS3D-T05-N64-run-report.json.sha256
+          if git diff --cached --quiet; then
+            echo "Report already published; no commit required."
+          else
+            git commit -m "Publish verified N64 diagnostic report"
+            git pull --rebase origin ns3d-t05-new-solver
+            git push origin ns3d-t05-new-solver
+          fi
