@@ -193,3 +193,45 @@ def integrate_adjoint(
     for j in range(len(states)-2, -1, -1):
         lam = adjoint_rk4_step(states[j], lam, nu)
     return lam
+
+
+def layout_rowspace(layout: dict) -> tuple[np.ndarray, int]:
+    """Return an orthonormal row-space basis for this exact sensor phase."""
+    matrix = E21F.E21C.observation_matrix(layout["sensors"])
+    _, singular, vh = np.linalg.svd(matrix, full_matrices=False)
+    if singular.size == 0 or singular[0] == 0:
+        return np.empty((0, E21F.E21C.BASIS.shape[0])), 0
+    rank = int(np.sum(singular > singular[0] * E21F.RANK_TOL))
+    return vh[:rank].copy(), rank
+
+
+def project_hidden(z: np.ndarray, rowspace: np.ndarray) -> np.ndarray:
+    """Orthogonally project a dealiased state onto the initial sensor nullspace."""
+    field = np.fft.ifft2(z).real
+    basis_flat = E21F.E21C.BASIS_FLAT
+    # Every retained real sine/cosine basis vector has grid norm squared N^2/2.
+    coeff = (2.0 / E20.N**2) * (basis_flat @ field.reshape(-1))
+    if rowspace.size:
+        coeff -= rowspace.T @ (rowspace @ coeff)
+    hidden_field = (coeff @ basis_flat).reshape(E20.N, E20.N)
+    out = np.fft.fft2(hidden_field)
+    out *= E20.DEALIAS
+    out[E20.ZERO] = 0.0
+    return out
+
+
+def sensor_adjoint(
+    weights: np.ndarray, sensors: tuple[tuple[int, int], ...]
+) -> np.ndarray:
+    """Adjoint of unnormalized point sampling under the Parseval state inner product."""
+    if len(weights) != len(sensors):
+        raise ValueError("one sensor weight is required per sensor")
+    grid = np.zeros((E20.N, E20.N), dtype=float)
+    for weight, (i, j) in zip(weights, sensors):
+        grid[i, j] += float(weight)
+    # Parseval's spectral inner product is the physical grid mean; N^2
+    # compensates for the unnormalized sum in the sensor-space pairing.
+    out = np.fft.fft2((E20.N**2) * grid)
+    out *= E20.DEALIAS
+    out[E20.ZERO] = 0.0
+    return out
