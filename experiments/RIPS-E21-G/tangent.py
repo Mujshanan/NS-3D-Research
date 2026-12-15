@@ -101,3 +101,94 @@ def sensor_jvp(
 ) -> np.ndarray:
     """Linearized sensor readings for a real-space vorticity perturbation."""
     return E21F.E21C.sample_field(np.fft.ifft2(dz).real, sensors)
+
+
+def rhs_adjoint(z: np.ndarray, lam: np.ndarray, nu: float) -> np.ndarray:
+    """Transpose of the real-state RHS Jacobian under the Parseval inner product.
+
+    The input covector is projected onto the dealiased, zero-mean state space.
+    The formula is the adjoint of the same pseudospectral products and spectral
+    derivatives used by E20.rhs.
+    """
+    lam_hat = E20.DEALIAS * lam
+    lam_hat[E20.ZERO] = 0.0
+    mu = np.fft.ifft2(lam_hat).real
+    q = np.fft.ifft2(z).real
+
+    qx = np.fft.ifft2(1j * E20.KX * z).real
+    qy = np.fft.ifft2(1j * E20.KY * z).real
+    mux = np.fft.ifft2(1j * E20.KX * lam_hat).real
+    muy = np.fft.ifft2(1j * E20.KY * lam_hat).real
+    ux_hat, uy_hat = E20.velocity_hat(z)
+    ux = np.fft.ifft2(ux_hat).real
+    uy = np.fft.ifft2(uy_hat).real
+
+    # Adjoint of -u(v) . grad(q), using Lx^T=-Delta^{-1} d_y
+    # and Ly^T=Delta^{-1} d_x for u(v)=(d_y Delta^{-1}v,-d_x Delta^{-1}v).
+    a_hat = np.fft.fft2(-mu * qx)
+    b_hat = np.fft.fft2(-mu * qy)
+    velocity_part = (1j * E20.KY * a_hat - 1j * E20.KX * b_hat) / E20.K2SAFE
+
+    # Adjoint of -u(q) . grad(v) is div(mu*u(q)); div(u)=0.
+    transport_part = np.fft.fft2(ux * mux + uy * muy)
+    out = E20.DEALIAS * (
+        velocity_part + transport_part - nu * E20.K2 * lam_hat
+    )
+    out[E20.ZERO] = 0.0
+    return out
+
+
+def adjoint_rk4_step(z: np.ndarray, lam_next: np.ndarray, nu: float) -> np.ndarray:
+    """Apply the exact reverse-mode transpose of one implemented RK4 step."""
+    h = E20.DT
+
+    # Reconstruct the exact primal RK4 computational graph.
+    k1 = E20.rhs(z, nu)
+    z2 = z + 0.5*h*k1
+    k2 = E20.rhs(z2, nu)
+    z3 = z + 0.5*h*k2
+    k3 = E20.rhs(z3, nu)
+    z4 = z + h*k3
+
+    # The final primal projection is self-adjoint.
+    bar_out = E20.DEALIAS * lam_next
+    bar_out[E20.ZERO] = 0.0
+
+    bar_z = bar_out.copy()
+    bar_k1 = (h/6.0) * bar_out
+    bar_k2 = (h/3.0) * bar_out
+    bar_k3 = (h/3.0) * bar_out
+    bar_k4 = (h/6.0) * bar_out
+
+    bar_z4 = rhs_adjoint(z4, bar_k4, nu)
+    bar_z += bar_z4
+    bar_k3 += h * bar_z4
+
+    bar_z3 = rhs_adjoint(z3, bar_k3, nu)
+    bar_z += bar_z3
+    bar_k2 += 0.5*h * bar_z3
+
+    bar_z2 = rhs_adjoint(z2, bar_k2, nu)
+    bar_z += bar_z2
+    bar_k1 += 0.5*h * bar_z2
+
+    bar_z += rhs_adjoint(z, bar_k1, nu)
+    bar_z = E20.DEALIAS * bar_z
+    bar_z[E20.ZERO] = 0.0
+    return bar_z
+
+
+def integrate_adjoint(
+    states: list[np.ndarray], terminal_covector: np.ndarray, nu: float
+) -> np.ndarray:
+    """Propagate a terminal covector backward through stored forward states.
+
+    states must contain x_0,...,x_n, with each x_{j+1} produced by the
+    same E20 RK4 step and timestep used to create this trajectory.
+    """
+    if len(states) < 1:
+        raise ValueError("states must contain at least the initial state")
+    lam = terminal_covector.copy()
+    for j in range(len(states)-2, -1, -1):
+        lam = adjoint_rk4_step(states[j], lam, nu)
+    return lam
