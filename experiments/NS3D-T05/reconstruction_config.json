@@ -1,0 +1,30 @@
+{
+  "study": "NS3D-T05-new-reconstruction",
+  "status": "CONFIGURATION_ONLY_NOT_EXECUTED",
+  "domain": [0.0, 6.283185307179586],
+  "initial_condition": {
+    "A": 2.0,
+    "D": 0.5,
+    "B": 3.0,
+    "C": 1.5,
+    "theta_values": [0.0, 1.5707963267948966],
+    "alpha": 0.0,
+    "beta": 0.0
+  },
+  "viscosity": 0.1,
+  "time": {
+    "final_time": 0.25,
+    "dt": 0.0005,
+    "save_every": 4
+  },
+  "planned_resolutions": [48, 64],
+  "solver": {
+    "method": "Fourier pseudospectral",
+    "dealiasing": "componentwise two-thirds truncation",
+    "projection": "Leray",
+    "time_integrator": "classical RK4",
+    "state_precision": "complex128",
+    "physical_precision": "float64"
+  },
+  "claim_boundary": "This is a new reconstruction configuration, not recovered historical solver metadata. No run is implied by this file."
+}
