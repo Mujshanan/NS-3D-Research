@@ -104,3 +104,10 @@ The initial two-tail-mode family previously considered is a translation orbit an
 ## Current execution status — 2026-12-15
 
 N=64 has **not** been run. Independent double-precision pressure and momentum audits have **not** been completed. The data-analysis execution request for N=64 was rejected by the current usage limit; no alternate executor was used. The existing N=48 research-session results remain the latest numerical evidence.
+
+
+## Repository audit update — 2026-12-15
+
+A small data-analysis execution probe succeeded, but this did not make the historical PDE run reproducible. A scoped repository code search found no NS3D-T05 solver implementation, and this repository still lacks the complete source/configuration, environment lock, and raw trajectory bundle required to reproduce N=48. Accordingly, no N=48 rerun, pressure audit, momentum audit, or N=64 simulation was performed in this session. The historical numerical tables above remain research-session evidence only.
+
+A new [repository reproduction and residual-audit protocol](VALIDATION_PROTOCOL.md) now defines explicit source/configuration, precision, pressure, divergence, momentum, sequential N=64, CKN, and uncertainty gates. This is a documentation improvement, not a numerical reproduction or new numerical result.
