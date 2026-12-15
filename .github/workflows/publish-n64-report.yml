@@ -45,5 +45,6 @@ jobs:
             echo "Report already published; no commit required."
           else
             git commit -m "Publish verified N64 diagnostic report"
+            git pull --rebase origin ns3d-t05-new-solver
             git push origin ns3d-t05-new-solver
           fi
