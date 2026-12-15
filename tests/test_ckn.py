@@ -76,3 +76,12 @@ def test_local_D_grid_refinement_contains_the_coarse_lattice_maximum():
     assert refined["candidate_count"] == 343
     assert refined["max"] >= refined["coarse_lattice_max"] - 1e-12
     assert refined["is_continuous_supremum"] is False
+
+
+def test_n64_cut_cell_subdivision_preflight_meets_ball_volume_tolerance():
+    offsets, weights = ball_weights(64, 0.5, subdivisions=16)
+    dx = 2.0 * np.pi / 64
+    discrete = float(np.sum(weights) * dx**3)
+    analytic = 4.0 * np.pi * 0.5**3 / 3.0
+    assert len(offsets) == 823
+    assert abs(discrete / analytic - 1.0) < 2e-4
