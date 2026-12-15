@@ -1,8 +1,8 @@
 """Finite-grid CKN cylinder diagnostics for periodic Fourier trajectories.
 
-The implementation reports sampled-center diagnostics only. Ball integrals use
-periodic voxel-center quadrature; pressure means are recomputed independently
-for each center and snapshot. No continuous-center supremum is asserted.
+Ball integrals use periodic voxel-center values with subcell-estimated cut-cell
+weights. Pressure means are recomputed independently for each center/time.
+Reported maxima are sampled-center maxima, never continuous suprema.
 """
 from __future__ import annotations
 
@@ -11,25 +11,39 @@ import numpy as np
 from .t05_audit import reconstruct_pressure
 
 
-def ball_offsets(n: int, radius: float) -> np.ndarray:
-    if n < 4 or radius <= 0:
-        raise ValueError("n >= 4 and radius > 0 required")
+def ball_weights(n: int, radius: float, subdivisions: int = 12):
+    """Return integer voxel offsets and subcell-estimated ball fractions."""
+    if n < 4 or radius <= 0 or subdivisions < 2:
+        raise ValueError("n >= 4, radius > 0, subdivisions >= 2 required")
     dx = 2.0 * np.pi / n
-    reach = int(np.ceil(radius / dx))
-    offsets = []
+    reach = int(np.ceil(radius / dx + 0.5))
+    sub = (np.arange(subdivisions, dtype=np.float64) + 0.5) / subdivisions - 0.5
+    a, b, c = np.meshgrid(sub, sub, sub, indexing="ij")
+    subpoints = np.stack((a.ravel(), b.ravel(), c.ravel()), axis=1)
+    offsets, weights = [], []
     for i in range(-reach, reach + 1):
         for j in range(-reach, reach + 1):
             for k in range(-reach, reach + 1):
-                if dx * dx * (i*i + j*j + k*k) <= radius * radius:
+                points = (np.array([i, j, k], dtype=np.float64)[None, :] + subpoints) * dx
+                fraction = float(np.mean(np.sum(points * points, axis=1) <= radius * radius))
+                if fraction > 0.0:
                     offsets.append((i, j, k))
-    return np.asarray(offsets, dtype=np.int64)
+                    weights.append(fraction)
+    return np.asarray(offsets, dtype=np.int64), np.asarray(weights, dtype=np.float64)
 
 
-def _periodic_ball_sum(field: np.ndarray, offsets: np.ndarray) -> np.ndarray:
+def ball_offsets(n: int, radius: float) -> np.ndarray:
+    """Return all periodic voxel cells intersecting the ball."""
+    return ball_weights(n, radius)[0]
+
+
+def _periodic_ball_sum(
+    field: np.ndarray, offsets: np.ndarray, weights: np.ndarray
+) -> np.ndarray:
     n = field.shape[0]
     kernel = np.zeros((n, n, n), dtype=np.float64)
-    for i, j, k in offsets:
-        kernel[i % n, j % n, k % n] += 1.0
+    for (i, j, k), weight in zip(offsets, weights):
+        kernel[i % n, j % n, k % n] += weight
     return np.fft.ifftn(
         np.fft.fftn(field) * np.fft.fftn(kernel)
     ).real
@@ -44,15 +58,15 @@ def _center_lattice(n: int, count_per_axis: int) -> np.ndarray:
 
 
 def _local_pressure_deviation_sum(
-    pressure: np.ndarray, offsets: np.ndarray, centers: np.ndarray,
-    local_means: np.ndarray,
+    pressure: np.ndarray, offsets: np.ndarray, weights: np.ndarray,
+    centers: np.ndarray, local_means: np.ndarray,
 ) -> np.ndarray:
     n = pressure.shape[0]
     result = np.zeros(len(centers), dtype=np.float64)
     cx, cy, cz = centers.T
-    for oi, oj, ok in offsets:
+    for (oi, oj, ok), weight in zip(offsets, weights):
         values = pressure[(cx + oi) % n, (cy + oj) % n, (cz + ok) % n]
-        result += np.abs(values - local_means) ** 1.5
+        result += weight * np.abs(values - local_means) ** 1.5
     return result
 
 
@@ -61,6 +75,7 @@ def ckn_phase_diagnostics(
     velocity: np.ndarray,
     radius: float = 0.5,
     pressure_centers_per_axis: int = 16,
+    ball_subdivisions: int = 12,
 ) -> dict:
     """Compute C on every grid center and D on a sampled center lattice.
 
@@ -82,9 +97,10 @@ def ckn_phase_diagnostics(
         raise ValueError("saved interval must equal r^2 for the CKN cylinder")
 
     dx = 2.0 * np.pi / n
-    offsets = ball_offsets(n, radius)
+    offsets, weights = ball_weights(n, radius, ball_subdivisions)
+    weight_sum = float(np.sum(weights))
     voxel_volume = dx**3
-    discrete_ball_volume = len(offsets) * voxel_volume
+    discrete_ball_volume = weight_sum * voxel_volume
     analytic_ball_volume = 4.0 * np.pi * radius**3 / 3.0
     centers = _center_lattice(n, pressure_centers_per_axis)
     center_idx = tuple(centers.T)
@@ -102,13 +118,13 @@ def ckn_phase_diagnostics(
     for it in range(len(t)):
         u = np.asarray(velocity[it], dtype=np.float64)
         speed_cubed = np.sum(u*u, axis=0) ** 1.5
-        c_spatial = _periodic_ball_sum(speed_cubed, offsets)
+        c_spatial = _periodic_ball_sum(speed_cubed, offsets, weights)
 
         pressure, pdiag = reconstruct_pressure(u)
-        pbar_field = _periodic_ball_sum(pressure, offsets) / len(offsets)
+        pbar_field = _periodic_ball_sum(pressure, offsets, weights) / weight_sum
         pbar_centers = pbar_field[center_idx]
         d_spatial = _local_pressure_deviation_sum(
-            pressure, offsets, centers, pbar_centers
+            pressure, offsets, weights, centers, pbar_centers
         )
 
         uhat = np.fft.fftn(u, axes=(-3, -2, -1))
@@ -119,9 +135,9 @@ def ckn_phase_diagnostics(
         for key in ("pressure_poisson_linf", "pressure_mean_abs", "pressure_imaginary_linf"):
             audit_max[key] = max(audit_max[key], float(pdiag[key]))
 
-        weight = 0.5 if it in (0, len(t)-1) else 1.0
-        c_integrand += weight * c_spatial * voxel_volume
-        d_integrand += weight * d_spatial * voxel_volume
+        time_factor = 0.5 if it in (0, len(t)-1) else 1.0
+        c_integrand += time_factor * c_spatial * voxel_volume
+        d_integrand += time_factor * d_spatial * voxel_volume
         if it % 16 == 0:
             print(f"CKN snapshot {it+1}/{len(t)}", flush=True)
 
@@ -139,14 +155,13 @@ def ckn_phase_diagnostics(
             "time_snapshots": int(len(t)),
             "saved_dt": float(dt[0]),
             "time_rule": "trapezoidal",
-            "space_rule": "periodic voxel-center ball quadrature",
+            "space_rule": "periodic voxel-center quadrature with subcell-estimated cut-cell weights",
+            "ball_subdivisions_per_axis": int(ball_subdivisions),
             "voxel_spacing": float(dx),
-            "ball_offset_count": int(len(offsets)),
+            "intersecting_voxel_count": int(len(offsets)),
             "discrete_ball_volume": float(discrete_ball_volume),
             "analytic_ball_volume": float(analytic_ball_volume),
-            "relative_ball_volume_error": float(
-                discrete_ball_volume / analytic_ball_volume - 1.0
-            ),
+            "relative_ball_volume_error": float(discrete_ball_volume / analytic_ball_volume - 1.0),
             "pressure_mean": "recomputed independently per center and snapshot",
             "c_center_set": f"all {n}^3 grid centers",
             "d_center_set": f"{pressure_centers_per_axis}^3 periodic lattice centers",
