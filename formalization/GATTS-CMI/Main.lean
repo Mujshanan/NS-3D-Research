@@ -1,5 +1,6 @@
 import GATTS.Obligations
 import GATTS.Benchmark
+import GATTS.Recovery
 
 open GATTS.CMI
 
