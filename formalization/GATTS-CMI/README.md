@@ -69,10 +69,10 @@ The soundness theorem is conditional: it requires a certificate for each accepte
 
 - `SourceBinding` records source ID, revision, content digest, and locator. These are provenance identifiers; Lean does not authenticate the digest.
 - `CorrespondenceWitness` carries a formal proof and an explicit equivalence to the intended target claim.
-- `DependencyDerivation` lists the exact prerequisites for one obligation, proves that the list and graph neighborhood coincide, and supplies a derivation of the dependent target from those prerequisite targets.
-- `ProofCarryingObligation` combines correspondence and dependency witnesses.
+- `ProofCarryingObligation` lists the exact prerequisites for one obligation, proves that the list and graph neighborhood coincide, derives a formal statement from prerequisite targets, and carries an explicit equivalence from that formal statement to the intended target.
+- `CorrespondenceWitness` is also available as a standalone proof-to-claim link.
 
-The local soundness theorem is conditional on proofs of every declared prerequisite. It does not establish global graph soundness by itself. A global theorem still needs an independently justified well-founded dependency order (or another non-circular foundation), and the benchmark's provisional edges must be replaced by audited witnesses before use.
+The local soundness theorem composes the prerequisite derivation with the formal-to-target equivalence and is conditional on proofs of every declared prerequisite. It does not establish global graph soundness by itself. A global theorem still needs an independently justified well-founded dependency order (or another non-circular foundation), and the benchmark's provisional edges must be replaced by audited witnesses before use.
 
 SourceBinding fields are strings, not cryptographic verification. Digest authentication and source-revision resolution remain implementation-layer obligations.
 
