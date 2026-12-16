@@ -21,7 +21,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
-          lean_version: leanprover/lean4:v4.19.0
           use-github-cache: true
       - run: lake build
       - run: lake exe gatts_cmi
