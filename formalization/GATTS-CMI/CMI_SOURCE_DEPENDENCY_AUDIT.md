@@ -68,3 +68,49 @@ The D path instead uses `PeriodicPaper.periodic_corollary` and `PeriodicViscosit
 ## Direct consumer trace of the inverse-estimate discrepancy
 
 The pinned `ParametricTorusInverse.mixedJet_inverse_bound` explicitly assumes input torus derivative bounds through `w.length + 5`. The paper's Lemma 8.6 statement records an m+4 bound. This is a genuine statement-level mismatch for that named estimate. The current audit has **not yet established whether this exact declaration is consumed by the selected candidate assembly on the C path, the periodic transfer on the D path, both, or neither**. Do not infer endpoint impact solely from the file's presence in the repository. The next step is a transitive declaration-use trace from `ActualCandidateAssembly.selected_witness` and the construction theorem imports.
+
+
+## Follow-up reconstruction: pressure-flux estimate and inverse-jet loss
+
+Frozen upstream revision remains `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+
+### Pressure flux: the Lean estimate is directly sufficient for its closure
+
+The pressure-flux theorem consumed by the C path is:
+
+`NavierStokesR3.PressureFlux.exists_uniform_actual_pressure_flux_bound`.
+
+Its conclusion is uniform in (R\geq 1) and (t\in(0,T)), with a single nonnegative constant (C_P), and has the exact envelope
+
+`(B^(1/2)+1) * (A/R + 1/R^2) + R^(-7/4) * B^(3/4)`,
+
+where (A) is the localized dissipation root and (B) the cutoff (L^6) norm. The theorem's hypotheses are the pressure-recovery package (H), plus uniform (L^2) control of (u-v), uniform (L^3) control of (u), and uniform (L^1) control of the tensor difference.
+
+The consumer chain is now checked at theorem-body level:
+
+1. `WholeSpaceUniqueness.classical_uniqueness_on_Icc` constructs (H) from smoothness, divergence-free conditions, equality of the Navier–Stokes residuals, and the finite-energy bounds.
+2. It derives the uniform constants (M,U,G_0), calls `exists_uniform_actual_pressure_flux_bound`, and obtains `hpressure`.
+3. It passes that bound directly to `WholeSpaceComparisonClosure.eq_of_pressure_flux_bound`.
+4. The closure defines `pressureEnvelope` with exactly the same (A,B,R) expression. It combines this pressure term with its localized Sobolev estimate (B\leq C(A+M/R)), the energy balance, and the other flux estimates.
+
+**Revised assessment:** the Lean pressure-flux bound does not reproduce manuscript equation (10.19), so a statement-level correspondence discrepancy remains. However, the C proof does not need to derive equation (10.19): its downstream closure explicitly consumes the different Lean envelope and proves the comparison conclusion from that envelope. Thus the RHS mismatch is **not, by itself, a missing implication or a demonstrated blocker** in the formal C path. The remaining audit is to independently inspect the pressure-recovery/commutator derivation and confirm its assumptions are discharged without hidden strengthening; the source-level consumer and exact closure interface are now established.
+
+### Inverse estimate: five-derivative loss is used in shared downstream estimates; endpoint impact still open
+
+At the pinned revision:
+
+- `SmoothFamilyTorusInverse.norm_derivativeWord_inverse_le` assumes input torus derivatives through `w.length + 5`.
+- `SmoothFamilyTorusInverse.mixedJet_inverse_bound` likewise uses `w.length + 5`.
+- `SmoothFamilyTorusInverse.inverse_finiteJets` states the full-jet loss `n + 5`.
+- `GaugeAliasDecay.familyInverse_finiteJets_fiber` directly consumes `inverse_finiteJets`, and `sourceJet_finiteJets_fiber` iterates that estimate to obtain higher source-jet bounds.
+- The same `inverse_finiteJets` result is also consumed in `UniformFourierAlias`, `VariableGaugeMean`, and `PhysicalMeanDomain`.
+
+This confirms the five-derivative loss is not merely an unused theorem declaration: it supports shared Fourier-inverse and gauge/mean regularity machinery. The selected candidate assembly imports `ActualCandidateConstruction`, which in turn imports `CycleStateCoherence`, `ActualInitialMeanEquation`, `ActualMeanPhysicalData`, and `ActualMeanStageData`; those are plausible routes into the gauge/mean machinery. **The transitive declaration-use path from these imports to `ActualCandidateAssembly.selected_witness` has not yet been completed**, so no C or D endpoint attribution is made.
+
+The manuscript's Lemma 8.6 records an (m+4) estimate, whereas the cited Lean inverse theorem uses (m+5). This is a genuine named-statement mismatch, but it is not yet established that the two statements have identical hypotheses, output norms, or intended role. Nor is it established whether the endpoint proof actually depends on the stronger (m+5) input regularity. The next check is to trace the exact theorem consumers through the actual selected assembly and compare the full paper and Lean theorem statements, not just the derivative indices.
+
+### Updated status
+
+- **C pressure-flux consumer and closure:** traced at theorem-body level; Lean envelope is directly accepted by the closure. Manuscript-equation correspondence remains a documentation/independent-derivation audit, not a demonstrated C-path gap.
+- **Inverse (m+4/m+5):** exact Lean use in shared inverse/gauge machinery established; path to the selected candidate and C/D endpoints remains unclassified.
+- **Endpoint certificates:** still not instantiated. No independent CMI proof is claimed.
