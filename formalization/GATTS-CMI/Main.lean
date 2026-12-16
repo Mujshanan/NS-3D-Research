@@ -1,8 +1,10 @@
 import GATTS.Obligations
+import GATTS.Benchmark
 
 open GATTS.CMI
 
 def main : IO Unit := do
   IO.println "GATTS-CMI foundation loaded."
-  IO.println s!"m+5 mismatch disposition: {decideDisposition false false false}"
-  IO.println s!"verified replacement disposition: {decideDisposition false true true}"
+  IO.println s!"m+5 mismatch with no replacement: {decideDisposition false none}"
+  IO.println s!"verified replacement: {decideDisposition false (some (true, true))}"
+  IO.println s!"pressure-flux replacement pending audit: {decideDisposition false none}"
