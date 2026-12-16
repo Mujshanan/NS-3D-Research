@@ -31,21 +31,26 @@ theorem well_founded_selective_recovery_sound
     (certificate :
       ∀ o, o ∈ accepted → ProofCarryingObligation Target G o) :
     ∀ o, o ∈ accepted → Target o := by
+  have proveAtRank :
+      ∀ n o, rank o = n → o ∈ accepted → Target o := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+        intro o hRankO hAccepted
+        let c := certificate o hAccepted
+        apply proof_carrying_obligation_sound c
+        intro prerequisite hPrerequisite
+        have hEdge : dependsOn G o prerequisite :=
+          c.edge_of_prerequisite prerequisite hPrerequisite
+        have hPrerequisiteAccepted : prerequisite ∈ accepted :=
+          hClosed o prerequisite hAccepted hEdge
+        have hSmaller : rank prerequisite < n := by
+          rw [← hRankO]
+          exact hRank o prerequisite hEdge
+        exact ih (rank prerequisite) hSmaller prerequisite rfl
+          hPrerequisiteAccepted
   intro o hAccepted
-  induction hRankO : rank o using Nat.strong_induction_on generalizing o with
-  | h n ih =>
-      have hRankOEq : rank o = n := hRankO
-      let c := certificate o hAccepted
-      apply proof_carrying_obligation_sound c
-      intro prerequisite hPrerequisite
-      have hEdge : dependsOn G o prerequisite :=
-        c.edge_of_prerequisite prerequisite hPrerequisite
-      have hPrerequisiteAccepted : prerequisite ∈ accepted :=
-        hClosed o prerequisite hAccepted hEdge
-      have hSmaller : rank prerequisite < n := by
-        rw [← hRankOEq]
-        exact hRank o prerequisite hEdge
-      exact ih (rank prerequisite) hSmaller prerequisite hPrerequisiteAccepted
+  exact proveAtRank (rank o) o rfl hAccepted
 
 /--
 The accepted graph must be dependency-closed. Otherwise a node could be
