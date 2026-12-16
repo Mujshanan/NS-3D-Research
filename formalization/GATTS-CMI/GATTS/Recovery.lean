@@ -87,16 +87,22 @@ theorem recovered_graph_dependency_closed
 /-- Regression: the endpoint is invalidated by either benchmark root. -/
 example :
     Affected benchmarkGraph [.inverseEstimatePaper_m4] .finalCMIEndpoint := by
-  apply Affected.dependent
-  · exact Affected.root (by simp)
-  · change (Obligation.finalCMIEndpoint, Obligation.inverseEstimatePaper_m4) ∈ benchmarkGraph
-    simp [benchmarkGraph]
+  exact Affected.dependent
+    (o := Obligation.finalCMIEndpoint)
+    (prerequisite := Obligation.inverseEstimatePaper_m4)
+    (Affected.root (by simp))
+    (by
+      change (Obligation.finalCMIEndpoint, Obligation.inverseEstimatePaper_m4) ∈ benchmarkGraph
+      simp [benchmarkGraph])
 
 example :
     Affected benchmarkGraph [.pressureFluxPaper] .finalCMIEndpoint := by
-  apply Affected.dependent
-  · exact Affected.root (by simp)
-  · change (Obligation.finalCMIEndpoint, Obligation.pressureFluxPaper) ∈ benchmarkGraph
-    simp [benchmarkGraph]
+  exact Affected.dependent
+    (o := Obligation.finalCMIEndpoint)
+    (prerequisite := Obligation.pressureFluxPaper)
+    (Affected.root (by simp))
+    (by
+      change (Obligation.finalCMIEndpoint, Obligation.pressureFluxPaper) ∈ benchmarkGraph
+      simp [benchmarkGraph])
 
 end GATTS.CMI
