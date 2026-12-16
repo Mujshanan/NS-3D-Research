@@ -22,5 +22,6 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           use-github-cache: true
+          lake-package-directory: formalization/GATTS-CMI
       - run: lake build
       - run: lake exe gatts_cmi
