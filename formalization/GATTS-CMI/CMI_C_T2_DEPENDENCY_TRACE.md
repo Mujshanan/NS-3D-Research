@@ -139,3 +139,70 @@ work is the internal proof of `CorrectionAnalyticStep.step`, the helper
 lemmas feeding its StepData, and complete transitive closure of the candidate
 construction and uniqueness/pressure-comparison branches. T4
 formal-to-target correspondence remains separate.
+
+
+## Internal analytic-step proof spine (source audit expansion)
+
+Pinned upstream revision:
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+
+The actual constructor route is
+`ActualParticularCycleData.actual_data` →
+`ActualCyclePreservation.particularData` →
+`waveData_of_particular` →
+`stepData_of_waves` →
+`stepData_of_particular` →
+`stepResult_of_particular` →
+`CorrectionAnalyticStep.step` →
+analytic field of `next_runInvariant_of_particular`.
+
+The actual `StepData` contains 20 fields. The production factory constructs
+them from the incoming invariant and actual particular-cycle data; it does
+not ask the caller to assume the next invariant or the step estimates.
+The most important concrete sources are
+`ActualCycleAssembly.assembly`, `assembly_supports`,
+`core_normal`, `core_frequency`, `core_angular`,
+`family_primary_smooth`, `family_primary_periodic`,
+`rank_geometry`, and
+`ActualSignedMeanBinding.family_requested_cross_tail`.
+
+The body of `CorrectionAnalyticStep.step` explicitly performs these
+operations:
+
+1. `assembledCovarianceIncrement_mem` establishes the particular
+   covariance increment bound.
+2. `SignedMeanGain.signed_tensor_bounds`, together with the exact
+   after-particular representation and signed tangent/curl identity,
+   establishes the signed covariance increment bound.
+3. `WaveData.covariance_moving` and
+   `symmetricCovariance_moving` establish moving-field controls for the
+   covariance and cross tensors.
+4. `waveStage_mean_gain` derives the first intermediate mean/primitive
+   estimates from the incoming primitive, cumulative and debt data.
+5. `SignedCrossDefectClass.residual_defects_all_exponents_of_primitive`
+   derives the finite-head cross defects using the supplied fixed-tail
+   identity.
+6. A second wave-stage primitive, temporal-stage reconstruction and
+   `rankGeometry_for_state` provide the temporal/rank inputs.
+7. `CrossBasedMeanComposition.CycleParameters.mean_gain_from_waves_of_cross_defects`
+   combines the covariance, cross-defect, temporal/rank, mass and debt
+   inputs. Its output is unpacked into temporal, rank, pressure, cumulative,
+   debt, theta and axial estimates.
+8. `ActualCycleExcluded.nextAxisymmetricAlias_all_powers` derives the
+   alias estimate; `assemble` constructs the next invariant; and
+   `finalBlock_increment_bounds` supplies the coefficient increment
+   estimates.
+
+The eight returned `StepResult` fields are the next analytic invariant,
+temporal increment, rank increment, pressure increment, velocity
+coefficient increment, pressure coefficient increment, after-signed theta
+residual, and after-signed axial residual.
+
+**T2 status update:** the major internal proof spine is now source-observed
+at theorem-application level, and the actual data-to-step factory route is
+identified. This is more precise than the prior StepData/StepResult
+constructor inventory. It is still not a proof-carrying edge graph:
+the transitive premises of the listed estimate/assembly theorems have not
+been closed, and no comparison against Lean's elaborated dependency graph
+has established edge-list completeness. No CMI endpoint certification is
+claimed.
