@@ -604,3 +604,32 @@ rank decrease and nonempty locators for the recorded edges. It is still a
 partial source trace: the full transitive proofs behind `common_bounds`,
 `current_source_class`, `particular_corrected_smooth`, and the boundary
 lemmas have not yet been expanded into complete dependency closures.
+
+
+### Run-invariant induction and preservation split
+
+The actual cycle invariant has three distinct components:
+`RunInvariant.analytic`, `RunInvariant.coherent`, and
+`RunInvariant.periodic`. The successor constructor does not collapse these
+into one opaque preservation claim:
+
+- Analytic: `stepResult_of_particular`, which builds
+  `stepData_of_particular` from `waveData_of_particular` and invokes
+  `CorrectionAnalyticStep.step`.
+- Coherence: `ActualCycleCoherence.step`, using the incoming coherence,
+  analytic invariant, particular wave data, and the core-cover argument.
+- Periodicity: `ActualCyclePeriodicity.step`, using the incoming periodicity
+  together with the analytic invariant and the particular/signed coefficient
+  periodicity lemmas.
+
+The induction `state_runInvariant` uses `initial_runInvariant` at zero and
+`next_runInvariant` at successors. This confirms the proof architecture
+really does preserve the three state components separately.
+
+A typed finite ledger for this constructor split and the induction step has
+been added. Lean checks its rank decrease and source-locator fields. The
+analytic preservation subgraph is still only traced to the
+`CorrectionAnalyticStep.step` interface; its complete internal dependency
+graph remains open. The coherence and periodicity subgraphs also require
+their modewise preservation lemmas to be expanded before the global C
+dependency graph is complete.
