@@ -73,7 +73,7 @@ lake exe gatts_cmi
 
 ## Current verification status
 
-The source is newly authored and **has not yet been compiled in this environment**. Do not describe it as compiler-verified until `lake build` succeeds in CI or a local Lean 4.19.0 environment and the resulting commit is recorded.
+Lean 4.19.0 has compiled the core modules (`Obligations`, `Benchmark`, `ClaimSemantics`, and `Recovery`) successfully in CI. The executable check then exposed a `ToString Disposition` issue in `Main.lean`; that rendering was changed to `reprStr`. The current-head CI run is checking the corrected executable. Do not call the complete project verified until both `lake build` and `lake exe gatts_cmi` pass on the same head commit.
 
 ## Next milestones
 
