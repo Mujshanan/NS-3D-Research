@@ -572,3 +572,35 @@ Lean checks strict rank decrease and nonempty source/application locators for
 this finite subgraph. This still does not close the native-source bound or
 the local product-jet estimate transitively. The source strings remain
 provenance annotations, not theorem terms.
+
+
+### Native source, support, and regularity expansion
+
+The native-source path is now traced beyond the earlier interface summary:
+
+- `native_residual` reindexes the incoming analytic invariant's
+  `H.residual i j hj` bounds and smoothness into the native label ordering.
+- `native_source_class` applies
+  `ActualParticularStageControls.current_source_class` to that residual.
+- `native_inputSupport` transports the invariant's strengthened
+  `H.inputSupport` through the refined-carrier-to-broad-carrier inclusion.
+- `native_raw_class` uses `common_bounds` with carrier preservation,
+  native input support, the geometric threshold, and the native source class;
+  it then weakens the envelope using `native_envelope_le_one`.
+- `native_corrected_smooth` invokes the regularity theorem for the corrected
+  particular amplitude using the native phase, raw class, and common-boundary
+  conditions.
+- `native_pressure_smooth` and `native_gaussian_smooth` invoke the
+  corresponding full-strip regularity results from their native classes and
+  boundary conditions.
+- `native_source_smooth` rewrites the source by `native_source_pull`,
+  applies `ActualCycleCoherence.source_smooth`, and transports through the
+  smooth associated-coordinate map.
+- The finite physical block regularity then assembles modewise smoothness,
+  periodicity, and support into the actual particular field.
+
+A typed native dependency subgraph was added to the Lean ledger. It checks
+rank decrease and nonempty locators for the recorded edges. It is still a
+partial source trace: the full transitive proofs behind `common_bounds`,
+`current_source_class`, `particular_corrected_smooth`, and the boundary
+lemmas have not yet been expanded into complete dependency closures.
