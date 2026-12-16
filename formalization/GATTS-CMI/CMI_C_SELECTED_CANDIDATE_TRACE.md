@@ -633,3 +633,33 @@ analytic preservation subgraph is still only traced to the
 graph remains open. The coherence and periodicity subgraphs also require
 their modewise preservation lemmas to be expanded before the global C
 dependency graph is complete.
+
+
+### Analytic StepData and StepResult constructor audit
+
+The next analytic transition interface has now been enumerated as well.
+`stepData_of_waves` constructs all **20** fields of
+`CorrectionAnalyticStep.StepData`: wave data; primary band and proof;
+envelope bounds; refined carrier cells and closure; normal, frequency, and
+angular estimates; the signed assembly and its label/support identities;
+primary smoothness and periodicity; rank geometry; tail start; and the
+cross-tail identity.
+
+The source ledger records the actual constructor expressions, including
+`ActualCycleAssembly.assembly`, `assembly_supports`,
+`core_normal`, `core_frequency`, `core_angular`,
+`family_primary_smooth`, `family_primary_periodic`,
+`rank_geometry`, and
+`ActualSignedMeanBinding.family_requested_cross_tail`.
+
+The analytic step returns **eight** fields in `StepResult`: the next
+analytic invariant, temporal and rank increment bounds, pressure increment,
+velocity and pressure coefficient increments, and the two after-signed mean
+residual bounds. The Lean ledger checks the exact 20-field and 8-field
+enumerations and non-duplication.
+
+This is constructor bookkeeping, not a proof of the internals of
+`CorrectionAnalyticStep.step`. That theorem's proof remains a large
+subgraph involving covariance increments, signed mean gain, rank geometry,
+temporal reconstruction, and error/debt bookkeeping. Its complete internal
+T2 closure is still outstanding.
