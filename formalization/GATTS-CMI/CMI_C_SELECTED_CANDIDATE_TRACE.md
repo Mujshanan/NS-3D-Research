@@ -260,3 +260,149 @@ transitive enumeration of:
 The graph can now distinguish a genuinely constructed physical-data witness
 from a free assumption, while keeping the deep analytic subgraphs explicitly
 open.
+
+
+## Further closure: cycle-invariant and per-mode estimate interfaces
+
+This pass resolves the next layer of the two remaining analytic branches, while
+keeping their own prerequisite graphs open.
+
+### What the cycle invariant actually contains
+
+In `ActualParticularCycleData.lean`, `Invariant σ x` is an abbreviation for
+`CycleAnalyticInvariant` on the fixed geometry, common context, tangent block,
+envelope, refined carrier, and cycle state. It is not a bespoke endpoint axiom.
+The analytic invariant supplies, among other fields, carrier preservation,
+input-support control, residual bounds, oscillation regularity/periodicity, and
+the hypotheses consumed by the particular-cycle estimates.
+
+`ActualCyclePreservation.RunInvariant` is a conjunction of three separately
+tracked propositions:
+
+- `Invariant σ x` (analytic);
+- `ActualCycleCoherence.Coherent x` (coherent label/core coverage);
+- `ActualCyclePeriodicity.Periodic x` (periodicity).
+
+The induction is explicit:
+
+1. `initial_runInvariant` uses `initial_invariant`,
+   `ActualCycleCoherence.initial`, and `ActualCyclePeriodicity.initial`.
+2. `particularData` calls `ActualParticularCycleData.actual_data`.
+3. `actual_data` constructs its fields using the named constructors
+   `amplitude_bounds`, `pressure_bounds`, `coefficients_smooth`,
+   `pressure_coefficients_smooth`, `gaussian_coefficients_smooth`,
+   `solenoidal`, `gaussian_bounds`, `field_regular`,
+   `pressure_field_smooth`, and `linear_bounds`. Its periodicity and
+   support fields come from `field_regular`; they are not separately
+   assumed at the call site.
+4. `waveData_of_particular` combines the particular data with
+   `ActualParticularMeanGain.postParticular_gain`, then obtains signed-block
+   bounds and the signed smoothness, support, periodicity, and coefficient
+   fields needed by `CorrectionAnalyticStep.step`.
+5. `next_runInvariant_of_particular` constructs the successor analytic
+   invariant using `stepResult_of_particular`, coherence using
+   `ActualCycleCoherence.step` and the wave-data/core-cover facts, and
+   periodicity using `ActualCyclePeriodicity.step`.
+6. `state_runInvariant` performs ordinary induction over the actual cycle
+   index, rewriting `sigma_succ` and `state_succ`, and applying the
+   admissibility bound for the current iteration.
+
+Consequently, the invariant is generated recursively from the initialized
+state and a proved one-step preservation argument. This is stronger than
+merely passing an arbitrary invariant at every index. It is not yet a closed
+T2 graph: the initial invariant, the individual analytic fields in
+`actual_data`, the post-particular gain, and the internals of
+`CorrectionAnalyticStep.step` still require their own dependency expansion.
+
+### Per-mode current potential and pressure estimates
+
+The two physical mode estimates have a more explicit chain than the previous
+summary showed.
+
+For each nonzero mode (j), `current_potential_mode_bound` and
+`current_pressure_mode_bound` start from the analytic invariant and derive:
+
+- carrier preservation via `ActualParticularCycleData.preservesCarriers`;
+- native input support via `ActualParticularCycleData.native_inputSupport`;
+- a native source class via `ActualParticularCycleData.native_source_class`;
+- a native modulated estimate via `actual_native_potential_bound` or
+  `actual_native_pressure_re_bound`;
+- a chart-to-physical estimate via `vector_chart_physical_bound` or
+  `scalar_chart_physical_bound`.
+
+The native source class itself is obtained from
+`ActualParticularStageControls.current_source_class` applied to
+`native_residual H). The latter is the invariant's residual information
+reindexed into the native current-stage representation. The native estimate
+then passes through `native_modulated_bound`, with the coefficient class and
+common-control-or-zero bounds. The physical chart step treats points inside
+the current annulus by selecting a valid chart and transporting derivative
+bounds; outside that annulus, the current mode vanishes by the support
+zero-germ theorem. Thus the physical estimate is not simply asserted on all
+space-time points.
+
+The label-sum wrappers
+`CurrentParticularLabelBounds.localPotential_jet_bound_of_invariant` and
+`localPressure_jet_bound_of_invariant` combine these mode bounds with
+smoothness of the current modes and the finite harmonic-sum estimate. The
+explicit factor 2250 remains in the bound. `GluedStageEstimates` then sums
+over the finite residual-band mode set and transfers the local result to the
+actual glued representatives.
+
+This establishes the principal data flow from the cycle invariant to each
+current mode and from modes to the local label sum. It does not yet close the
+subgraph beneath `native_residual`, `current_source_class`,
+`native_modulated_bound`, the coefficient-class estimates, or the chart
+transport lemmas. These are the next exact T2 expansion targets.
+
+### Exterior stages and chartwise realizations
+
+The two physical-prefix inputs also have explicit constructors:
+
+- `ActualCandidateAssembly.exteriorStages` proves the five fields of
+  `ActualExteriorPrefix.ExteriorStages`. Stage zero agrees with the slow
+  base because the initial potential/pressure vanish on the exterior;
+  positive potential and pressure stages vanish there; and every direct
+  angular stage vanishes there.
+- `ActualCandidateAssembly.stageRealizations` proves potential, direct,
+  and pressure chartwise identities by splitting the stage index into zero
+  and successor cases. The zero cases use the zeroth-stage chart identities;
+  successor cases use the positive-stage chart identities and the direct
+  mean-cycle input.
+- `ActualCandidateAssembly.physicalData` passes those records, the
+  twice-residual-scale inequality, all three stage-smoothness proofs, and the
+  cycle representation to `ActualPhysicalPrefixFields.physicalFields_all`.
+
+The prefix theorem `ActualExteriorPrefix.ExteriorStages.prefix_exterior`
+then reduces exterior agreement of every finite uncut prefix to the primitive
+stage identities by finite-sum algebra. This part of the interface is
+constructed, but the proof graphs beneath the stage smoothness and the
+individual chart identities still need enumeration.
+
+### Current T2 boundary after this pass
+
+The audit now has source-level construction routes for:
+
+- recursive analytic/coherent/periodic cycle invariants;
+- particular-cycle data and its listed output fields;
+- per-mode native-source-to-physical estimates;
+- finite label-sum bounds;
+- exterior-stage identities;
+- chartwise stage realizations; and
+- physical residual data for every finite prefix.
+
+Still not established:
+
+1. transitive closure of the initial invariant and every field constructor in
+   `ActualParticularCycleData.actual_data`;
+2. closure of the residual-to-native-source and coefficient-class estimates;
+3. closure of the modulated-to-chart-to-physical derivative lemmas;
+4. closure of the stage smoothness and mean-cycle chart identities;
+5. exact dependency completeness, edge witnesses, and rank checking in the
+   GATTS T2 formal graph.
+
+**Status remains partial source audit.** These findings strengthen the evidence
+that the C candidate and its physical residual inputs are constructed inside
+the Lean development; they do not establish a complete T2 certificate, a
+manuscript-to-code correspondence proof, or the C endpoint's independent
+validity.
