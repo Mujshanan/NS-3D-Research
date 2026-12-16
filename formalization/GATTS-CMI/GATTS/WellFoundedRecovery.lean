@@ -18,8 +18,12 @@ Global soundness by induction on the dependency rank.
 For every accepted obligation, its proof-carrying witness derives the formal
 statement from all prerequisites. Dependency closure ensures those
 prerequisites are also accepted. Strict rank decrease makes their targets
-available by strong induction. The correspondence equivalence then yields
-the intended target claim.
+available by induction. The correspondence equivalence then yields the
+intended target claim.
+
+This proof uses only ordinary Nat induction, strengthening the induction
+hypothesis to cover every rank at most the current bound. It is compatible
+with the repository's pinned Lean 4.19.0 toolchain.
 -/
 theorem well_founded_selective_recovery_sound
     (G : DependencyGraph)
@@ -31,12 +35,25 @@ theorem well_founded_selective_recovery_sound
     (certificate :
       ∀ o, o ∈ accepted → ProofCarryingObligation Target G o) :
     ∀ o, o ∈ accepted → Target o := by
-  have proveAtRank :
-      ∀ n o, rank o = n → o ∈ accepted → Target o := by
+  have proveUpTo :
+      ∀ n k, k ≤ n → ∀ o, rank o = k → o ∈ accepted → Target o := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-        intro o hRankO hAccepted
+    induction n with
+    | zero =>
+        intro k hk o hRankO hAccepted
+        have hk0 : k = 0 := by omega
+        subst k
+        let c := certificate o hAccepted
+        apply proof_carrying_obligation_sound c
+        intro prerequisite hPrerequisite
+        have hEdge : dependsOn G o prerequisite :=
+          c.edge_of_prerequisite prerequisite hPrerequisite
+        have hSmaller : rank prerequisite < 0 := by
+          rw [← hRankO]
+          exact hRank o prerequisite hEdge
+        simp at hSmaller
+    | succ n ih =>
+        intro k hk o hRankO hAccepted
         let c := certificate o hAccepted
         apply proof_carrying_obligation_sound c
         intro prerequisite hPrerequisite
@@ -44,13 +61,15 @@ theorem well_founded_selective_recovery_sound
           c.edge_of_prerequisite prerequisite hPrerequisite
         have hPrerequisiteAccepted : prerequisite ∈ accepted :=
           hClosed o prerequisite hAccepted hEdge
-        have hSmaller : rank prerequisite < n := by
+        have hSmaller : rank prerequisite < k := by
           rw [← hRankO]
           exact hRank o prerequisite hEdge
-        exact ih (rank prerequisite) hSmaller prerequisite rfl
+        have hBelowBound : rank prerequisite ≤ n :=
+          Nat.le_of_lt_succ (lt_of_lt_of_le hSmaller hk)
+        exact ih (rank prerequisite) hBelowBound prerequisite rfl
           hPrerequisiteAccepted
   intro o hAccepted
-  exact proveAtRank (rank o) o rfl hAccepted
+  exact proveUpTo (rank o) (rank o) (Nat.le_refl _) o rfl hAccepted
 
 /--
 The accepted graph must be dependency-closed. Otherwise a node could be
@@ -64,6 +83,5 @@ theorem accepted_graph_cannot_omit_prerequisite
     (hEdge : dependsOn G dependent prerequisite) :
     prerequisite ∈ accepted :=
   hClosed dependent prerequisite hDependent hEdge
-
 
 end GATTS.CMI
