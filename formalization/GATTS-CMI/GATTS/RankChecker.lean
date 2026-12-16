@@ -23,7 +23,8 @@ theorem checked_rank_is_ranked
   intro dependent prerequisite hEdge
   have hall :
       ∀ edge ∈ G, decide (rank edge.2 < rank edge.1) = true := by
-    exact (List.all_eq_true).mp hcheck edge
+    intro edge hEdge
+    exact (List.all_eq_true).mp hcheck edge hEdge
   have hbool :
       decide (rank prerequisite < rank dependent) = true :=
     hall (dependent, prerequisite) hEdge
@@ -53,8 +54,10 @@ theorem benchmark_rank_check_passes :
 /-- The checker rejects the concrete two-node cyclic graph for every rank. -/
 theorem cycle_rank_check_fails (rank : Obligation → Nat) :
     checkRankCertificate twoNodeCycle rank = false := by
-  unfold checkRankCertificate
-  simp [twoNodeCycle, dependsOn]
-  omega
+  cases h : checkRankCertificate twoNodeCycle rank with
+  | false => rfl
+  | true =>
+      have hranked := checked_rank_is_ranked twoNodeCycle rank h
+      exact False.elim (no_rank_for_two_node_cycle ⟨rank, hranked⟩)
 
 end GATTS.CMI
