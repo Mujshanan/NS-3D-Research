@@ -114,3 +114,30 @@ The manuscript's Lemma 8.6 records an (m+4) estimate, whereas the cited Lean inv
 - **C pressure-flux consumer and closure:** traced at theorem-body level; Lean envelope is directly accepted by the closure. Manuscript-equation correspondence remains a documentation/independent-derivation audit, not a demonstrated C-path gap.
 - **Inverse (m+4/m+5):** exact Lean use in shared inverse/gauge machinery established; path to the selected candidate and C/D endpoints remains unclassified.
 - **Endpoint certificates:** still not instantiated. No independent CMI proof is claimed.
+
+
+## Further pressure-recovery audit
+
+The pressure identity itself was inspected, not just its consumer.
+
+- `PressureRecovery.Hypotheses` contains precisely: positive (T); smoothness of (u,v,p,q) on the closed slab; divergence-free conditions for both velocities; equality of their Navier–Stokes residuals on interior times; and uniform finite-energy bounds for both velocities.
+- `PressureRecovery.gradient_recovery_complex` derives the pressure-gradient pairing from the conservative equation, time-test uniqueness, and the canonical Riesz-pairing representation.
+- `ActualPressureFlux.pressure_flux_eq_canonical` invokes that gradient recovery and the divergence-free difference identity to identify the physical compactly tested pressure flux with the canonical pressure pairing.
+- `PressureFlux.exists_uniform_actual_pressure_flux_bound` then combines that identity with the localized Riesz-test Sobolev estimate, localized tensor-difference bound, and commutator estimate.
+
+No separate pressure normalization or independent pressure-flux hypothesis appears in this chain. The theorem receives exactly the comparison package (H) plus the uniform (L^2/L^3/L^1) bounds that `WholeSpaceUniqueness.classical_uniqueness_on_Icc` derives before calling it.
+
+This strengthens the earlier conclusion: the C path has an internally closed formal pressure estimate. Its difference from manuscript equation (10.19) remains a paper-to-code correspondence issue, but it is not a missing estimate in the Lean closure as written.
+
+## Refined inverse-jet use trace
+
+The exact five-derivative estimate is consumed in the following shared route:
+
+1. `SmoothFamilyTorusInverse.inverse_finiteJets` derives an (n+5)-to-(n) full-jet bound from the torus Fourier inverse estimate.
+2. `UniformFourierAlias.realInverse_finiteJets` transports this to real-valued source families.
+3. `PhysicalMeanDomain.meanClass_temporalInverse` and `VariableGaugeMean.meanClass_temporalInverse_moving` use that result to propagate temporal inverse mean classes. The moving version localizes to a fiber and requires source bounds through (m+5).
+4. `VariableGaugeMean.meanClass_desiredIncrement(_moving)` uses those temporal-inverse estimates to obtain the desired-increment mean class; `GaugeAliasDecay` has downstream temporal-source/axial-difference estimates based on these mean-class results.
+
+The selected candidate construction imports `CycleStateCoherence`, which imports `GaugeStateCoherence`, which imports `VariableGaugeMean`. This establishes that the shared mean/gauge machinery is in the construction's transitive module environment. It does **not** yet establish that the particular quantitative mean-class theorem above is invoked in the proof of `ActualCandidateAssembly.selected_witness`; a module import alone is not a theorem-use edge. A code-search audit found the temporal-inverse mean-class declarations and their local consumers, but no direct external use of `meanClass_temporalInverse_moving` by the selected assembly. Therefore the (m+5) discrepancy remains unclassified for C/D endpoint dependency impact.
+
+A further comparison is needed between the exact manuscript Lemma 8.6 and the exact Lean full-jet theorem: hypotheses, parameter derivatives, norms, fiber domains, and quantifier order must match before the numerical (+4/+5) difference can be called a direct contradiction. Do not silently replace the Lean (m+5) assumption with (m+4).
