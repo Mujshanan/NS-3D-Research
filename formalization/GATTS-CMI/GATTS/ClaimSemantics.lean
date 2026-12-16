@@ -39,10 +39,6 @@ def EvidenceConsistent {State : Type} (A : State → Prop) : Prop :=
 /-- An envelope is the explicitly declared domain of a guarantee. -/
 def Envelope (State : Type) := State → Prop
 
-/-- A universal guarantee is a claim about every state in its envelope. -/
-def EnvelopeGuarantee {State : Type} :=
-  Envelope State → StateClaim State
-
 /-- PASS for a guarantee: every state in the envelope satisfies it. -/
 def PassEnvelope {State : Type}
     (Ω : Envelope State) (P : StateClaim State) : Prop :=
