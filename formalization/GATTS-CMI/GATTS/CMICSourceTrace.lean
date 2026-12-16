@@ -550,11 +550,11 @@ def cNativeRank : CNativeNode → Nat
   | .invariantResidual => 6
   | .nativeInputSupport => 7
   | .invariantInputSupport => 6
-  | .nativeRawClass => 8
-  | .commonBounds => 7
+  | .nativeRawClass => 9
+  | .commonBounds => 8
   | .preservesCarriers => 6
   | .envelopeLeOne => 7
-  | .nativeCorrectedSmooth => 8
+  | .nativeCorrectedSmooth => 10
   | .nativePhase => 7
   | .nativeCommonBoundary => 7
   | .nativePressureClass => 8
