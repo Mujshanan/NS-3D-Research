@@ -22,7 +22,10 @@ These are benchmark metadata and audit targets, not assertions that the overall 
 - inductive downstream invalidation closure;
 - conservative dispositions (`inherited`, `recertified`, `withdrawn`, `abstain`);
 - certificates that separate a formal theorem from its semantic correspondence;
-- accepted-graph soundness and dependency-closure predicates.
+- accepted-graph soundness and dependency-closure predicates;
+- selective recovery: unaffected obligations retain old certificates, while invalidated obligations require replacement certificates;
+- soundness of the recovered certificate graph, conditional on sound old and replacement proof sources;
+- invalidation propagation and benchmark regression examples.
 
 The soundness theorem is conditional: it requires a certificate for each accepted obligation. It does not manufacture proofs or establish correspondence automatically.
 
@@ -46,6 +49,7 @@ The source is newly authored and **has not yet been compiled in this environment
 2. Pin the upstream manuscript and Lean source revisions used by the benchmark.
 3. Extract exact propositions and hypotheses for both estimates.
 4. Formalize implication/entailment checks between source and formal statements.
+5. Strengthen selective recovery with proof-carrying dependency witnesses and executable finite-graph closure.
 5. Add explicit proof-object provenance and a checked replacement-certificate path.
 6. Add regression tests for stale workers, changed hypotheses, dependency cycles, corrupted provenance, and full-recomputation comparison.
 7. Evaluate novelty against incremental proof maintenance, proof-carrying computation, build-system invalidation, and formal autoformalization literature.
