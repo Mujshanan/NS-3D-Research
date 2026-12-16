@@ -671,4 +671,104 @@ theorem cRunEdges_have_locators :
   decide
 
 
+
+/-! ## StepData constructor and analytic-step output audit -/
+
+inductive CStepDataField where
+  | waves
+  | primaryBand
+  | primaryBandProof
+  | envelopeNonneg
+  | envelopeLeOne
+  | cells
+  | carrierClosed
+  | carrierCells
+  | normal
+  | frequency
+  | angular
+  | assembly
+  | labels
+  | oldSupport
+  | particularSupport
+  | primarySmooth
+  | primaryPeriodic
+  | rankGeometry
+  | tailStart
+  | crossTail
+  deriving DecidableEq, Repr, Inhabited
+
+structure CStepDataFieldSource where
+  field : CStepDataField
+  sourceFile : String
+  constructor : String
+  deriving DecidableEq, Repr
+
+def cStepDataFields : List CStepDataField := [
+  .waves, .primaryBand, .primaryBandProof, .envelopeNonneg, .envelopeLeOne,
+  .cells, .carrierClosed, .carrierCells, .normal, .frequency, .angular,
+  .assembly, .labels, .oldSupport, .particularSupport, .primarySmooth,
+  .primaryPeriodic, .rankGeometry, .tailStart, .crossTail
+]
+
+def cStepDataFieldSources : List CStepDataFieldSource := [
+  ⟨.waves, "NavierStokes/ActualCyclePreservation.lean", "W"⟩,
+  ⟨.primaryBand, "NavierStokes/ActualCyclePreservation.lean", "1"⟩,
+  ⟨.primaryBandProof, "NavierStokes/ActualCyclePreservation.lean", "primary_band"⟩,
+  ⟨.envelopeNonneg, "NavierStokes/ActualCyclePreservation.lean", "ActualInitialization.envelope_nonneg"⟩,
+  ⟨.envelopeLeOne, "NavierStokes/ActualCyclePreservation.lean", "ActualInitialization.envelope_le_one"⟩,
+  ⟨.cells, "NavierStokes/ActualCyclePreservation.lean", "ActualCoreSupport.refinedCarrier"⟩,
+  ⟨.carrierClosed, "NavierStokes/ActualCyclePreservation.lean", "ActualCoreSupport.refinedCarrier_closed"⟩,
+  ⟨.carrierCells, "NavierStokes/ActualCyclePreservation.lean", "Subset.rfl"⟩,
+  ⟨.normal, "NavierStokes/ActualCyclePreservation.lean", "core_normal H hN"⟩,
+  ⟨.frequency, "NavierStokes/ActualCyclePreservation.lean", "core_frequency H hN"⟩,
+  ⟨.angular, "NavierStokes/ActualCyclePreservation.lean", "core_angular H hN"⟩,
+  ⟨.assembly, "NavierStokes/ActualCyclePreservation.lean", "ActualCycleAssembly.assembly x H hσ W.particular W.tangent W.curl hP0 hP1 hN"⟩,
+  ⟨.labels, "NavierStokes/ActualCyclePreservation.lean", "hs.1"⟩,
+  ⟨.oldSupport, "NavierStokes/ActualCyclePreservation.lean", "hs.2.1"⟩,
+  ⟨.particularSupport, "NavierStokes/ActualCyclePreservation.lean", "hs.2.2"⟩,
+  ⟨.primarySmooth, "NavierStokes/ActualCyclePreservation.lean", "family_primary_smooth"⟩,
+  ⟨.primaryPeriodic, "NavierStokes/ActualCyclePreservation.lean", "family_primary_periodic"⟩,
+  ⟨.rankGeometry, "NavierStokes/ActualCyclePreservation.lean", "rank_geometry H"⟩,
+  ⟨.tailStart, "NavierStokes/ActualCyclePreservation.lean", "ActualPrimary.choice B N0 prepared.N + 1"⟩,
+  ⟨.crossTail, "NavierStokes/ActualCyclePreservation.lean", "ActualSignedMeanBinding.family_requested_cross_tail"⟩
+]
+
+theorem cStepDataFieldSources_cover_exactly :
+    cStepDataFieldSources.map CStepDataFieldSource.field = cStepDataFields := by
+  decide
+
+theorem cStepDataFields_nodup : cStepDataFields.Nodup := by
+  decide
+
+theorem cStepDataField_count : cStepDataFields.length = 20 := by
+  decide
+
+theorem cStepDataFieldSources_have_locators :
+    ∀ s ∈ cStepDataFieldSources,
+      s.sourceFile ≠ "" ∧ s.constructor ≠ "" := by
+  decide
+
+inductive CStepResultField where
+  | invariant
+  | temporal
+  | rank
+  | pressure
+  | velocityCoefficients
+  | pressureCoefficients
+  | afterSignedTheta
+  | afterSignedAxial
+  deriving DecidableEq, Repr, Inhabited
+
+def cStepResultFields : List CStepResultField := [
+  .invariant, .temporal, .rank, .pressure, .velocityCoefficients,
+  .pressureCoefficients, .afterSignedTheta, .afterSignedAxial
+]
+
+theorem cStepResultField_count : cStepResultFields.length = 8 := by
+  decide
+
+theorem cStepResultFields_nodup : cStepResultFields.Nodup := by
+  decide
+
+
 end GATTS.CMI
