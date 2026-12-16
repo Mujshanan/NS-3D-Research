@@ -76,6 +76,19 @@ The local soundness theorem composes the prerequisite derivation with the formal
 
 SourceBinding fields are strings, not cryptographic verification. Digest authentication and source-revision resolution remain implementation-layer obligations.
 
+
+## Selective recovery theorem (current extension)
+
+`GATTS/Recovery.lean` now also states and proves:
+
+- **Unaffected-prerequisite closure:** if an obligation is outside the downstream invalidation closure, none of its recorded prerequisites can be inside that closure.
+- **Source disjointness:** an obligation cannot simultaneously be classified as inherited from the old certificate source and recertified from the replacement source.
+- **Selective recovery soundness:** if each accepted obligation has the correct old-or-new certificate source, and both sources are sound for the same target proposition, then every accepted obligation satisfies that target.
+
+These are logical kernel results conditional on the supplied graph and soundness hypotheses. They do not establish that the benchmark graph is complete, that a source digest is authentic, or that either Navier--Stokes estimate is true. The regression for the official-statement node tests only the current provisional graph.
+
+A dependency cycle is not itself a proof of unsoundness, but cyclic derivations cannot be accepted as a foundation merely because all nodes cite one another. The next formal milestone is a well-founded proof order (or an explicitly trusted base set plus a sound cyclic fixed-point semantics), followed by source-derived dependency extraction.
+
 ## Build
 
 Requires Lean 4.19.0 and Lake.
