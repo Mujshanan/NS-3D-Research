@@ -406,3 +406,57 @@ that the C candidate and its physical residual inputs are constructed inside
 the Lean development; they do not establish a complete T2 certificate, a
 manuscript-to-code correspondence proof, or the C endpoint's independent
 validity.
+
+
+## Native residual and modulated-mode estimate: next dependency layer
+
+The native residual estimate is not a separate premise. In
+`ActualParticularCycleData.native_residual`, the proof takes each residual
+field from the incoming analytic invariant (`H.residual i j hj`), reindexes
+the label type to the native stage-label convention, and transfers its
+weight, smoothness, and quantitative bounds. The native source is then
+identified exactly with the residual source of the particular state by
+`native_source_pull`; its smoothness is obtained by composing the invariant's
+source-smoothness result with the smooth associated-point map.
+
+The source also proves the support behavior needed by the native estimates:
+
+- `native_source_exterior` uses the invariant's input-support condition and
+  refined-carrier geometry to show the residual source vanishes outside the
+  active radial annulus;
+- `native_source_boundary` extends this vanishing to radial faces using
+  smoothness and the zero-on-exterior result;
+- `native_raw_boundary` and `native_pressure_boundary` transfer source
+  vanishing through the wave-copy operators;
+- `native_common_boundary` sums the frequency modes and proves both common
+  amplitude and pressure vanish on the radial boundary.
+
+In `ActualCurrentParticularBounds.native_modulated_bound`, the proof takes
+the native source class, obtains a chart bound from `native_source_bounds`,
+and combines it with positive jets of the actual weighted phase from
+`ActualCurrentCarrierJets.weightedPhase_positive_jets_controlPatch`.
+The product/chain-rule estimate is explicit in
+`smul_mode_jet_bound_local`; the exponent and scale losses are then
+collected by `mode_majorant_factorization`. Outside a control patch, the
+coefficient has a zero germ and the estimate follows from that vanishing.
+The actual potential and pressure coefficients are identified with these
+character-weighted native fields by
+`actual_nativePotential_eq_character` and
+`actual_nativePressure_eq_character`.
+
+This narrows the unresolved part: the high-level residual-to-mode route is
+now explicit, but the proof closure still depends on the internal construction
+of the invariant fields `H.residual`, `native_source_bounds`,
+`weightedPhase_positive_jets_controlPatch`, and the geometric/chart
+transport lemmas. Those are substantial mathematical dependencies and must
+be expanded before claiming exact T2 closure.
+
+## Initial invariant base
+
+The induction base is concretely
+`ActualCyclePreservation.initial_invariant`, which delegates to
+`ActualCoreSupport.initial_invariant` for the literal initialized state.
+`initial_runInvariant` combines this analytic base with
+`ActualCycleCoherence.initial` and `ActualCyclePeriodicity.initial`.
+This identifies the base theorem but does not yet audit the internal
+construction of the initial core-support invariant.
