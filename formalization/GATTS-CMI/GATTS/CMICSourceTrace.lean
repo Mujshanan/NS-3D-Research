@@ -161,4 +161,14 @@ def cSourceTraceCertified : Bool := false
 #eval cOpenFrontier.length
 #eval cSourceTraceCertified
 
+
+/-- Immutable upstream source identity used by this audit ledger. -/
+def cUpstreamRepository : String := "openai/NavierStokesAndEuler"
+def cUpstreamRevision : String :=
+  "f9e8bc5b38b6e212696e8a30e3e91517af887bbd"
+
+/-- The recorded source revision is pinned as a literal. -/
+theorem cUpstreamRevision_is_pinned :
+    cUpstreamRevision = "f9e8bc5b38b6e212696e8a30e3e91517af887bbd" := rfl
+
 end GATTS.CMI
