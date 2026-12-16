@@ -112,3 +112,30 @@ machine-checked partial T2 ledger, not an endpoint certificate. The next
 required step is to replace textual edge evidence with extracted/elaborated
 dependency evidence and close the declared frontier before any C endpoint
 certificate can be instantiated.
+
+
+## Further finite source-ledger expansion
+
+The Lean source ledger has since been expanded beyond the original 21-edge
+endpoint spine. It now also contains:
+
+- an exact 36-field enumeration for the initialized analytic invariant,
+  distinguishing the strengthened `inputSupport` record update;
+- an exact 12-field enumeration for `ActualParticularCycleData.Data`;
+- typed rank-checked subgraphs for amplitude/pressure bounds, native residual
+  and source-class transport, native corrected/pressure/Gaussian regularity,
+  and the run-invariant induction/preservation split;
+- an exact 20-field enumeration for `CorrectionAnalyticStep.StepData`;
+- an exact 8-field enumeration for `CorrectionAnalyticStep.StepResult`.
+
+The new enumerations prove no duplicates and exact projection from their
+source maps; the typed edge subgraphs prove rank decrease and nonempty
+locators. These are checked source-audit bookkeeping properties. They do not
+prove transitive completeness of the PDE estimate graph or authenticate
+remote source strings as theorem evidence.
+
+The CMI endpoint remains uncertified. The main remaining mathematical T2
+work is the internal proof of `CorrectionAnalyticStep.step`, the helper
+lemmas feeding its StepData, and complete transitive closure of the candidate
+construction and uniqueness/pressure-comparison branches. T4
+formal-to-target correspondence remains separate.
