@@ -13,10 +13,42 @@ The first benchmark records two distinct correspondence cases:
 
 These are benchmark metadata and audit targets, not assertions that the overall mathematical construction is false.
 
+## Shared certification semantics: CBC
+
+**Claim-Bounded Certification (CBC)** is the authoritative decision semantics shared by GATTS and CAL. It is not a parallel module with its own competing PASS/FAIL/ABSTAIN rules.
+
+- **CBC** defines claims, evidence-compatible states, envelopes, decision strength, statistical-versus-deterministic evidence, and invalidation contracts.
+- **GATTS** acquires evidence, allocates computation, and manages selective certificate recovery under CBC.
+- **ASTT** tracks admissible state transitions and evidence invalidation.
+- **GHRS–SCALE** allocates resources and routes unresolved cases to inspection or abstention.
+- **CAL** enforces CBC decisions, validates evidence provenance, and records the certification result.
+- **CAP/Lean** checks formal proof objects and proposition correspondence.
+- **AG Solver** supplies numerical candidates, residuals, and bounds; it does not decide certification independently.
+
+### Decision semantics
+
+For a state claim (P) and evidence-compatible set (A(E)):
+
+- PASS: every compatible state satisfies (P).
+- FAIL (state-claim mode): every compatible state refutes (P).
+- ABSTAIN: compatible states exist on both sides of (P).
+
+For a universal guarantee over a declared envelope \\(\\Omega\\):
+
+- PASS: every state in \\(\\Omega\\) satisfies the guarantee.
+- FAIL: a verified counterexample exists inside \\(\\Omega\\).
+- ABSTAIN: neither a proof nor a valid in-envelope counterexample is available.
+- OUT_OF_ENVELOPE: the input is outside the declared domain; no prediction is issued.
+
+These are two distinct claim modes. This avoids conflating uncertainty about one actual state with refutation of a universal guarantee over an envelope. Statistical calibration remains statistical evidence and cannot be silently promoted to a deterministic proof.
+
+The formal starting point is `GATTS/ClaimSemantics.lean`. It is a specification draft pending compiler validation and review.
+
 ## Formal core
 
 `GATTS/Obligations.lean` contains:
 
+- shared CBC claim and envelope semantics in `GATTS/ClaimSemantics.lean`;
 - typed obligation identifiers;
 - dependency edges oriented `(dependent, prerequisite)`;
 - inductive downstream invalidation closure;
