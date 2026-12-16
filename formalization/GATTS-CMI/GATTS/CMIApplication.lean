@@ -135,4 +135,22 @@ def pressureFluxAudit : CMISourceAuditRecord where
 example : inverseEstimateAudit.status = .discrepancy := rfl
 example : pressureFluxAudit.status = .discrepancy := rfl
 
+
+/--
+An endpoint certificate specialized to the exact quantifier structure above.
+The remaining work is to instantiate `M` with the pinned comparator definitions
+and supply a kernel-checked formal proof plus the formal-to-target implication.
+-/
+abbrev CMIModelEndpointCertificate
+    (M : CMIProblemModel) (alternative : CMIAlternative) :=
+  CMIEndpointCertificate (CMIEndpointTarget M) alternative
+
+/-- A model-specialized endpoint certificate establishes the corresponding
+whole-space or periodic alternative with its full positive-viscosity quantifiers. -/
+theorem cmi_model_endpoint_certificate_sound
+    {M : CMIProblemModel} {alternative : CMIAlternative}
+    (certificate : CMIModelEndpointCertificate M alternative) :
+    CMIEndpointTarget M alternative :=
+  cmi_endpoint_certificate_sound certificate
+
 end GATTS.CMI
