@@ -742,3 +742,120 @@ transitive premises of `assembledCovarianceIncrement_mem`,
 `assemble`, or `finalBlock_increment_bounds`. Nor does it establish
 elaborated-dependency completeness. Therefore this remains a source-level
 proof-spine audit, not a completed T2 certificate.
+
+
+### Second-level analytic-step dependency expansion
+
+Pinned source remains
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+This pass inspected `CorrectionStep.lean`,
+`SignedMeanGain.lean`, `CrossBasedMeanComposition.lean`,
+`SignedCrossDefectClass.lean`, `MeanStageRegularity.lean`,
+`ActualCycleExcluded.lean`, and the actual cycle assembly/binding files.
+
+#### 1. Particular covariance is not a black box
+
+`CorrectionAnalyticStep.step` invokes
+`assembledCovarianceIncrement_mem` from `CorrectionStep.lean`.
+Its proof rewrites by the exact finite-label representation and applies
+`LabelSumBounds.harmonic_covariance_increment_sum_mem`.
+The latter receives:
+- injective finite labels and a positive level condition;
+- continuous localization windows and slot geometry;
+- band-limited old and updated harmonic blocks with same-carrier data;
+- uniform coefficient bounds derived from nonzero angular modes;
+- zero-mode exclusions, nonnegative bounded mask, and supported oscillations.
+
+The actual caller supplies these through the cycle representation,
+`ActualPrimaryCovariance`, the actual particular-block constructor,
+the residual-band identity, and old/particular support certificates.
+This identifies the real analytic inputs behind the first covariance bound.
+
+#### 2. Signed covariance splits into increment and remainder
+
+`SignedMeanGain.signed_tensor_bounds` is a short wrapper around
+`incrementTensor_mem` and `remainderTensor_mem`.
+The first gives the signed increment exponent (1+σ-κ); the second
+gives the stronger remainder exponent (1+σ+17/100+κ).
+In `CorrectionAnalyticStep.step`, the actual after-particular
+representation and signed tangent-plus-curl identity rewrite these
+abstract family tensors as the physical covariance increment.
+The signed family's same-carrier, band, support, and coefficient bounds
+are supplied by the constructed assembly and the actual signed blocks.
+
+#### 3. First wave-stage gain and its concrete closure
+
+`waveStage_mean_gain` delegates to
+`gaugeWaveStage_mean_from_covariance`. The latter:
+- obtains regularity of the reconstructed wave-stage mean and covariance
+  from `GaugeDebtIncrement`;
+- proves the pressure change using
+  `gaugeWaveStage_pressure_from_covariance` and the reconstructed-pressure
+  identity;
+- proves theta and axial residual changes using covariance-change identities
+  and the pressure derivative bound;
+- updates cumulative bounds and the debt fields.
+
+Thus the first wave-stage output is derived from primitive regularity,
+operator/base bounds, cumulative bounds, covariance-class control, and
+the fixed-pressure reconstruction identity. The particular input is not
+silently assumed to have the desired post-stage estimates.
+
+#### 4. Cross defects are promoted from primitive data
+
+`residual_defects_all_exponents_of_primitive` first converts the supplied
+primitive data to the gauge's exact radial interval. It derives moving
+regularity of theta and reconstructed axial residuals, then invokes
+`residual_defects_all_exponents`. The latter combines the baseline mean
+classes with exact agreement of the requested cross tensor after the
+finite-head cutoff. The actual tail equality is supplied by
+`ActualSignedMeanBinding.family_requested_cross_tail`.
+This yields all-exponent cross-defect bounds, rather than assuming a
+uniform cross-defect estimate at the endpoint.
+
+#### 5. Four-stage mean composition
+
+`mean_gain_from_waves_of_cross_defects` calls
+`fourStage_mean_gain_of_cross_defects`. That theorem has three substantive
+phases:
+- `gaugeWaveStage_mean_from_covariance` derives the first wave update;
+- `bandSignedStage_mean_debt_of_cross_defects` handles the signed update
+  using cross-defect bounds and moving tensors;
+- `meanStages_constructed` performs temporal and rank mean stages using
+  the derived primitive data, rank geometry, scale/index controls,
+  normalized rank parameters, and boundary inequalities.
+
+Pressure increments are combined by an explicit additive decomposition.
+The result includes temporal/rank increment bounds, cumulative/debt
+updates, and the theta/axial estimates used by the next invariant.
+
+#### 6. Temporal/rank and alias reconstruction
+
+The two primitive wave stages are justified by
+`MeanStateRegularity.PrimitiveData.waveStage`.
+`temporalStage_primitive` constructs temporal-stage primitive data;
+`rankGeometry_for_state` derives rank geometry at the temporal state.
+The alias theorem `nextAxisymmetricAlias_all_powers` then derives
+primitive regularity after signed and rank stages, obtains the actual
+cumulative and covariance bounds, and combines the temporal alias,
+pressure alias difference, and previous alias. It is a derived estimate,
+not a free alias hypothesis.
+
+#### 7. Final coefficient increment bounds
+
+`finalBlock_increment_bounds` is algebraic: it combines the particular
+and signed velocity/pressure coefficient classes, weakens the particular
+exponent as needed, and proves the exact increment identity by ring
+normalization. It does not itself prove the coefficient classes; those
+come from the particular and signed block construction.
+
+#### Remaining boundary
+
+This pass exposes the principal second-level theorem dependencies and
+the concrete input classes. It still does not expand every lower-level
+proof (notably harmonic covariance summation, signed increment/remainder
+bounds, gauge debt reconstruction, signed mean debt, mean-stage
+construction, and excluded-alias estimates) to their full transitive
+closures. It also does not compare this source trace with Lean's
+elaborated dependency graph. No T2 completeness or endpoint certificate
+is claimed.
