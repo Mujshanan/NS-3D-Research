@@ -7,6 +7,7 @@ import GATTS.RankCertificate
 import GATTS.RankChecker
 import GATTS.TopologicalProducer
 import GATTS.ClaimSemantics
+import GATTS.CMIApplication
 
 open GATTS.CMI
 
