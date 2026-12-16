@@ -109,3 +109,97 @@ finite-stage schedule selection, three away-extension constructions, angular div
 origin blow-up, and force production. The next unresolved construction layer is the
 complete dependency closure of the actual stage-estimate record and its physical
 residual data. No claim of transitive completeness is made.
+
+
+## Deeper expansion: actual glued bounds and physical residual data
+
+The fixed-run stage-estimate constructor is
+`GluedStageEstimates.actualStageEstimates`. It reduces the estimate record to
+four concrete inputs:
+
+1. smoothness of the actual glued current potential and pressure;
+2. quantitative bounds for those two fields;
+3. the exact representation identities connecting the glued fields and the mixed
+   candidate sequences; and
+4. physical residual data for every finite correction-cycle prefix.
+
+### Current potential and pressure bounds
+
+The current fields are defined from the actual preserved cycle state via
+`ActualValidBandWaves.gluedPotential` and
+`ActualValidBandWaves.gluedPressure`.
+
+The quantitative route is:
+
+- `ActualCurrentParticularBounds.current_potential_mode_bound` and
+  `current_pressure_mode_bound` give per-mode estimates from the stored
+  `ActualParticularCycleData.Invariant`.
+- `GluedStageEstimates.localPotential_bound_of_modes` and
+  `localPressure_bound_of_modes` sum the mode constants, retaining the
+  explicit geometric factor 2250.
+- `CurrentParticularLabelBounds.localPotential_jet_bound_of_invariant` /
+  `localPressure_jet_bound_of_invariant` transfer the invariant to the finite
+  harmonic sums.
+- `ActualValidBandWaves.compatible` supplies the valid dyadic band compatibility.
+- `GluedStageEstimates.glued_bound_of_local` transfers the local estimates to
+  the actual glued representatives without a chart-count factor.
+- `current_potential_bound` / `current_pressure_bound` weaken the exponent
+  and loss using the iteration-ledger gain and fixed loss inequalities.
+
+The signed and mean contributions are then added by
+`GluedStageEstimates.potential_bound` /
+`pressure_bound`. The direct angular term is bounded by the native angular
+mean input. `Representations.potential_bound`,
+`direct_bound`, and `pressure_bound` transport these results to the exact
+candidate sequences using the six field-identification hypotheses.
+
+### Residual physical data: not an external axiom
+
+The physical-data record is
+`ActualCycleResidualBounds.PhysicalData`, an abbreviation for
+`ActualCycleResidualBounds.PhysicalFields`. It contains local smoothness,
+pressure differentiability, velocity and pressure germ identities with the
+cycle's physical realization, and exterior agreement with the base fields.
+
+The candidate module constructs it in
+`ActualCandidateAssembly.physicalData` by applying
+`ActualPhysicalPrefixFields.physicalFields_all` to:
+
+- `stageRealizations`: exact chartwise realization identities for potential,
+  direct, and pressure stages;
+- `exteriorStages`: exterior agreement for the constructed stages;
+- the twice-residual-scale inequality;
+- the three stage smoothness proofs; and
+- `ActualCandidateConstruction.cycle_representation`.
+
+The residual-rate theorem `ActualCycleResidualBounds.finite_residual_rates`
+then uses the actual cycle invariant and each physical-data record. Its inner
+`Invariant.residual_jetRate` obtains a state realization, invokes
+`selected_residual_jetRate` on the selected geometry, and weakens the rate
+using the iteration-ledger gain inequality. Thus the physical-data witness is
+constructed from the actual stages; it is not a free endpoint assumption.
+
+### Background estimate
+
+`stageEstimates_of_component_bounds` obtains the finite-background estimate
+from `MixedFiniteBackground.mixed_background_from_initial`. Its inputs are
+the endpoint sublevel geometry, smoothness and raw bounds of the potential and
+direct sequences, nonnegative gain, and the represented initial rate.
+The actual initial rate is supplied by
+`represented_initial_rate` using the constructed moving temporal, rank, and
+angular mean inputs.
+
+### Exact fixed-run dependency chain
+
+`ActualCandidateAssembly.estimates`
+→ `GluedStageEstimates.actualStageEstimates`
+→ `stageEstimates_of_component_bounds`
+→ `Representations.represented_raw_bounds` and finite-background/residual
+  constructions
+→ current glued bounds + signed/mean bounds + physical prefix data.
+
+The source has now exposed the principal analytic interfaces and their
+construction routes. It has not yet expanded every per-mode estimate,
+mean-class derivation, cycle invariant preservation step, or chartwise
+physical realization into a closed transitive graph. Those remain T2
+subgraphs, not certified edges by import alone.
