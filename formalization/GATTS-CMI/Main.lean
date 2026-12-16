@@ -2,6 +2,7 @@ import GATTS.Obligations
 import GATTS.Benchmark
 import GATTS.Recovery
 import GATTS.ProofCarrying
+import GATTS.WellFoundedRecovery
 import GATTS.ClaimSemantics
 
 open GATTS.CMI
