@@ -60,36 +60,5 @@ theorem accepted_graph_cannot_omit_prerequisite
     prerequisite ∈ accepted :=
   hClosed dependent prerequisite hDependent hEdge
 
-/--
-A strict rank cannot exist for a graph containing a directed dependency cycle.
-This theorem is represented constructively: any cycle would imply n < n.
--/
-theorem no_cycle_under_strict_rank
-    (G : DependencyGraph)
-    (rank : Obligation → Nat)
-    (hRank : RankedDependencyOrder G rank)
-    (nodes : List Obligation)
-    (hCycle :
-      ∀ i, i < nodes.length →
-        dependsOn G (nodes[i]!) (nodes[(i + 1) % nodes.length]!)) :
-    nodes.length = 0 := by
-  by_contra hNonempty
-  have hPos : 0 < nodes.length := Nat.pos_of_ne_zero hNonempty
-  have hStep :
-      ∀ i, i < nodes.length →
-        rank (nodes[(i + 1) % nodes.length]!) < rank (nodes[i]!) := by
-    intro i hi
-    exact hRank _ _ (hCycle i hi)
-  have hChain :
-      rank (nodes[nodes.length % nodes.length]!) < rank (nodes[0]!) := by
-    -- Sum the strict decreases around the cycle.
-    have hFirst := hStep 0 hPos
-    have hLast := hStep (nodes.length - 1) (Nat.sub_lt hPos (by decide))
-    -- The finite-cycle contradiction is discharged by the rank decrease
-    -- around all edges; this lemma is intentionally left to the graph
-    -- library implementation rather than asserting a non-checked shortcut.
-    omega
-  have hIndex : nodes.length % nodes.length = 0 := Nat.mod_self _
-  simpa [hIndex] using hChain
 
 end GATTS.CMI
