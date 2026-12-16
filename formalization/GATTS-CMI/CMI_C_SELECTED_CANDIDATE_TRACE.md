@@ -859,3 +859,65 @@ construction, and excluded-alias estimates) to their full transitive
 closures. It also does not compare this source trace with Lean's
 elaborated dependency graph. No T2 completeness or endpoint certificate
 is claimed.
+
+
+### Covariance assembly, final-block bounds, and alias refresh (pinned-source audit)
+
+Additional inspection at
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
+expands three previously opaque pieces of the analytic step.
+
+**Particular covariance increment.** In `CorrectionStep.lean`,
+`assembledCovarianceIncrement_mem` reduces the tensor estimate to
+`LabelSumBounds.harmonic_covariance_increment_sum_mem`. Its explicit
+premises include:
+- injective slot labels and a positive label-level condition;
+- continuity of the window map on the strip domain;
+- band-limited harmonic blocks and same-carrier correspondence;
+- uniform velocity interaction bounds for both block families;
+- zero-mode exclusions, nonnegative/bounded partition weights, and
+  nonzero angular frequency;
+- supported-oscillation witnesses for both families;
+- exact representation of the current oscillation as the finite labelled
+  field sum.
+
+The theorem derives uniform coefficient controls through
+`uniform_coefficients_of_nonzero`, then invokes the harmonic covariance
+sum estimate. This identifies a concrete next T2 expansion target:
+`harmonic_covariance_increment_sum_mem` and its coefficient/support lemmas.
+
+**Final block.** `finalBlock_increment_bounds` is an elementary
+reconstruction lemma, not a hidden analytic estimate. It assumes four
+uniform harmonic bounds (particular/signed velocity and pressure blocks),
+weakens the particular exponent, adds the signed estimate, and closes by
+the exact final-block algebraic identity. The downstream
+`meanStages_residual_gain` then combines temporal and rank increment
+bounds, final-block velocity control, normal/frequency/angular estimates,
+off-core vanishing, and the old residual bound to obtain the next residual
+bound. Thus the final-block theorem's analytical burden is upstream in the
+four block bounds; its own proof is additive closure.
+
+**Axisymmetric alias refresh.** In `ActualCycleExcluded.lean`,
+`nextAxisymmetricAlias_all_powers` is reduced to:
+- two moving-field witnesses for the particular and signed covariance
+  increments;
+- rank geometry and primitive data for the incoming state;
+- operator, base, cumulative, covariance, and after-signed axial-residual
+  bounds;
+- an all-exponents bound for the old axisymmetric alias.
+
+It constructs primitive data for the after-particular state by one
+`PrimitiveData.waveStage`, then for the after-signed state by a second
+application. It next applies `temporalStage_primitive`,
+`rankGeometry_for_state`, and `rankStage_primitive`. The pressure alias
+bounds are then obtained for the old and after-rank states through
+`GaugeExcludedBounds.pressureAliasState_mean_bounds`; the temporal alias
+uses `temporalAliasState_mean_bounds`. The refreshed alias is their
+sum/difference with the old alias.
+
+This exposes a useful T2 subgraph: two covariance increments →
+two wave-stage primitive transitions → temporal primitive → rank geometry
+→ rank primitive → temporal/pressure alias estimates → alias refresh.
+The remaining transitive proof obligations lie inside the wave-stage,
+temporal/rank, and GaugeExcludedBounds estimate theorems. No claim of
+complete T2 edge closure is made.
