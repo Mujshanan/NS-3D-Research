@@ -206,3 +206,69 @@ the transitive premises of the listed estimate/assembly theorems have not
 been closed, and no comparison against Lean's elaborated dependency graph
 has established edge-list completeness. No CMI endpoint certification is
 claimed.
+
+
+## Second-level expansion of the analytic-step dependencies
+
+Pinned upstream:
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+
+The previous section identified the direct calls inside
+`CorrectionAnalyticStep.step`. This pass expanded their immediate
+proof mechanisms:
+
+| Step dependency | Immediate proof mechanism | Actual evidence required |
+|---|---|---|
+| `assembledCovarianceIncrement_mem` | Exact finite-label representation, then `LabelSumBounds.harmonic_covariance_increment_sum_mem` | Injective labels, positive levels, windows/slot geometry, band limits, same carriers, uniform coefficients, zero modes, masks, support |
+| `signed_tensor_bounds` | `incrementTensor_mem` plus `remainderTensor_mem` | Signed-family band/carrier/coefficient/support conditions |
+| `waveStage_mean_gain` | `gaugeWaveStage_mean_from_covariance` | Primitive regularity, operator/base/cumulative bounds, moving covariance, covariance class, fixed reconstructed pressure |
+| `residual_defects_all_exponents_of_primitive` | Primitive-data regularity plus finite-head mean-class promotion | Moving residual regularity and exact requested-cross agreement after tail start |
+| `mean_gain_from_waves_of_cross_defects` | `fourStage_mean_gain_of_cross_defects` | First wave-stage gain, signed mean/debt gain, temporal/rank mean-stage construction |
+| `nextAxisymmetricAlias_all_powers` | Derive primitive data after signed/rank stages, then combine temporal and pressure aliases | Moving covariance, rank geometry, cumulative bounds, covariance classes, alias baseline |
+| `finalBlock_increment_bounds` | Add particular and signed coefficient classes; normalize identities | Actual particular/signed velocity and pressure block classes |
+
+Additional source observations:
+
+- `assembledCovarianceIncrement_mem` is in `CorrectionStep.lean` and
+  delegates to `LabelSumBounds.harmonic_covariance_increment_sum_mem`.
+  The actual caller supplies the finite-label representation and support
+  conditions from the constructed cycle.
+- `signed_tensor_bounds` in `SignedMeanGain.lean` is a two-part
+  increment/remainder estimate. The physical signed covariance identity is
+  separately supplied by the before-signed representation and tangent/curl
+  decomposition.
+- `waveStage_mean_gain` in `CorrectionStep.lean` is a wrapper around
+  `gaugeWaveStage_mean_from_covariance`; pressure reconstruction, residual
+  covariance-change identities, cumulative bounds, and debt update are
+  separate proof components.
+- `residual_defects_all_exponents_of_primitive` converts primitive data
+  to the gauge interval, derives moving residual regularity, and invokes
+  finite-head promotion using the exact cross-tail equality.
+- `fourStage_mean_gain_of_cross_defects` first constructs a particular
+  wave stage, then the signed stage, then temporal/rank stages. The pressure
+  increment is combined by an explicit additive decomposition.
+- `nextAxisymmetricAlias_all_powers` derives after-signed and after-rank
+  primitive data before estimating the refreshed alias. Its cumulative
+  and covariance hypotheses are supplied by the analytic-step result and
+  the two covariance increments.
+- `finalBlock_increment_bounds` is a linear coefficient-class argument,
+  not the source of the particular/signed coefficient estimates.
+
+### Revised T2 frontier
+
+The analytic-step proof can now be represented as a multi-level DAG rather
+than eight opaque theorem-name nodes. The next lower-level expansion should
+prioritize:
+1. `LabelSumBounds.harmonic_covariance_increment_sum_mem` and the
+   concrete `ActualPrimaryCovariance`/assembly hypotheses;
+2. `incrementTensor_mem` and `remainderTensor_mem`;
+3. `gaugeWaveStage_mean_from_covariance` and its
+   `GaugeDebtIncrement` reconstruction dependencies;
+4. `bandSignedStage_mean_debt_of_cross_defects`;
+5. `meanStages_constructed` and rank-state estimates;
+6. the concrete alias estimates in `GaugeExcludedBounds`.
+
+This is still a source-observed dependency expansion. The edge list is
+not yet authenticated against Lean's elaborated dependencies, and several
+lower-level theorem closures remain unexpanded. Therefore it is not a
+complete T2 certificate and does not justify instantiating the C endpoint.
