@@ -105,4 +105,55 @@ example :
       change (Obligation.finalCMIEndpoint, Obligation.pressureFluxPaper) ∈ benchmarkGraph
       simp [benchmarkGraph])
 
+
+/--
+An unaffected obligation cannot depend on an affected prerequisite.
+This is the key selective-preservation property: invalidation closure is
+downstream-closed, so its complement is closed against dependencies.
+-/
+theorem unaffected_dependency_prerequisite_is_unaffected
+    (G : DependencyGraph) (roots : List Obligation)
+    {dependent prerequisite : Obligation}
+    (hUnaffected : ¬ Affected G roots dependent)
+    (hEdge : dependsOn G dependent prerequisite) :
+    ¬ Affected G roots prerequisite := by
+  intro hPrerequisiteAffected
+  exact hUnaffected (Affected.dependent hPrerequisiteAffected hEdge)
+
+/-- The old and replacement certificate sources are disjoint by construction. -/
+def InheritedFromOld
+    (G : DependencyGraph) (roots : List Obligation)
+    (Old : Obligation → Prop) (o : Obligation) : Prop :=
+  ¬ Affected G roots o ∧ Old o
+
+def RecertifiedFromNew
+    (G : DependencyGraph) (roots : List Obligation)
+    (New : Obligation → Prop) (o : Obligation) : Prop :=
+  Affected G roots o ∧ New o
+
+theorem old_and_new_recovery_sources_disjoint
+    (G : DependencyGraph) (roots : List Obligation)
+    (Old New : Obligation → Prop) (o : Obligation)
+    (hOld : InheritedFromOld G roots Old o)
+    (hNew : RecertifiedFromNew G roots New o) :
+    False :=
+  hOld.1 hNew.1
+
+/--
+Regression: the current provisional graph leaves the official-statement
+obligation outside the inverse-estimate invalidation closure. This only tests
+the encoded graph; it does not certify that the real proof has no such edge.
+-/
+example :
+    ¬ Affected benchmarkGraph [.inverseEstimatePaper_m4]
+      .officialStatement := by
+  intro h
+  cases h with
+  | root hroot =>
+      simp at hroot
+  | dependent _ hedge =>
+      change (.officialStatement, _) ∈ benchmarkGraph at hedge
+      simp [benchmarkGraph] at hedge
+
+
 end GATTS.CMI
