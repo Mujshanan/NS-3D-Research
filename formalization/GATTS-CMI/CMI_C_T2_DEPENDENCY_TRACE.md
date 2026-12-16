@@ -344,3 +344,66 @@ The source-level proof spine now has theorem-application evidence for the covari
 - constructors of the modewise and moving-field hypotheses from the actual particular-cycle invariant.
 
 These are named mathematical dependencies observed in the pinned source, not yet Lean-generated complete dependency edges. No T2 completeness or endpoint certification is claimed.
+
+
+## Covariance assembly, final-block closure, and alias refresh
+
+Pinned source: `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+
+### Particular covariance
+`CorrectionStep.assembledCovarianceIncrement_mem` has an explicit
+finite-sum structure. It requires injective slot labels, positive label
+levels, continuous windows, band-limited blocks, same-carrier matching,
+uniform velocity bounds, zero-mode exclusions, nonnegative and bounded
+partition weights, nonzero angular frequency, supported oscillations,
+and an exact finite-sum representation of the current oscillation.
+It derives coefficient bounds via
+`LabelSumBounds.uniform_coefficients_of_nonzero` and delegates the
+tensor estimate to
+`LabelSumBounds.harmonic_covariance_increment_sum_mem`.
+
+**Next T2 target:** expand the harmonic covariance sum theorem and its
+coefficient/support prerequisites into theorem-backed edges. The current
+audit identifies the complete immediate premise list, not the transitive
+closure beneath those lemmas.
+
+### Final-block increment
+`CorrectionStep.finalBlock_increment_bounds` assumes four uniform
+harmonic estimates for the particular/signed velocity/pressure blocks.
+It combines the particular and signed estimates at the target exponents
+and closes by ring algebra using the final-block reconstruction identity.
+The theorem itself adds no new analytic estimate. Its inputs are the
+actual proof obligations. The next residual estimate,
+`meanStages_residual_gain`, additionally consumes temporal and rank
+increment bounds, final-block velocity interaction, normal/frequency/
+angular bounds, off-core vanishing, and an old residual bound.
+
+### Axisymmetric alias refresh
+`ActualCycleExcluded.nextAxisymmetricAlias_all_powers` consumes
+incoming primitive data; moving-field witnesses for both covariance
+increments; rank geometry; operator/base/cumulative bounds; covariance
+bounds; after-signed axial-residual control; and all-exponent bounds for
+the old alias.
+
+Its internal chain is:
+1. `PrimitiveData.waveStage` for the particular update.
+2. A second `PrimitiveData.waveStage` for the signed update.
+3. `MeanStageRegularity.temporalStage_primitive`.
+4. `MeanStageRegularity.rankGeometry_for_state`.
+5. `MeanStageRegularity.rankStage_primitive`.
+6. `GaugeExcludedBounds.temporalAliasState_mean_bounds` for the
+   after-signed state.
+7. `GaugeExcludedBounds.pressureAliasState_mean_bounds` for the
+   after-rank and incoming states.
+8. Algebraic assembly of the refreshed alias.
+
+The helper `stage_primitives` separately confirms the two wave-stage
+transitions and temporal/rank primitive construction. The helper
+`afterRank_covariance_mem` shows covariance is changed only by the two
+wave increments; temporal and rank stages preserve it. This is a useful
+state-transition invariant for the GATTS graph.
+
+**Status:** these are source-observed theorem-application dependencies.
+The transitive premises inside the named helper theorems and comparison
+with Lean's elaborated dependency graph remain outstanding. This is not
+yet T2 certification or endpoint certification.
