@@ -11,6 +11,34 @@ inductive Decision where
   | invalidEvidence
   deriving DecidableEq, Repr
 
+/-- Executable CBC decision for a finite evidence-compatible state sample.
+An empty sample is invalid evidence; a nonempty mixed sample abstains. -/
+def decideStateClaim (compatibleStates : List Bool) : Decision :=
+  if compatibleStates.isEmpty then
+    .invalidEvidence
+  else if compatibleStates.all id then
+    .pass
+  else if compatibleStates.all (! ·) then
+    .fail
+  else
+    .abstain
+
+/-- Executable CBC decision for a universal guarantee over its declared
+envelope. Out-of-envelope takes precedence; contradictory verified evidence
+is invalid; otherwise proof and counterexample evidence decide the outcome. -/
+def decideUniversalGuarantee
+    (inEnvelope proofVerified counterexampleVerified : Bool) : Decision :=
+  if !inEnvelope then
+    .outOfEnvelope
+  else if proofVerified && counterexampleVerified then
+    .invalidEvidence
+  else if proofVerified then
+    .pass
+  else if counterexampleVerified then
+    .fail
+  else
+    .abstain
+
 /-- The evidence-compatible states for a particular claim. -/
 def Compatible (State : Type) (E : State → Prop) := E
 
