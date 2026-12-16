@@ -26,6 +26,8 @@ jobs:
       - run: lake build
       - name: Generate Lean CBC vectors from shared JSON
         run: python3 scripts/generate_cbc_lean_vectors.py
+      - name: Build the imported CBC semantics module
+        run: lake build GATTS.ClaimSemantics
       - name: Check the same CBC vectors in Lean
         run: lake env lean .lake/CBCConformance.lean
       - run: lake exe gatts_cmi
