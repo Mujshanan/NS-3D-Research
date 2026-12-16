@@ -272,3 +272,75 @@ This is still a source-observed dependency expansion. The edge list is
 not yet authenticated against Lean's elaborated dependencies, and several
 lower-level theorem closures remain unexpanded. Therefore it is not a
 complete T2 certificate and does not justify instantiating the C endpoint.
+
+
+## Second-level theorem expansion: covariance, wave-stage and alias branches
+
+Pinned upstream:
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+
+### Particular covariance increment
+
+`CorrectionStep.assembledCovarianceIncrement_mem` is not an unexplained estimate. Its proof:
+
+1. rewrites the actual state oscillation using the supplied field-sum representation;
+2. converts each mode's uniform velocity bounds into uniform coefficient bounds using the zero-mode hypotheses;
+3. invokes `LabelSumBounds.harmonic_covariance_increment_sum_mem`;
+4. uses injective labels, positive label levels, nonnegative bounded weights, nonzero angular frequencies, and supported-oscillation hypotheses.
+
+This identifies a concrete next T2 branch: expand
+`harmonic_covariance_increment_sum_mem` and its modewise harmonic interaction lemmas. The covariance theorem is conditional on explicit modewise data; the remaining issue is tracing the production of those data from particular-cycle invariants.
+
+### Signed covariance increment
+
+`CorrectionStep.assembledSigned_stateTensor_mem` reduces the signed tensor remainder to
+`SignedFamily.remainder_sum_mem`. Its hypotheses split into four supported families (primary, old, tangent, curl), label injectivity/levels, and exponent inequalities. The state update is rewritten using `covariance_actual_update`; the algebraic remainder is then bounded by the signed-family sum theorem.
+
+This gives a finite intermediate graph:
+`SignedFamily` bounds + supported families + exact update representation
+→ signed remainder sum bound → assembled signed tensor bound.
+The source-level trace still needs to expand `remainder_sum_mem` and the constructors of the four family bounds.
+
+### Wave-stage mean gain
+
+`CorrectionStep.waveStage_mean_gain` delegates the pressure, cumulative, theta, axial, and debt estimates to
+`gaugeWaveStage_mean_from_covariance`. That theorem constructs regularity of the updated mean and covariance through
+`GaugeDebtIncrement.waveStage_mean_regular` and
+`waveStage_covariance_regular`, establishes the pressure increment via
+`reconstructState_pressure_change_class`, and obtains theta/axial changes from covariance-change identities plus operator bounds. The cumulative update is supplied by
+`gaugeWaveStage_cumulative`. It then derives the full-request estimate from the new primitive invariant using
+`fullRequest_bounds_of_primitive`.
+
+The actual `waveStage_mean_gain` wrapper converts the incoming primitive invariant and moving-field covariance hypotheses into the regularity inputs, invokes the gauge-level theorem, and obtains the next primitive invariant through `H.waveStage`. Thus the wave-stage estimate has an explicit regularity → pressure/cumulative/debt → primitive → full-request dependency chain.
+
+### Temporal and rank reconstruction
+
+`MeanStageRegularity.temporalStage_primitive` calls
+`temporalIncrement_moving` and preserves covariance by the exact
+`GaugeDebtIncrement.temporalStage_covariance` identity.
+
+`rankGeometry_for_state` reuses the fixed geometric fields but reconstructs the state-dependent debt smoothness from the incoming primitive invariant. In particular, `debt_smooth` derives its three debt components from radial moments of the source, angular-flux and axial-flux regularity. This is a useful example of a state-dependent invariant being rebuilt rather than assumed.
+
+### Alias estimate
+
+`ActualCycleExcluded.nextAxisymmetricAlias_all_powers` first constructs both stage primitives with `stage_primitives`, then obtains:
+
+- temporal alias bounds from `GaugeExcludedBounds.temporalAliasState_mean_bounds`;
+- new pressure-alias bounds from `GaugeExcludedBounds.pressureAliasState_mean_bounds` applied to the after-rank state;
+- old pressure-alias bounds from the same theorem applied to the incoming state.
+
+The final alias is the sum of the temporal alias, new pressure alias, and negative old pressure alias. The theorem explicitly consumes both moving covariance increments, covariance bounds, cumulative bounds, rank geometry, and the after-signed axial residual.
+
+### Updated T2 boundary
+
+The source-level proof spine now has theorem-application evidence for the covariance, signed covariance, wave-stage, temporal/rank and alias branches. The principal unresolved expansion points are:
+
+- `LabelSumBounds.harmonic_covariance_increment_sum_mem`;
+- `SignedFamily.remainder_sum_mem`;
+- `GaugeDebtIncrement.waveStage_mean_regular` and `waveStage_covariance_regular`;
+- `reconstructState_pressure_change_class` and `gaugeWaveStage_cumulative`;
+- `temporalIncrement_moving` and the rank-debt radial-moment lemmas;
+- `GaugeExcludedBounds.temporalAliasState_mean_bounds` and `pressureAliasState_mean_bounds`;
+- constructors of the modewise and moving-field hypotheses from the actual particular-cycle invariant.
+
+These are named mathematical dependencies observed in the pinned source, not yet Lean-generated complete dependency edges. No T2 completeness or endpoint certification is claimed.
