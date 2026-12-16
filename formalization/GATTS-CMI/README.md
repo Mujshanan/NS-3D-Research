@@ -73,7 +73,7 @@ lake exe gatts_cmi
 
 ## Current verification status
 
-Lean 4.19.0 has compiled the core modules (`Obligations`, `Benchmark`, `ClaimSemantics`, and `Recovery`) successfully in CI. The executable check then exposed a `ToString Disposition` issue in `Main.lean`; that rendering was changed to `reprStr`. The current-head CI run is checking the corrected executable. Do not call the complete project verified until both `lake build` and `lake exe gatts_cmi` pass on the same head commit.
+Lean 4.19.0 has compiled the core modules (`Obligations`, `Benchmark`, `ClaimSemantics`, and `Recovery`) successfully in CI. The executable check then exposed a `ToString Disposition` issue in `Main.lean`; that rendering was changed to `reprStr`. CI run #48 passed both `lake build` and `lake exe gatts_cmi` on source commit `aaadce792e45cf579ef1d123635107875f08c816`. The subsequent commit updates documentation only; the executable and Lean source were unchanged. The next CI run should reconfirm the latest documentation head.
 
 ## Next milestones
 
