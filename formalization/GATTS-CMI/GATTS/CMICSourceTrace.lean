@@ -171,4 +171,128 @@ def cUpstreamRevision : String :=
 theorem cUpstreamRevision_is_pinned :
     cUpstreamRevision = "f9e8bc5b38b6e212696e8a30e3e91517af887bbd" := rfl
 
+
+/-! ## Initial analytic-invariant field audit
+
+The accepted initial invariant is the record update in
+`ActualCoreSupport.initial_invariant`: it reuses the 35 fields supplied by
+`ActualInitialization.initial_invariant` and replaces `inputSupport` with
+the strengthened support theorem. The following finite index enumerates all
+36 constructor fields and records the source constructor for each.
+-/
+
+inductive CInitialField where
+  | representation
+  | bands
+  | realCoefficients
+  | inputSupport
+  | sourceBand
+  | zeroVelocity
+  | zeroPressure
+  | carrier
+  | phase
+  | frequency
+  | angular
+  | coefficientSmooth
+  | pressureCoefficientSmooth
+  | gaussianCoefficientSmooth
+  | solenoidal
+  | wave
+  | pressure
+  | difference
+  | cumulative
+  | covariance
+  | residual
+  | mean
+  | meanHypotheses
+  | debt
+  | primitives
+  | reconstructed
+  | masses
+  | oscillationSmooth
+  | oscillatoryPressureSmooth
+  | oscillationPeriodic
+  | oscillationSupport
+  | gaussianFlat
+  | gaussianMean
+  | aliasCoefficients
+  | axisFlat
+  | baseAngular
+  deriving DecidableEq, Repr, Inhabited
+
+structure CInitialFieldSource where
+  field : CInitialField
+  sourceFile : String
+  constructor : String
+  deriving DecidableEq, Repr
+
+def cInitialFields : List CInitialField := [
+  .representation, .bands, .realCoefficients, .inputSupport, .sourceBand,
+  .zeroVelocity, .zeroPressure, .carrier, .phase, .frequency, .angular,
+  .coefficientSmooth, .pressureCoefficientSmooth, .gaussianCoefficientSmooth,
+  .solenoidal, .wave, .pressure, .difference, .cumulative, .covariance,
+  .residual, .mean, .meanHypotheses, .debt, .primitives, .reconstructed,
+  .masses, .oscillationSmooth, .oscillatoryPressureSmooth, .oscillationPeriodic,
+  .oscillationSupport, .gaussianFlat, .gaussianMean, .aliasCoefficients,
+  .axisFlat, .baseAngular
+]
+
+def cInitialFieldSources : List CInitialFieldSource := [
+  ⟨.representation, "NavierStokes/ActualInitialization.lean", "initialCycleState_represents"⟩,
+  ⟨.bands, "NavierStokes/ActualInitialization.lean", "coefficients_band"⟩,
+  ⟨.realCoefficients, "NavierStokes/ActualInitialization.lean", "primaryBlock_symmetric; primary_pressure_symmetric; gaussian_coefficients_symmetric"⟩,
+  ⟨.inputSupport, "NavierStokes/ActualCoreSupport.lean", "initial_inputSupport"⟩,
+  ⟨.sourceBand, "NavierStokes/ActualInitialization.lean", "initialResidualBlock_band"⟩,
+  ⟨.zeroVelocity, "NavierStokes/ActualInitialization.lean", "primaryBlock_zeroMode"⟩,
+  ⟨.zeroPressure, "NavierStokes/ActualInitialization.lean", "primary_pressure_zero"⟩,
+  ⟨.carrier, "NavierStokes/ActualInitialization.lean", "primary_tangent_carrier"⟩,
+  ⟨.phase, "NavierStokes/ActualInitialization.lean", "phase_smooth"⟩,
+  ⟨.frequency, "NavierStokes/ActualInitialization.lean", "ActualPrimary.chartCoefficients_frequency_pos"⟩,
+  ⟨.angular, "NavierStokes/ActualInitialization.lean", "angularMode_ne_zero"⟩,
+  ⟨.coefficientSmooth, "NavierStokes/ActualInitialization.lean", "primary_coefficients_smooth_domain"⟩,
+  ⟨.pressureCoefficientSmooth, "NavierStokes/ActualInitialization.lean", "pressure_coefficients_smooth_domain"⟩,
+  ⟨.gaussianCoefficientSmooth, "NavierStokes/ActualInitialization.lean", "gaussian_coefficients_smooth_domain"⟩,
+  ⟨.solenoidal, "NavierStokes/ActualInitialization.lean", "primary_modeSolenoidal"⟩,
+  ⟨.wave, "NavierStokes/ActualInitialization.lean", "primary_coefficients_uniform"⟩,
+  ⟨.pressure, "NavierStokes/ActualInitialization.lean", "pressure_coefficients_uniform"⟩,
+  ⟨.difference, "NavierStokes/ActualInitialization.lean", "difference_coefficients_uniform"⟩,
+  ⟨.cumulative, "NavierStokes/ActualInitialization.lean", "initial_cumulative"⟩,
+  ⟨.covariance, "NavierStokes/ActualInitialization.lean", "initial_covariance"⟩,
+  ⟨.residual, "NavierStokes/ActualInitialization.lean", "initial_residual_uniform"⟩,
+  ⟨.mean, "NavierStokes/ActualInitialization.lean", "initial_mean"⟩,
+  ⟨.meanHypotheses, "NavierStokes/ActualInitialization.lean", "initial_meanHypotheses"⟩,
+  ⟨.debt, "NavierStokes/ActualInitialization.lean", "initial_debt"⟩,
+  ⟨.primitives, "NavierStokes/ActualInitialization.lean", "initial_primitive"⟩,
+  ⟨.reconstructed, "NavierStokes/ActualInitialization.lean", "initialState_reconstructed"⟩,
+  ⟨.masses, "NavierStokes/ActualInitialization.lean", "initial_zeroMasses"⟩,
+  ⟨.oscillationSmooth, "NavierStokes/ActualInitialization.lean", "initial_oscillation_smooth"⟩,
+  ⟨.oscillatoryPressureSmooth, "NavierStokes/ActualInitialization.lean", "initial_oscillatoryPressure_smooth"⟩,
+  ⟨.oscillationPeriodic, "NavierStokes/ActualInitialization.lean", "initial_oscillation_periodic"⟩,
+  ⟨.oscillationSupport, "NavierStokes/ActualInitialization.lean", "initial_oscillation_support"⟩,
+  ⟨.gaussianFlat, "NavierStokes/ActualInitialization.lean", "gaussian_coefficients_flat"⟩,
+  ⟨.gaussianMean, "NavierStokes/ActualInitialization.lean", "initial_gaussian_mean_zero"⟩,
+  ⟨.aliasCoefficients, "NavierStokes/ActualInitialization.lean", "fun _ => rfl"⟩,
+  ⟨.axisFlat, "NavierStokes/ActualInitialization.lean", "initial_axis_flat"⟩,
+  ⟨.baseAngular, "NavierStokes/ActualInitialization.lean", "initial_base_angular"⟩
+]
+
+theorem cInitialFieldSources_cover_exactly :
+    cInitialFieldSources.map CInitialFieldSource.field = cInitialFields := by
+  decide
+
+theorem cInitialFields_nodup : cInitialFields.Nodup := by
+  decide
+
+theorem cInitialFieldSources_nodup :
+    (cInitialFieldSources.map CInitialFieldSource.field).Nodup := by
+  decide
+
+theorem cInitialField_count : cInitialFields.length = 36 := by
+  decide
+
+theorem cInitialFieldSources_have_locators :
+    ∀ s ∈ cInitialFieldSources, s.sourceFile ≠ "" ∧ s.constructor ≠ "" := by
+  decide
+
+
 end GATTS.CMI
