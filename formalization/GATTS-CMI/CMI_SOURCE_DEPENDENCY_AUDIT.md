@@ -49,3 +49,22 @@ The inverse-estimate m+4/m+5 and pressure-flux RHS/quantifier observations remai
 - C and D source paths: source-observed and documented, not yet imported as machine-checked T2 edge certificates in this repository.
 - CMI endpoint certificate: not instantiated here.
 - This repository therefore does not claim an independent proof of either C or D. Its status remains `ABSTAIN / not established here`.
+
+## Direct consumer trace of the pressure-flux discrepancy
+
+The pressure-flux bound is directly on the whole-space (C) proof path:
+
+- `NavierStokes/R3/WholeSpaceUniqueness.lean` imports `NavierStokes.R3.PressureFlux`.
+- In `classical_uniqueness_on_Icc`, the proof constructs `PressureRecovery.Hypotheses`, then calls `PressureFlux.exists_uniform_actual_pressure_flux_bound` to obtain `hpressure`.
+- That bound is passed into `WholeSpaceComparisonClosure.eq_of_pressure_flux_bound`.
+- `NavierStokes/R3FiniteEnergyComparison.lean` calls `WholeSpaceUniqueness.classical_uniqueness_on_Icc` from `compact_candidate_excludes_global_solution`.
+- `NavierStokes/R3/ComparatorBridge.lean` calls `compact_candidate_excludes_global_solution` to rule out a hypothetical comparator solution.
+- `NavierStokes/ComparatorR3Theorem.lean` calls `NavierStokesR3.comparator_of_breakdown`, and the endpoint adapter calls that bridge theorem.
+
+Therefore the pressure-flux correspondence is **endpoint-path relevant to C**, not merely an unrelated intermediate estimate. It is still not shown to be fatal: the Lean theorem may prove a sufficient bound with a different RHS, but the precise implication to the paper's stated estimate and the downstream closure hypothesis must be checked.
+
+The D path instead uses `PeriodicPaper.periodic_corollary` and `PeriodicViscosity.excludes_global_solution`, with periodic uniqueness. The inspected D bridge does not call the whole-space pressure-flux estimate.
+
+## Direct consumer trace of the inverse-estimate discrepancy
+
+The pinned `ParametricTorusInverse.mixedJet_inverse_bound` explicitly assumes input torus derivative bounds through `w.length + 5`. The paper's Lemma 8.6 statement records an m+4 bound. This is a genuine statement-level mismatch for that named estimate. The current audit has **not yet established whether this exact declaration is consumed by the selected candidate assembly on the C path, the periodic transfer on the D path, both, or neither**. Do not infer endpoint impact solely from the file's presence in the repository. The next step is a transitive declaration-use trace from `ActualCandidateAssembly.selected_witness` and the construction theorem imports.
