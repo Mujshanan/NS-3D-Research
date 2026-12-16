@@ -134,10 +134,15 @@ structure ClaimContract where
   owner : String
   deriving Repr
 
-/-- Boundary guard: outside-envelope input is rejected before prediction. -/
-def boundaryDecision {State : Type}
-    (Ω : Envelope State) (s : State) : Decision :=
-  if h : Ω s then Decision.abstain else Decision.outOfEnvelope
+/-- Boundary guard: prediction may be issued only for in-envelope inputs. -/
+def predictionPermitted {State : Type}
+    (Ω : Envelope State) (s : State) : Prop :=
+  Ω s
+
+theorem outside_envelope_blocks_prediction
+    {State : Type} (Ω : Envelope State) (s : State)
+    (h : ¬ Ω s) : ¬ predictionPermitted Ω s := by
+  exact h
 
 /-- Prediction expiry, distribution shift and definition changes invalidate
 the contract and require recalibration or re-certification. -/
