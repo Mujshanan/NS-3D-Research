@@ -13,6 +13,8 @@ The first benchmark records two distinct correspondence cases:
 
 These are benchmark metadata and audit targets, not assertions that the overall mathematical construction is false.
 
+The pinned source comparison, exact declaration names, equation locators, scope limits, and required follow-up checks are recorded in [SOURCE_AUDIT.md](SOURCE_AUDIT.md).
+
 ## Shared certification semantics: CBC
 
 **Claim-Bounded Certification (CBC)** is the authoritative decision semantics shared by GATTS and CAL. It is not a parallel module with its own competing PASS/FAIL/ABSTAIN rules.
