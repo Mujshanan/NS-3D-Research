@@ -77,3 +77,38 @@ All source files below were read from the same pinned upstream commit:
 - `NavierStokes/R3/WholeSpaceUniqueness.lean`
 - `NavierStokes/R3FiniteEnergyComparison.lean`
 
+
+
+## Lean finite source-edge ledger (new)
+
+A first machine-checked ledger has been added at
+`GATTS/CMICSourceTrace.lean` and imported by `Main.lean`.
+
+It records 21 source-audited edges across the endpoint adapter, C theorem
+bridge, selected-candidate construction, finite-stage witness, whole-space
+uniqueness, pressure-flux closure, and comparator translation.
+
+The Lean module proves three limited properties of this finite ledger:
+
+1. every recorded edge strictly decreases the supplied natural-number rank;
+2. every edge record has a nonempty source-file locator and application note;
+3. the graph is exactly the projection of the edge-record list.
+
+The ledger also declares a 12-item open frontier covering the remaining
+initial-invariant fields, particular-cycle data, native residual and source
+bounds, modulated weighted-phase estimates, chart transport, stage smoothness,
+pressure/comparison helpers, implicit/generated dependencies, trust audit,
+and formal-to-target correspondence.
+
+**Important scope limitation:** these are checks on a manually transcribed,
+source-audited finite ledger. The source-file and application strings are not
+Lean proof terms, do not authenticate the upstream theorem elaboration, and
+do not establish that the edge list is complete. In particular, the
+projection theorem proves consistency between the ledger and its graph, not
+converse completeness against the actual compiled dependency graph.
+
+Therefore `cSourceTraceCertified` is deliberately `false`. This is a
+machine-checked partial T2 ledger, not an endpoint certificate. The next
+required step is to replace textual edge evidence with extracted/elaborated
+dependency evidence and close the declared frontier before any C endpoint
+certificate can be instantiated.
