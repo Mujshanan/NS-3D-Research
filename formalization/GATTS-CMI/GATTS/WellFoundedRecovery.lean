@@ -42,16 +42,16 @@ theorem well_founded_selective_recovery_sound
     | zero =>
         intro k hk o hRankO hAccepted
         have hk0 : k = 0 := by omega
-        subst k
+        have hRankO0 : rank o = 0 := by simpa [hk0] using hRankO
         let c := certificate o hAccepted
         apply proof_carrying_obligation_sound c
         intro prerequisite hPrerequisite
         have hEdge : dependsOn G o prerequisite :=
           c.edge_of_prerequisite prerequisite hPrerequisite
         have hSmaller : rank prerequisite < 0 := by
-          rw [← hRankO]
+          rw [← hRankO0]
           exact hRank o prerequisite hEdge
-        simp at hSmaller
+        omega
     | succ n ih =>
         intro k hk o hRankO hAccepted
         let c := certificate o hAccepted
@@ -64,8 +64,7 @@ theorem well_founded_selective_recovery_sound
         have hSmaller : rank prerequisite < k := by
           rw [← hRankO]
           exact hRank o prerequisite hEdge
-        have hBelowBound : rank prerequisite ≤ n :=
-          Nat.le_of_lt_succ (lt_of_lt_of_le hSmaller hk)
+        have hBelowBound : rank prerequisite ≤ n := by omega
         exact ih (rank prerequisite) hBelowBound prerequisite rfl
           hPrerequisiteAccepted
   intro o hAccepted
