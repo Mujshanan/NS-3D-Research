@@ -378,4 +378,97 @@ theorem cParticularDataDependencies_count :
   decide
 
 
+
+/-! ## Particular amplitude/pressure bound dependency subgraph -/
+
+inductive CParticularBoundNode where
+  | amplitudeBounds
+  | pressureBounds
+  | assembledBounds
+  | preservesCarriers
+  | nativeInputSupport
+  | nativeResidual
+  | residualBand
+  | geometricThreshold
+  | analyticInvariantCarrier
+  | analyticInvariantInputSupport
+  | analyticInvariantResidual
+  | nativeModulatedBound
+  | nativeSourceBounds
+  | weightedPhasePositiveJets
+  | zeroGermSplit
+  | localProductJetEstimate
+  | modeMajorantFactorization
+  deriving DecidableEq, Repr, Inhabited
+
+structure CParticularBoundEdge where
+  dependent : CParticularBoundNode
+  prerequisite : CParticularBoundNode
+  sourceFile : String
+  application : String
+  deriving DecidableEq, Repr
+
+def cParticularBoundEdges : List CParticularBoundEdge := [
+  ⟨.amplitudeBounds, .assembledBounds, "NavierStokes/ActualParticularCycleData.lean",
+    "assembled_bounds projection .1, reindexed to the cycle label type"⟩,
+  ⟨.pressureBounds, .assembledBounds, "NavierStokes/ActualParticularCycleData.lean",
+    "assembled_bounds projection .2.1, reindexed to the cycle label type"⟩,
+  ⟨.assembledBounds, .preservesCarriers, "NavierStokes/ActualParticularCycleData.lean",
+    "preservesCarriers H"⟩,
+  ⟨.assembledBounds, .nativeInputSupport, "NavierStokes/ActualParticularCycleData.lean",
+    "native_inputSupport H"⟩,
+  ⟨.assembledBounds, .nativeResidual, "NavierStokes/ActualParticularCycleData.lean",
+    "native_residual H"⟩,
+  ⟨.assembledBounds, .residualBand, "NavierStokes/ActualParticularCycleData.lean",
+    "x.coefficients.residualBand"⟩,
+  ⟨.assembledBounds, .geometricThreshold, "NavierStokes/ActualParticularCycleData.lean",
+    "hN"⟩,
+  ⟨.preservesCarriers, .analyticInvariantCarrier, "NavierStokes/ActualCyclePreservation.lean",
+    "carrier field of incoming Invariant"⟩,
+  ⟨.nativeInputSupport, .analyticInvariantInputSupport, "NavierStokes/ActualCyclePreservation.lean",
+    "inputSupport field of incoming Invariant"⟩,
+  ⟨.nativeResidual, .analyticInvariantResidual, "NavierStokes/ActualCyclePreservation.lean",
+    "residual field of incoming Invariant, reindexed by native_residual"⟩,
+  ⟨.nativeModulatedBound, .nativeSourceBounds, "NavierStokes/ActualCurrentParticularBounds.lean",
+    "native_source_bounds hf"⟩,
+  ⟨.nativeModulatedBound, .weightedPhasePositiveJets, "NavierStokes/ActualCurrentParticularBounds.lean",
+    "weightedPhase_positive_jets_controlPatch m"⟩,
+  ⟨.nativeModulatedBound, .zeroGermSplit, "NavierStokes/ActualCurrentParticularBounds.lean",
+    "hzero: controlPatch membership or eventual zero germ"⟩,
+  ⟨.nativeModulatedBound, .localProductJetEstimate, "NavierStokes/ActualCurrentParticularBounds.lean",
+    "smul_mode_jet_bound_local"⟩,
+  ⟨.nativeModulatedBound, .modeMajorantFactorization, "NavierStokes/ActualCurrentParticularBounds.lean",
+    "mode_majorant_factorization"⟩
+]
+
+def cParticularBoundRank : CParticularBoundNode → Nat
+  | .amplitudeBounds => 8
+  | .pressureBounds => 8
+  | .assembledBounds => 7
+  | .preservesCarriers => 6
+  | .nativeInputSupport => 6
+  | .nativeResidual => 6
+  | .residualBand => 6
+  | .geometricThreshold => 6
+  | .analyticInvariantCarrier => 5
+  | .analyticInvariantInputSupport => 5
+  | .analyticInvariantResidual => 5
+  | .nativeModulatedBound => 8
+  | .nativeSourceBounds => 7
+  | .weightedPhasePositiveJets => 7
+  | .zeroGermSplit => 7
+  | .localProductJetEstimate => 7
+  | .modeMajorantFactorization => 7
+
+theorem cParticularBoundEdges_rank_decrease :
+    ∀ e ∈ cParticularBoundEdges,
+      cParticularBoundRank e.prerequisite < cParticularBoundRank e.dependent := by
+  decide
+
+theorem cParticularBoundEdges_have_locators :
+    ∀ e ∈ cParticularBoundEdges,
+      e.sourceFile ≠ "" ∧ e.application ≠ "" := by
+  decide
+
+
 end GATTS.CMI
