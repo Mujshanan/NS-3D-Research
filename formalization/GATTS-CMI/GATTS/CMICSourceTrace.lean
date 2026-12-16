@@ -576,4 +576,99 @@ theorem cNativeEdges_have_locators :
   decide
 
 
+
+/-! ## Run-invariant induction and preservation split -/
+
+inductive CRunNode where
+  | stateRunInvariant
+  | initialRunInvariant
+  | nextRunInvariant
+  | particularData
+  | actualData
+  | stepResultOfParticular
+  | stepDataOfParticular
+  | waveDataOfParticular
+  | analyticStep
+  | coherenceStep
+  | periodicityStep
+  | incomingAnalyticInvariant
+  | incomingCoherence
+  | incomingPeriodicity
+  | geometricThreshold
+  deriving DecidableEq, Repr, Inhabited
+
+structure CRunEdge where
+  dependent : CRunNode
+  prerequisite : CRunNode
+  sourceFile : String
+  application : String
+  deriving DecidableEq, Repr
+
+def cRunEdges : List CRunEdge := [
+  ⟨.stateRunInvariant, .initialRunInvariant, "NavierStokes/ActualCyclePreservation.lean",
+    "induction base case j = 0"⟩,
+  ⟨.stateRunInvariant, .nextRunInvariant, "NavierStokes/ActualCyclePreservation.lean",
+    "induction successor case j + 1"⟩,
+  ⟨.nextRunInvariant, .particularData, "NavierStokes/ActualCyclePreservation.lean",
+    "next_runInvariant_of_particular applied to particularData"⟩,
+  ⟨.nextRunInvariant, .stepResultOfParticular, "NavierStokes/ActualCyclePreservation.lean",
+    "analytic field uses stepResult_of_particular"⟩,
+  ⟨.nextRunInvariant, .coherenceStep, "NavierStokes/ActualCyclePreservation.lean",
+    "coherent field uses ActualCycleCoherence.step"⟩,
+  ⟨.nextRunInvariant, .periodicityStep, "NavierStokes/ActualCyclePreservation.lean",
+    "periodic field uses ActualCyclePeriodicity.step"⟩,
+  ⟨.particularData, .actualData, "NavierStokes/ActualCyclePreservation.lean",
+    "particularData := ActualParticularCycleData.actual_data"⟩,
+  ⟨.actualData, .incomingAnalyticInvariant, "NavierStokes/ActualParticularCycleData.lean",
+    "H : Invariant σ x"⟩,
+  ⟨.actualData, .incomingPeriodicity, "NavierStokes/ActualParticularCycleData.lean",
+    "T : ActualCyclePeriodicity.Periodic x"⟩,
+  ⟨.actualData, .geometricThreshold, "NavierStokes/ActualParticularCycleData.lean",
+    "hN : geometricThreshold ≤ N0"⟩,
+  ⟨.stepResultOfParticular, .stepDataOfParticular, "NavierStokes/ActualCyclePreservation.lean",
+    "CorrectionAnalyticStep.step receives stepData_of_particular"⟩,
+  ⟨.stepResultOfParticular, .incomingAnalyticInvariant, "NavierStokes/CorrectionAnalyticStep.lean",
+    "H : CycleAnalyticInvariant"⟩,
+  ⟨.stepDataOfParticular, .waveDataOfParticular, "NavierStokes/ActualCyclePreservation.lean",
+    "stepData_of_waves receives waveData_of_particular"⟩,
+  ⟨.waveDataOfParticular, .incomingAnalyticInvariant, "NavierStokes/ActualCyclePreservation.lean",
+    "waveData_of_particular receives H"⟩,
+  ⟨.coherenceStep, .incomingAnalyticInvariant, "NavierStokes/ActualCycleCoherence.lean",
+    "ActualCycleCoherence.step receives H"⟩,
+  ⟨.coherenceStep, .incomingCoherence, "NavierStokes/ActualCycleCoherence.lean",
+    "preserve the previous Coherent record"⟩,
+  ⟨.coherenceStep, .waveDataOfParticular, "NavierStokes/ActualCycleCoherence.lean",
+    "construct cycle waves from the particular WaveData and coherence"⟩,
+  ⟨.periodicityStep, .incomingAnalyticInvariant, "NavierStokes/ActualCyclePeriodicity.lean",
+    "ActualCyclePeriodicity.step receives H"⟩,
+  ⟨.periodicityStep, .incomingPeriodicity, "NavierStokes/ActualCyclePeriodicity.lean",
+    "periodicity.step_of_waves receives the previous Periodic record"⟩
+]
+
+def cRunRank : CRunNode → Nat
+  | .stateRunInvariant => 12
+  | .initialRunInvariant => 11
+  | .nextRunInvariant => 11
+  | .particularData => 10
+  | .actualData => 9
+  | .stepResultOfParticular => 10
+  | .stepDataOfParticular => 9
+  | .waveDataOfParticular => 8
+  | .analyticStep => 9
+  | .coherenceStep => 10
+  | .periodicityStep => 10
+  | .incomingAnalyticInvariant => 7
+  | .incomingCoherence => 7
+  | .incomingPeriodicity => 7
+  | .geometricThreshold => 8
+
+theorem cRunEdges_rank_decrease :
+    ∀ e ∈ cRunEdges, cRunRank e.prerequisite < cRunRank e.dependent := by
+  decide
+
+theorem cRunEdges_have_locators :
+    ∀ e ∈ cRunEdges, e.sourceFile ≠ "" ∧ e.application ≠ "" := by
+  decide
+
+
 end GATTS.CMI
