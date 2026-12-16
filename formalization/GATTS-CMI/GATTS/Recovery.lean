@@ -1,4 +1,4 @@
-import GATTS.Obligations
+import GATTS.Benchmark
 
 namespace GATTS.CMI
 
