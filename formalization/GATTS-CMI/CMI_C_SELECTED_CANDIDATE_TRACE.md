@@ -460,3 +460,40 @@ The induction base is concretely
 `ActualCycleCoherence.initial` and `ActualCyclePeriodicity.initial`.
 This identifies the base theorem but does not yet audit the internal
 construction of the initial core-support invariant.
+
+
+## Initial-state invariant: field-by-field base audit
+
+The initial analytic invariant is itself assembled as a record in
+`ActualInitialization.initial_invariant`. Its fields are explicitly supplied
+by the initialized construction: representation, band limits, coefficient
+symmetries, source band, zero modes, carrier, phase/frequency/angular
+conditions, coefficient smoothness, solenoidality, uniform wave/pressure/
+difference bounds, cumulative and covariance estimates, residual and mean
+bounds, mean hypotheses, debt and primitive bounds, reconstruction, zero
+masses, oscillation and pressure regularity, periodicity/support, Gaussian
+flatness/mean, alias coefficients, axis flatness, and base angular data.
+
+`ActualCoreSupport.initial_invariant` does not rebuild these fields. It uses
+a record update on `ActualInitialization.initial_invariant`, replacing only
+the `inputSupport` field with the stronger refined-carrier support proof.
+That support proof is built by
+`HarmonicSourceSupport.InputSupportOn.of_fields` from the literal initialized
+primary velocity, pressure, and Gaussian velocity vanishing results, together
+with the nonzero angular-mode condition and the zero-mode identity.
+
+The induction base therefore has a precise dependency split:
+
+- the broad analytic invariant is the initialized record above;
+- the refined support strengthening is a separate, explicit geometric/
+  coefficient-vanishing proof;
+- initial coherence is built from the initial overlap state, block-band
+  coherence, and alias-axis coherence;
+- initial periodicity is supplied by the seed velocity, pressure, and
+  Gaussian periodicity theorems.
+
+This closes the *record assembly* at the base, not the transitive proofs of
+all listed initialized fields. In particular, the residual, mean, debt,
+primitive, covariance, and oscillation estimates still need individual
+source-to-manuscript and dependency audits before they can be treated as
+certified T2 subgraphs.
