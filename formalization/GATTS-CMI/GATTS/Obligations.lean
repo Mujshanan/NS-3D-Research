@@ -50,18 +50,21 @@ inductive Disposition where
 
 /-- Conservative executable certificate-transfer policy. -/
 def decideDisposition
-    (oldTransferValid replacementVerified replacementMatches : Bool) :
+    (oldTransferValid : Bool)
+    (replacementEvidence : Option (Bool × Bool)) :
     Disposition :=
   if oldTransferValid then
     .inherited
-  else if replacementVerified && replacementMatches then
-    .recertified
   else
-    .withdrawn
+    match replacementEvidence with
+    | some (true, true) => .recertified
+    | some _ => .withdrawn
+    | none => .abstain
 
-#eval decideDisposition true false false
-#eval decideDisposition false true true
-#eval decideDisposition false true false
+#eval decideDisposition true none
+#eval decideDisposition false (some (true, true))
+#eval decideDisposition false (some (false, true))
+#eval decideDisposition false none
 
 /--
 A certificate separates formal proof from semantic correspondence.
