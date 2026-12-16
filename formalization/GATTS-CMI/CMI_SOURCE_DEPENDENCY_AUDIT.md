@@ -44,7 +44,7 @@ The inverse-estimate m+4/m+5 and pressure-flux RHS/quantifier observations remai
 
 ## Current verdict
 
-- Generic T5 theorem: Lean 4.19 build passed on commit `5a71f72df405bf57ae2659d005e9c424045d0c30`.
+- Generic T5 theorem and CMI model-specialized certificate interface: Lean 4.19 build passed on commit `d280bd42ec1e11f8081fa53e4d6eb9560462d25e`. Both the GATTS-CMI Lean workflow and repository tests completed successfully on that commit.
 - CMI endpoint target shape: represented abstractly in `CMIEndpointTarget`; not yet instantiated with the upstream comparator definitions.
 - C and D source paths: source-observed and documented, not yet imported as machine-checked T2 edge certificates in this repository.
 - CMI endpoint certificate: not instantiated here.
