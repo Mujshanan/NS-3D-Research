@@ -18,7 +18,7 @@ def decideStateClaim (compatibleStates : List Bool) : Decision :=
     .invalidEvidence
   else if compatibleStates.all id then
     .pass
-  else if compatibleStates.all (! ·) then
+  else if compatibleStates.all (fun b => !b) then
     .fail
   else
     .abstain
