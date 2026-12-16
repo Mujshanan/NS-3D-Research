@@ -663,3 +663,82 @@ This is constructor bookkeeping, not a proof of the internals of
 subgraph involving covariance increments, signed mean gain, rank geometry,
 temporal reconstruction, and error/debt bookkeeping. Its complete internal
 T2 closure is still outstanding.
+
+
+### Internal analytic-step proof spine (pinned-source audit)
+
+Inspected directly at upstream
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`,
+files `NavierStokes/CorrectionAnalyticStep.lean` and
+`NavierStokes/ActualCyclePreservation.lean`.
+
+The actual factory chain is:
+
+1. `particularData` calls
+   `ActualParticularCycleData.actual_data` with the incoming analytic
+   invariant, periodicity, geometric threshold, and admissible exponent.
+2. `waveData_of_particular` builds the actual `WaveData`. It constructs
+   `ActualParticularMeanGain.Inputs`, obtains
+   `ActualParticularMeanGain.postParticular_gain`, then assembles signed
+   block, Gaussian, smoothness, solenoidal, support, periodicity, and
+   linear-interaction evidence.
+3. `stepData_of_waves` constructs all 20 analytic `StepData` fields.
+   The fixed assembly is obtained from
+   `ActualCycleAssembly.assembly`; support and label identities come from
+   `assembly_supports`; local normal/frequency/angular controls come from
+   `core_normal`, `core_frequency`, and `core_angular`; primary
+   smoothness/periodicity and rank geometry are supplied by their named
+   constructors; the cross-tail identity is discharged by
+   `ActualSignedMeanBinding.family_requested_cross_tail`.
+4. `stepData_of_particular` composes those two constructors.
+5. `stepResult_of_particular` invokes the actual
+   `CorrectionAnalyticStep.step` theorem; this is the analytic field of
+   `next_runInvariant_of_particular`.
+
+The body of `CorrectionAnalyticStep.step` has the following mathematical
+dependency spine (these are actual theorem applications visible in the
+pinned source, not inferred from import lists):
+
+- **Particular covariance:** `assembledCovarianceIncrement_mem` produces
+  the assembled covariance bound, normalized to
+  `hCovP : TensorClass ... (1+σ)`.
+- **Signed covariance:** representation of the after-particular field and
+  the signed tangent-plus-curl identity feed
+  `SignedMeanGain.signed_tensor_bounds`, yielding
+  `hCovS : TensorClass ... (1+σ-κ)`.
+- **Moving covariance:** `WaveData.covariance_moving` supplies moving-field
+  controls for the particular and signed covariance increments.
+- **First wave-stage gain:** `waveStage_mean_gain` consumes the incoming
+  primitive data, cumulative bounds, debt, and particular covariance to
+  produce the intermediate mean estimates and primitive state.
+- **Cross-defect closure:** `SignedCrossDefectClass.residual_defects_all_exponents_of_primitive`
+  uses the moving cross tensor, the first wave-stage primitive, and the
+  fixed-tail `cross_tail` identity to obtain the cross-defect bounds.
+- **Temporal/rank reconstruction:** a second `waveStage` call for the
+  signed velocity, followed by
+  `MeanStageRegularity.temporalStage_primitive` and
+  `rankGeometry_for_state`, supplies the temporal and rank geometry
+  needed by the mean composition.
+- **Mean composition and bookkeeping:** 
+  `CrossBasedMeanComposition.CycleParameters.mean_gain_from_waves_of_cross_defects`
+  consumes both covariance increments, cross defects, incoming mass/debt
+  data, temporal/rank geometry, and fixed scale/index controls. Its outputs
+  include temporal/rank increments, pressure, cumulative/debt updates,
+  theta/axial residual estimates, and axisymmetric-alias inputs.
+- **Alias and final assembly:** 
+  `ActualCycleExcluded.nextAxisymmetricAlias_all_powers` transports the
+  alias estimate; `assemble` builds the next analytic invariant; and
+  `finalBlock_increment_bounds` supplies the velocity/pressure coefficient
+  increments. These are exactly the eight fields returned in
+  `StepResult`.
+
+This narrows the open T2 frontier: the theorem is not a single opaque
+preservation axiom. Its major proof applications are explicit and can be
+turned into subgraph nodes. However, this audit does **not** yet expand the
+transitive premises of `assembledCovarianceIncrement_mem`,
+`signed_tensor_bounds`, both `waveStage` calls,
+`residual_defects_all_exponents_of_primitive`,
+`mean_gain_from_waves_of_cross_defects`, `nextAxisymmetricAlias_all_powers`,
+`assemble`, or `finalBlock_increment_bounds`. Nor does it establish
+elaborated-dependency completeness. Therefore this remains a source-level
+proof-spine audit, not a completed T2 certificate.
