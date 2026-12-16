@@ -82,10 +82,11 @@ The source is newly authored and **has not yet been compiled in this environment
 3. Extract exact propositions and hypotheses for both estimates.
 4. Formalize implication/entailment checks between source and formal statements.
 5. Strengthen selective recovery with proof-carrying dependency witnesses and executable finite-graph closure.
-5. Add explicit proof-object provenance and a checked replacement-certificate path.
-6. Add regression tests for stale workers, changed hypotheses, dependency cycles, corrupted provenance, and full-recomputation comparison.
+6. Add explicit proof-object provenance and a checked replacement-certificate path.
+7. Add regression tests for stale workers, changed hypotheses, dependency cycles, corrupted provenance, and full-recomputation comparison.
 7. Evaluate novelty against incremental proof maintenance, proof-carrying computation, build-system invalidation, and formal autoformalization literature.
-\n## CBC cross-runtime conformance
+
+## CBC cross-runtime conformance
 
 The shared decision vectors are stored at `conformance/cbc_decisions.json` and mirrored in CAL at `tests/vectors/cbc_decisions.json`. The CAL pytest suite consumes the JSON vectors directly. `GATTS/ClaimSemantics.lean` contains executable decision functions and matching `rfl` examples for every vector, including empty evidence, mixed state evidence, contradictory proof/witness evidence, and out-of-envelope inputs.
 
