@@ -15,15 +15,17 @@ def benchmarkGraph : DependencyGraph :=
 
 theorem inverse_estimate_invalidation_reaches_endpoint :
     Affected benchmarkGraph [.inverseEstimatePaper_m4] .finalCMIEndpoint := by
-  exact Affected.dependent
-    (Affected.root (by simp))
-    (by simp [dependsOn, benchmarkGraph])
+  apply Affected.dependent
+  · exact Affected.root (by simp)
+  · change (Obligation.finalCMIEndpoint, Obligation.inverseEstimatePaper_m4) ∈ benchmarkGraph
+    simp [benchmarkGraph]
 
 theorem pressure_flux_invalidation_reaches_endpoint :
     Affected benchmarkGraph [.pressureFluxPaper] .finalCMIEndpoint := by
-  exact Affected.dependent
-    (Affected.root (by simp))
-    (by simp [dependsOn, benchmarkGraph])
+  apply Affected.dependent
+  · exact Affected.root (by simp)
+  · change (Obligation.finalCMIEndpoint, Obligation.pressureFluxPaper) ∈ benchmarkGraph
+    simp [benchmarkGraph]
 
 /-- The m+5 theorem cannot be silently substituted for the m+4 target. -/
 example : decideDisposition false none = Disposition.abstain := by
