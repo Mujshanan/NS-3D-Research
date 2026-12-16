@@ -141,3 +141,15 @@ The exact five-derivative estimate is consumed in the following shared route:
 The selected candidate construction imports `CycleStateCoherence`, which imports `GaugeStateCoherence`, which imports `VariableGaugeMean`. This establishes that the shared mean/gauge machinery is in the construction's transitive module environment. It does **not** yet establish that the particular quantitative mean-class theorem above is invoked in the proof of `ActualCandidateAssembly.selected_witness`; a module import alone is not a theorem-use edge. A code-search audit found the temporal-inverse mean-class declarations and their local consumers, but no direct external use of `meanClass_temporalInverse_moving` by the selected assembly. Therefore the (m+5) discrepancy remains unclassified for C/D endpoint dependency impact.
 
 A further comparison is needed between the exact manuscript Lemma 8.6 and the exact Lean full-jet theorem: hypotheses, parameter derivatives, norms, fiber domains, and quantifier order must match before the numerical (+4/+5) difference can be called a direct contradiction. Do not silently replace the Lean (m+5) assumption with (m+4).
+
+
+## Where the extra inverse derivative enters
+
+The (+5) can now be localized to two explicit analytic steps in the pinned Lean source:
+
+1. `TorusInverse.inverse_derivativeWord_bound` bounds an output derivative word of length (m) by `coeffSeminorm (m + 1)`. The extra (+1) comes from the multiplier estimate `norm_multiplier_le`: the directional Fourier inverse multiplier is bounded by a constant times the frequency weight, so the inverse is treated as losing one derivative (a small-divisor loss).
+2. `SmoothFourierData.coefficient_seminorm_bound` converts the coefficient seminorm of order (l) into input torus derivatives of order (l+4), using the summable lattice majorant (sum_k(mathrm{weight}(k)^4)^{-1}). Substituting (l=m+1) gives (m+5).
+
+Thus the Lean (m+5) is not a stray arithmetic typo: it is the explicit composition of a one-derivative inverse-multiplier loss and a four-derivative coefficient-to-supremum estimate. To establish the manuscript's (m+4), one would need a genuinely sharper step—e.g. a stronger multiplier bound on the relevant frequency set, or a sharper coefficient summability estimate that saves one derivative—and then re-prove the dependent finite-jet results. The present Lean source does not establish that sharper result.
+
+This still does not settle whether the (m+5) estimate is used in the selected C/D endpoint witness. The next mathematical task is therefore twofold: (i) compare the exact assumptions and norms in manuscript Lemma 8.6 against the two Lean lemmas above, and (ii) either prove the missing one-derivative improvement or explicitly record that the formal development uses a stronger regularity hypothesis than the manuscript statement. Do not silently identify the two bounds.
