@@ -497,3 +497,47 @@ all listed initialized fields. In particular, the residual, mean, debt,
 primitive, covariance, and oscillation estimates still need individual
 source-to-manuscript and dependency audits before they can be treated as
 certified T2 subgraphs.
+
+
+## Initial invariant and particular-cycle constructor closure (new)
+
+The initial analytic invariant constructor was audited field-by-field at the
+pinned upstream revision. The accepted support-strengthened invariant is
+`ActualCoreSupport.initial_invariant`, a record update of
+`ActualInitialization.initial_invariant` replacing only `inputSupport`.
+The remaining fields are reused from the original literal initialization.
+
+The Lean ledger now enumerates all **36** fields of the
+`CycleAnalyticInvariant` constructor and maps each to its source file and
+constructor expression. It separately records that `inputSupport` comes
+from `ActualCoreSupport.initial_inputSupport`, not the weaker pre-update
+field. Lean checks that the enumeration has no duplicates, contains exactly
+36 entries, and that the source map projects to precisely that enumeration.
+
+The cycle-step particular data record was also enumerated. Its **12** fields
+are constructed by `ActualParticularCycleData.actual_data` from:
+- the incoming analytic invariant `H`;
+- the separately maintained periodicity invariant `T`;
+- the geometric threshold hypothesis `hN`.
+
+The constructor calls the explicit field builders
+`amplitude_bounds`, `pressure_bounds`, `coefficients_smooth`,
+`pressure_coefficients_smooth`, `gaussian_coefficients_smooth`,
+`solenoidal`, `gaussian_bounds`, `field_regular`,
+`pressure_field_smooth`, and `linear_bounds`. The single
+`field_regular` result supplies the angular-smooth field, periodicity, and
+support components. These are not twelve independent assumptions supplied
+to the top-level run.
+
+The existing `RunInvariant` induction then uses:
+`initial_runInvariant` at stage zero, and
+`next_runInvariant` at each successor. The successor obtains particular
+data, converts it to `WaveData`, constructs the analytic step result, and
+uses the separate coherence and periodicity preservation theorems.
+
+**Scope:** the new Lean checks prove exact enumeration and non-duplication
+inside these source ledgers. They do not yet prove that the textual constructor
+locators match a cryptographically authenticated upstream checkout, nor do
+they expand every field builder into its transitive mathematical premises.
+The next frontier is the ten particular-data field builders and the
+`CorrectionAnalyticStep.step` preservation dependencies.
