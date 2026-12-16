@@ -9,6 +9,50 @@ inductive CMIAlternative where
   deriving DecidableEq, Repr
 
 /--
+An abstract model of the exact logical interface used by the two forced
+Navier--Stokes alternatives. A concrete instance must set Space to
+EuclideanSpace ℝ (Fin 3), Scalar to ℝ, and instantiate the conditions and
+solution predicates from the pinned ComparatorDefinitions source.
+-/
+structure CMIProblemModel where
+  Space : Type
+  Scalar : Type
+  positiveViscosity : Scalar → Prop
+  InitialVelocityDecay : (Space → Space) → Prop
+  ForceDecay : (Space → Scalar → Space) → Prop
+  InitialVelocityPeriodic : (Space → Space) → Prop
+  ForcePeriodic : (Space → Scalar → Space) → Prop
+  GlobalSolutionRn :
+    Scalar → (Space → Space) → (Space → Scalar → Space) →
+      (Space → Scalar → Space) → (Space → Scalar → Scalar) → Prop
+  GlobalSolutionPeriodic :
+    Scalar → (Space → Space) → (Space → Scalar → Space) →
+      (Space → Scalar → Space) → (Space → Scalar → Scalar) → Prop
+
+/--
+The two exact endpoint proposition shapes: for every positive viscosity,
+there exist admissible initial data and forcing for which no global solution
+in the corresponding solution class exists. The model supplies the analytic
+definitions; the quantifiers and logical structure are fixed here.
+-/
+def CMIEndpointTarget (M : CMIProblemModel) :
+    CMIAlternative → Prop
+  | .wholeSpace =>
+      ∀ nu, M.positiveViscosity nu →
+        ∃ u₀ : M.Space → M.Space, ∃ f : M.Space → M.Scalar → M.Space,
+          M.InitialVelocityDecay u₀ ∧ M.ForceDecay f ∧
+          ¬ (∃ v : M.Space → M.Scalar → M.Space,
+              ∃ p : M.Space → M.Scalar → M.Scalar,
+                M.GlobalSolutionRn nu u₀ f v p)
+  | .periodicTorus =>
+      ∀ nu, M.positiveViscosity nu →
+        ∃ u₀ : M.Space → M.Space, ∃ f : M.Space → M.Scalar → M.Space,
+          M.InitialVelocityPeriodic u₀ ∧ M.ForcePeriodic f ∧
+          ¬ (∃ v : M.Space → M.Scalar → M.Space,
+              ∃ p : M.Space → M.Scalar → M.Scalar,
+                M.GlobalSolutionPeriodic nu u₀ f v p)
+
+/--
 A CMI endpoint certificate is deliberately parameterized by the intended
 mathematical target. The formal theorem must imply that target; a Lean theorem
 about a merely similar proposition is not enough.
