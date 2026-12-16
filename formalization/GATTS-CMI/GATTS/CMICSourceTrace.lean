@@ -295,4 +295,87 @@ theorem cInitialFieldSources_have_locators :
   decide
 
 
+
+/-! ## Particular-cycle data constructor audit -/
+
+inductive CParticularField where
+  | amplitude
+  | pressure
+  | coefficients
+  | pressureCoefficients
+  | gaussianCoefficients
+  | solenoidal
+  | gaussian
+  | field
+  | pressureField
+  | periodic
+  | support
+  | linear
+  deriving DecidableEq, Repr, Inhabited
+
+structure CParticularFieldSource where
+  field : CParticularField
+  sourceFile : String
+  constructor : String
+  deriving DecidableEq, Repr
+
+def cParticularFields : List CParticularField := [
+  .amplitude, .pressure, .coefficients, .pressureCoefficients,
+  .gaussianCoefficients, .solenoidal, .gaussian, .field, .pressureField,
+  .periodic, .support, .linear
+]
+
+def cParticularFieldSources : List CParticularFieldSource := [
+  ⟨.amplitude, "NavierStokes/ActualParticularCycleData.lean", "amplitude_bounds H hN"⟩,
+  ⟨.pressure, "NavierStokes/ActualParticularCycleData.lean", "pressure_bounds H hN"⟩,
+  ⟨.coefficients, "NavierStokes/ActualParticularCycleData.lean", "coefficients_smooth H hN"⟩,
+  ⟨.pressureCoefficients, "NavierStokes/ActualParticularCycleData.lean", "pressure_coefficients_smooth H hN"⟩,
+  ⟨.gaussianCoefficients, "NavierStokes/ActualParticularCycleData.lean", "gaussian_coefficients_smooth H hN"⟩,
+  ⟨.solenoidal, "NavierStokes/ActualParticularCycleData.lean", "solenoidal H hN"⟩,
+  ⟨.gaussian, "NavierStokes/ActualParticularCycleData.lean", "gaussian_bounds H hN"⟩,
+  ⟨.field, "NavierStokes/ActualParticularCycleData.lean", "(field_regular H T hN).1"⟩,
+  ⟨.pressureField, "NavierStokes/ActualParticularCycleData.lean", "pressure_field_smooth H hN"⟩,
+  ⟨.periodic, "NavierStokes/ActualParticularCycleData.lean", "(field_regular H T hN).2.1"⟩,
+  ⟨.support, "NavierStokes/ActualParticularCycleData.lean", "(field_regular H T hN).2.2"⟩,
+  ⟨.linear, "NavierStokes/ActualParticularCycleData.lean", "linear_bounds H hN"⟩
+]
+
+theorem cParticularFieldSources_cover_exactly :
+    cParticularFieldSources.map CParticularFieldSource.field = cParticularFields := by
+  decide
+
+theorem cParticularFields_nodup : cParticularFields.Nodup := by
+  decide
+
+theorem cParticularField_count : cParticularFields.length = 12 := by
+  decide
+
+theorem cParticularFieldSources_have_locators :
+    ∀ s ∈ cParticularFieldSources,
+      s.sourceFile ≠ "" ∧ s.constructor ≠ "" := by
+  decide
+
+/-- The cycle-step constructor obtains its particular data from the analytic
+and periodic run invariants; it does not accept the twelve fields separately. -/
+def cParticularDataDependencies : List String := [
+  "Invariant analytic input",
+  "ActualCyclePeriodicity.Periodic input",
+  "geometric threshold hN",
+  "amplitude_bounds",
+  "pressure_bounds",
+  "coefficients_smooth",
+  "pressure_coefficients_smooth",
+  "gaussian_coefficients_smooth",
+  "solenoidal",
+  "gaussian_bounds",
+  "field_regular",
+  "pressure_field_smooth",
+  "linear_bounds"
+]
+
+theorem cParticularDataDependencies_count :
+    cParticularDataDependencies.length = 13 := by
+  decide
+
+
 end GATTS.CMI
