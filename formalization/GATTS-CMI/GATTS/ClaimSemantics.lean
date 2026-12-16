@@ -8,6 +8,7 @@ inductive Decision where
   | fail
   | abstain
   | outOfEnvelope
+  | invalidEvidence
   deriving DecidableEq, Repr
 
 /-- The evidence-compatible states for a particular claim. -/
@@ -62,6 +63,42 @@ theorem state_claim_trichotomy
           intro t ht
           exact h t ht)
       exact ⟨hnotFail, hnotPass⟩
+
+
+/-- Executable finite-state decision rule shared with CAL's conformance vectors. -/
+def decideStateClaim (compatibleStates : List Bool) : Decision :=
+  if compatibleStates.isEmpty then Decision.invalidEvidence
+  else if compatibleStates.all (fun b => b) then Decision.pass
+  else if compatibleStates.all (fun b => !b) then Decision.fail
+  else Decision.abstain
+
+/-- Executable universal-guarantee rule; the witness must already be verified
+and known to lie inside the declared envelope. -/
+def decideUniversalGuarantee
+    (inEnvelope proofVerified counterexampleVerified : Bool) : Decision :=
+  if !inEnvelope then Decision.outOfEnvelope
+  else if proofVerified && counterexampleVerified then Decision.invalidEvidence
+  else if proofVerified then Decision.pass
+  else if counterexampleVerified then Decision.fail
+  else Decision.abstain
+
+/-- Empty compatible-state evidence never yields vacuous PASS. -/
+theorem empty_compatible_states_not_pass :
+    decideStateClaim [] = Decision.invalidEvidence := by
+  rfl
+
+/-- Shared state-claim conformance examples. -/
+example : decideStateClaim [true, true, true] = Decision.pass := by rfl
+example : decideStateClaim [false, false] = Decision.fail := by rfl
+example : decideStateClaim [true, false, true] = Decision.abstain := by rfl
+example : decideStateClaim [] = Decision.invalidEvidence := by rfl
+
+/-- Shared universal-guarantee conformance examples. -/
+example : decideUniversalGuarantee true true false = Decision.pass := by rfl
+example : decideUniversalGuarantee true false true = Decision.fail := by rfl
+example : decideUniversalGuarantee true false false = Decision.abstain := by rfl
+example : decideUniversalGuarantee true true true = Decision.invalidEvidence := by rfl
+example : decideUniversalGuarantee false true false = Decision.outOfEnvelope := by rfl
 
 /-- An envelope is the explicitly declared domain of a guarantee. -/
 def Envelope (State : Type) := State → Prop
