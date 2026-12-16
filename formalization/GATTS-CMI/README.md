@@ -88,7 +88,7 @@ Lean 4.19.0 has compiled the core modules (`Obligations`, `Benchmark`, `ClaimSem
 
 ## CBC cross-runtime conformance
 
-The shared decision vectors are stored at `conformance/cbc_decisions.json` and mirrored in CAL at `tests/vectors/cbc_decisions.json`. The CAL pytest suite consumes the JSON vectors directly. `GATTS/ClaimSemantics.lean` contains executable decision functions and matching `rfl` examples for every vector, including empty evidence, mixed state evidence, contradictory proof/witness evidence, and out-of-envelope inputs.
+The shared decision vectors are stored at `conformance/cbc_decisions.json` and mirrored in CAL at `tests/vectors/cbc_decisions.json`. The CAL pytest suite consumes the JSON vectors directly. The GATTS CI generator (`scripts/generate_cbc_lean_vectors.py`) reads the same JSON and emits Lean `example` proofs under `.lake/`; CI then runs `lake env lean .lake/CBCConformance.lean`. This makes the Lean compiler check the exact same vector cases as CAL rather than relying only on manually mirrored examples.
 
 The vectors are intentionally small and adversarial. They check decision semantics only; they do not establish that a supplied proof, counterexample, numerical enclosure, calibration dataset, or evidence provenance is valid. Those are upstream evidence-verification obligations.
 
