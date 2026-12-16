@@ -471,4 +471,109 @@ theorem cParticularBoundEdges_have_locators :
   decide
 
 
+
+/-! ## Native-source and corrected-mode dependency subgraph -/
+
+inductive CNativeNode where
+  | nativeSourceClass
+  | nativeResidual
+  | invariantResidual
+  | nativeInputSupport
+  | invariantInputSupport
+  | nativeRawClass
+  | commonBounds
+  | preservesCarriers
+  | envelopeLeOne
+  | nativeCorrectedSmooth
+  | nativePhase
+  | nativeCommonBoundary
+  | nativePressureClass
+  | nativePressureSmooth
+  | nativeGaussianClass
+  | nativeGaussianSmooth
+  | nativeGaussianBoundary
+  | sourcePull
+  | nativeSourceSmooth
+  | cycleCoherenceSourceSmooth
+  | associatedPointSmooth
+  deriving DecidableEq, Repr, Inhabited
+
+structure CNativeEdge where
+  dependent : CNativeNode
+  prerequisite : CNativeNode
+  sourceFile : String
+  application : String
+  deriving DecidableEq, Repr
+
+def cNativeEdges : List CNativeEdge := [
+  ⟨.nativeSourceClass, .nativeResidual, "NavierStokes/ActualParticularCycleData.lean",
+    "current_source_class _ (native_residual H) j hj"⟩,
+  ⟨.nativeResidual, .invariantResidual, "NavierStokes/ActualParticularCycleData.lean",
+    "reindex the incoming H.residual i j hj and transport its bounds"⟩,
+  ⟨.nativeInputSupport, .invariantInputSupport, "NavierStokes/ActualParticularCycleData.lean",
+    "monotone transport of H.inputSupport through refinedCarrier_subset_broad"⟩,
+  ⟨.nativeRawClass, .commonBounds, "NavierStokes/ActualParticularCycleData.lean",
+    "common_bounds with carrier preservation, native support, threshold, and native source class"⟩,
+  ⟨.nativeRawClass, .nativeSourceClass, "NavierStokes/ActualParticularCycleData.lean",
+    "native_source_class H j hj"⟩,
+  ⟨.nativeRawClass, .envelopeLeOne, "NavierStokes/ActualParticularCycleData.lean",
+    "weaken the envelope using native_envelope_le_one"⟩,
+  ⟨.commonBounds, .preservesCarriers, "NavierStokes/ActualParticularCycleData.lean",
+    "preservesCarriers H"⟩,
+  ⟨.commonBounds, .nativeInputSupport, "NavierStokes/ActualParticularCycleData.lean",
+    "native_inputSupport H"⟩,
+  ⟨.nativeCorrectedSmooth, .nativeRawClass, "NavierStokes/ActualParticularCycleData.lean",
+    "particular_corrected_smooth from native_raw_class"⟩,
+  ⟨.nativeCorrectedSmooth, .nativePhase, "NavierStokes/ActualParticularCycleData.lean",
+    "native_phase H l j"⟩,
+  ⟨.nativeCorrectedSmooth, .nativeCommonBoundary, "NavierStokes/ActualParticularCycleData.lean",
+    "native_common_boundary H l j"⟩,
+  ⟨.nativePressureSmooth, .nativePressureClass, "NavierStokes/ActualParticularCycleData.lean",
+    "particular_full_regular_of_class"⟩,
+  ⟨.nativePressureSmooth, .nativeCommonBoundary, "NavierStokes/ActualParticularCycleData.lean",
+    "pressure boundary component from native_common_boundary"⟩,
+  ⟨.nativeGaussianSmooth, .nativeGaussianClass, "NavierStokes/ActualParticularCycleData.lean",
+    "particular_full_regular_of_class"⟩,
+  ⟨.nativeGaussianSmooth, .nativeGaussianBoundary, "NavierStokes/ActualParticularCycleData.lean",
+    "native_gaussian_boundary"⟩,
+  ⟨.nativeSourceSmooth, .sourcePull, "NavierStokes/ActualParticularCycleData.lean",
+    "rewrite by native_source_pull"⟩,
+  ⟨.nativeSourceSmooth, .cycleCoherenceSourceSmooth, "NavierStokes/ActualParticularCycleData.lean",
+    "ActualCycleCoherence.source_smooth"⟩,
+  ⟨.nativeSourceSmooth, .associatedPointSmooth, "NavierStokes/ActualParticularCycleData.lean",
+    "smoothness of cycleAssoc.symm and associatedPoint transport"⟩
+]
+
+def cNativeRank : CNativeNode → Nat
+  | .nativeSourceClass => 8
+  | .nativeResidual => 7
+  | .invariantResidual => 6
+  | .nativeInputSupport => 7
+  | .invariantInputSupport => 6
+  | .nativeRawClass => 8
+  | .commonBounds => 7
+  | .preservesCarriers => 6
+  | .envelopeLeOne => 7
+  | .nativeCorrectedSmooth => 8
+  | .nativePhase => 7
+  | .nativeCommonBoundary => 7
+  | .nativePressureClass => 8
+  | .nativePressureSmooth => 9
+  | .nativeGaussianClass => 8
+  | .nativeGaussianSmooth => 9
+  | .nativeGaussianBoundary => 8
+  | .sourcePull => 7
+  | .nativeSourceSmooth => 9
+  | .cycleCoherenceSourceSmooth => 8
+  | .associatedPointSmooth => 8
+
+theorem cNativeEdges_rank_decrease :
+    ∀ e ∈ cNativeEdges, cNativeRank e.prerequisite < cNativeRank e.dependent := by
+  decide
+
+theorem cNativeEdges_have_locators :
+    ∀ e ∈ cNativeEdges, e.sourceFile ≠ "" ∧ e.application ≠ "" := by
+  decide
+
+
 end GATTS.CMI
