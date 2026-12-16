@@ -541,3 +541,34 @@ locators match a cryptographically authenticated upstream checkout, nor do
 they expand every field builder into its transitive mathematical premises.
 The next frontier is the ten particular-data field builders and the
 `CorrectionAnalyticStep.step` preservation dependencies.
+
+
+### Particular amplitude/pressure estimate branch
+
+A typed finite subgraph now records the construction of the two quantitative
+particular-data fields `amplitude` and `pressure`.
+
+Both are obtained from `ActualParticularStageControls.assembled_bounds`.
+That constructor is supplied with the incoming invariant's carrier,
+input-support, and residual information, plus the residual-band data and the
+geometric threshold. The source trace identifies the relevant projections:
+`.1` for amplitude and `.2.1` for pressure, followed by label reindexing
+and the exact `block_eq_output` identification.
+
+The lower native-input dependencies are explicitly separated:
+- `preservesCarriers` is derived from the incoming invariant's carrier field;
+- `nativeInputSupport` is derived from its strengthened input-support field;
+- `nativeResidual` is derived from its residual field.
+
+The native modulated-jet estimate is separately recorded with its five
+immediate ingredients: native source bounds, weighted-phase positive jets,
+the control-patch/eventual-zero split, the local product-jet estimate, and
+the mode-majorant factorization. In particular, the phase-jet estimate is
+not being treated as an unproved regularity assumption; the source theorem
+`weightedPhase_positive_jets_controlPatch` derives it from the actual
+weighted phase on the retained control patches.
+
+Lean checks strict rank decrease and nonempty source/application locators for
+this finite subgraph. This still does not close the native-source bound or
+the local product-jet estimate transitively. The source strings remain
+provenance annotations, not theorem terms.
