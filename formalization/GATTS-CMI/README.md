@@ -89,6 +89,22 @@ These are logical kernel results conditional on the supplied graph and soundness
 
 A dependency cycle is not itself a proof of unsoundness, but cyclic derivations cannot be accepted as a foundation merely because all nodes cite one another. The next formal milestone is a well-founded proof order (or an explicitly trusted base set plus a sound cyclic fixed-point semantics), followed by source-derived dependency extraction.
 
+
+## Well-founded selective recovery
+
+`GATTS/WellFoundedRecovery.lean` adds the global recovery theorem. It requires:
+
+1. A rank function from obligations to natural numbers.
+2. Every prerequisite has strictly smaller rank than the dependent obligation.
+3. The accepted set is dependency-closed.
+4. Every accepted node carries a proof-carrying witness whose formal statement corresponds to its intended target.
+
+Under these assumptions, strong induction on rank proves every accepted obligation's target. This closes the logical gap between local proof-carrying soundness and global graph soundness, without permitting circular proof dependencies.
+
+The theorem is conditional on the supplied rank and witnesses. It does not infer a rank from arbitrary graph data, prove the benchmark edges complete, authenticate source digests, or verify the Navier--Stokes analysis. The earlier experimental graph is not yet accompanied by audited per-node proof witnesses, so the Clay endpoint remains ABSTAIN.
+
+The first implementation intentionally avoids claiming that a generic cyclic graph can be certified. A cyclic graph must either be decomposed into independently grounded strongly connected components with an explicit sound fixed-point semantics, or rejected by the acyclic proof-order checker.
+
 ## Build
 
 Requires Lean 4.19.0 and Lake.
