@@ -84,6 +84,7 @@ theorem benchmark_topological_certificate_exists :
 /-- The producer refuses the concrete cyclic graph. -/
 theorem two_node_cycle_topological_certificate_absent :
     produceRankCertificate twoNodeCycle = none := by
-  decide
+  simp [produceRankCertificate, topologicalRank, topologicalRankAux,
+    allObligations, twoNodeCycle]
 
 end GATTS.CMI
