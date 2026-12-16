@@ -85,3 +85,13 @@ The source is newly authored and **has not yet been compiled in this environment
 5. Add explicit proof-object provenance and a checked replacement-certificate path.
 6. Add regression tests for stale workers, changed hypotheses, dependency cycles, corrupted provenance, and full-recomputation comparison.
 7. Evaluate novelty against incremental proof maintenance, proof-carrying computation, build-system invalidation, and formal autoformalization literature.
+\n## CBC cross-runtime conformance
+
+The shared decision vectors are stored at `conformance/cbc_decisions.json` and mirrored in CAL at `tests/vectors/cbc_decisions.json`. The CAL pytest suite consumes the JSON vectors directly. `GATTS/ClaimSemantics.lean` contains executable decision functions and matching `rfl` examples for every vector, including empty evidence, mixed state evidence, contradictory proof/witness evidence, and out-of-envelope inputs.
+
+The vectors are intentionally small and adversarial. They check decision semantics only; they do not establish that a supplied proof, counterexample, numerical enclosure, calibration dataset, or evidence provenance is valid. Those are upstream evidence-verification obligations.
+
+Current vector cases:
+- State claim: PASS, FAIL, mixed-evidence ABSTAIN, empty-evidence INVALID_EVIDENCE.
+- Universal guarantee: proof PASS, verified in-envelope counterexample FAIL, unresolved ABSTAIN, contradictory proof/witness INVALID_EVIDENCE, out-of-envelope OUT_OF_ENVELOPE.
+
