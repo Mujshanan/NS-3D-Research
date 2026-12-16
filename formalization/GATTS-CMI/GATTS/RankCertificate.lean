@@ -41,9 +41,9 @@ def benchmarkRankCertificate : RankCertificate benchmarkGraph where
     intro dependent prerequisite hEdge
     simp [dependsOn, benchmarkGraph] at hEdge
     rcases hEdge with hEdge | hEdge
-    · cases hEdge
+    · rcases hEdge with ⟨rfl, rfl⟩
       simp [benchmarkRank]
-    · cases hEdge
+    · rcases hEdge with ⟨rfl, rfl⟩
       simp [benchmarkRank]
 
 /-- A directed two-node cycle cannot admit a strictly decreasing Nat rank. -/
