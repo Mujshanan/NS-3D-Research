@@ -153,3 +153,68 @@ The (+5) can now be localized to two explicit analytic steps in the pinned Lean 
 Thus the Lean (m+5) is not a stray arithmetic typo: it is the explicit composition of a one-derivative inverse-multiplier loss and a four-derivative coefficient-to-supremum estimate. To establish the manuscript's (m+4), one would need a genuinely sharper step—e.g. a stronger multiplier bound on the relevant frequency set, or a sharper coefficient summability estimate that saves one derivative—and then re-prove the dependent finite-jet results. The present Lean source does not establish that sharper result.
 
 This still does not settle whether the (m+5) estimate is used in the selected C/D endpoint witness. The next mathematical task is therefore twofold: (i) compare the exact assumptions and norms in manuscript Lemma 8.6 against the two Lean lemmas above, and (ii) either prove the missing one-derivative improvement or explicitly record that the formal development uses a stronger regularity hypothesis than the manuscript statement. Do not silently identify the two bounds.
+
+
+## Exact Lemma 8.6 comparison and selected-construction use trace
+
+The pinned upstream source was re-read at revision `f9e8bc5b38b6e212696e8a30e3e91517af887bbd`, and the manuscript PDF was parsed at the exact Lemma 8.6 location.
+
+### Exact paper statement
+
+Manuscript Lemma 8.6, equation (8.19), states that for the fast torus derivative
+`N = v_t · ∂_y`, and a smooth zero-Haar-mean function (F) on (mathbb T^2), the unique smooth zero-mean solution satisfies
+[
+\|N^{-1}F\|_{C_y^m} \le C_m\|F\|_{C_y^{m+4}}, \qquad m\ge 0.
+]
+The proof uses the small-divisor estimate
+[
+|v_t\cdot k|^{-1}\le C(1+\|k\|)
+]
+and says that four additional torus derivatives leave a summable ((1+\|k\|)^{-3}) Fourier majorant in two dimensions. The statement is a four-derivative loss.
+
+### Exact Lean statements and hypotheses
+
+At the same pinned revision:
+
+- `TorusInverse.inverse_derivativeWord_bound` bounds an output derivative word of length (m) by `coeffSeminorm (m + 1)`. Its extra derivative is the explicit multiplier loss in `norm_multiplier_le`.
+- `SmoothFourierData.coefficient_seminorm_bound` requires input coordinate derivatives of order `p + 4`, with separate pure-coordinate bounds for the function and its coordinate-swapped version, and controls the weighted absolute Fourier coefficient seminorm using `summable_weight_inv_four`.
+- `SmoothFamilyTorusInverse.norm_derivativeWord_inverse_le` substitutes `p = w.length + 1`; its two input derivative hypotheses are therefore `w.length + 5`.
+- `SmoothFamilyTorusInverse.mixedJet_inverse_bound` has the same `w.length + 5` input order.
+- `SmoothFamilyTorusInverse.inverse_finiteJets` states the uniform full-jet result as `JetBound (n + 5) ... → JetBound n ...`.
+
+The Lean theorem hypotheses also retain parameter-jet and periodicity structure, whereas the manuscript statement is written as a (C_y^m) estimate for a smooth zero-mean torus function. The derivative-count comparison is exact at the displayed torus-variable level, but a complete formal equivalence of every norm and parameter quantifier is not asserted here.
+
+### The extra derivative is a proof-choice gap, not an arithmetic typo
+
+The composition is exactly
+[
+m \xrightarrow{\text{inverse multiplier}} m+1
+\xrightarrow{\text{coefficient majorant}} m+5.
+]
+The manuscript proof instead uses the summable two-dimensional majorant with decay exponent three after the multiplier loss. The Lean coefficient lemma uses exponent four because it invokes `summable_weight_inv_four`. A plausible route to recover the manuscript count is to formalize summability of the weight inverse cube on the two-dimensional lattice and replace the four-power coefficient majorant by a three-power one. That would require reworking the corresponding rapid-coefficient and seminorm lemmas and rebuilding all dependent inverse-jet results. This is a proof target, not a result established by the current source.
+
+### Actual temporal-mean route into the selected construction
+
+The exact theorem-use path is now traced farther than imports:
+
+1. `VariableGaugeMean.meanClass_temporalInverse_moving` obtains the uniform inverse estimate from `UniformFourierAlias.realInverse_finiteJets` and explicitly takes `hclass.bounds (m + 5)`.
+2. `meanClass_desiredIncrement_moving` uses that result; `meanClass_temporalAtIndex_moving` transports it to the selected temporal index.
+3. `meanClass_temporalStreamPotential` uses `meanClass_temporalAtIndex_moving`.
+4. `ActualMeanPhysicalData.initialTemporal_class` and `cycleTemporal_class` invoke `meanClass_temporalStreamPotential`.
+5. `cycleTemporal_nativeJets` converts the cycle temporal class into physical native-jet bounds.
+6. `ActualPhysicalStageBounds.actualCycleTemporalInput` consumes those bounds; `ActualStageEstimates.temporalInput` uses that adapter in the finite-stage estimates.
+7. On the initial side, `ActualCandidateAssembly.initialPotential_eq_increment` explicitly uses `ActualPhysicalStageBounds.actualInitialTemporalInput`, and the initial potential is part of the actual candidate's initialized field.
+
+Thus the five-derivative theorem is used on the actual initial/cycle temporal-mean quantitative route, not only in an imported auxiliary module. The route supports the physical stage estimates feeding the candidate assembly. This establishes endpoint-relevant use of the inverse regularity estimate, though it does not by itself certify the complete C or D endpoint theorem.
+
+### Endpoint-impact classification
+
+The five-derivative loss does **not currently demonstrate an endpoint obstruction**. The relevant `MeanClass` assumptions supply derivative bounds at every finite order with the same decay exponent. The moving inverse theorem asks for the source bound at order (m+5) and returns the output bound at order (m) with that same exponent; it does not lower the exponent. The subsequent temporal-index and stream-potential estimates preserve that exponent as well.
+
+Therefore the accurate status is:
+
+- **Paper-to-Lean statement correspondence:** mismatch confirmed ((m+4) in the manuscript; (m+5) in Lean).
+- **Downstream use:** confirmed on the actual initial and cycle temporal-mean estimate route.
+- **Decay-rate impact:** no loss demonstrated; the fixed extra derivative is absorbed by the all-orders source class.
+- **Endpoint impact:** not shown fatal, but the endpoint remains uncertified for the independent T2/formal-to-target reasons already recorded.
+- **Required action:** either prove and use the sharper (m+4) Lean lemma, or document that the formal development uses a non-sharp (m+5) intermediate estimate and explicitly verify that all endpoint hypotheses provide the required five extra source derivatives. Do not identify the two statements as identical.
