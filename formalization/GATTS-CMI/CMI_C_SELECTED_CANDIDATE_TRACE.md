@@ -66,3 +66,46 @@ The comparison theorem `compact_candidate_excludes_global_solution` supplies the
 - No Lean-checked rank certificate or endpoint formal-to-target correspondence is supplied here.
 
 **Verdict: partial source audit only; C remains uncertified by GATTS-CMI.**
+
+
+## Additional expansion: stage-estimate and force construction
+
+A further source read expands two of the previously opaque inputs.
+
+### Actual stage-estimate construction
+
+`ActualStageEstimates.stageEstimates_of_representations` builds the complete
+`MixedCandidateAssembly.StageEstimates` record from:
+
+- the represented raw bounds of the actual cycle inputs;
+- smoothness of the potential, direct, and pressure representatives;
+- the iteration-ledger gain and its monotonicity/tendency properties;
+- the potential, direct, and pressure loss budgets;
+- the finite-background estimate; and
+- the finite residual-rate estimate.
+
+The finite-background proof calls `background_from_representations` with the actual initial temporal, rank, and angular inputs. The finite-residual proof calls
+`ActualCycleResidualBounds.finite_residual_rates` using the broad invariant of the actual preserved cycle and the supplied physical residual data.
+
+The actual initial temporal and rank inputs are not opaque parameters: they are built by `MeanInput.ofMoving` from the constructed moving mean families, moving-class proofs, and native-jet bounds. In particular, the temporal input uses `initialTemporal_moving` and `initialTemporal_nativeJets`. The cycle temporal adapter similarly derives native jets from a source `MeanClass` hypothesis via `cycleTemporal_nativeJets`.
+
+This identifies the stage-estimate route more precisely, but the full proof closure of `represented_raw_bounds`, `background_from_representations`, and `finite_residual_rates` remains to be enumerated.
+
+### Force construction
+
+`CandidateConsequences.mixed_exists_force_with_consequences` calls
+`MixedPeriodicAssembly.exists_candidate_force` with the smooth mixed fields,
+vanishing joint residual jets, away-extension witnesses, divergence control,
+and the axis blow-up estimate. It then derives the consequences package,
+the Sobolev blow-up conclusion, full force-jet decay, and boundary-jet identity.
+
+Thus the force is constructed from the candidate fields and residual data;
+it is not supplied as an unverified external input.
+
+## Updated T2 boundary
+
+The source trace now contains the principal construction applications through:
+finite-stage schedule selection, three away-extension constructions, angular divergence,
+origin blow-up, and force production. The next unresolved construction layer is the
+complete dependency closure of the actual stage-estimate record and its physical
+residual data. No claim of transitive completeness is made.
