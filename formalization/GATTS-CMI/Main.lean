@@ -4,6 +4,7 @@ import GATTS.Recovery
 import GATTS.ProofCarrying
 import GATTS.WellFoundedRecovery
 import GATTS.RankCertificate
+import GATTS.RankChecker
 import GATTS.ClaimSemantics
 
 open GATTS.CMI
