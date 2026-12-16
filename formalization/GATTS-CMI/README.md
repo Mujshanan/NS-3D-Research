@@ -140,3 +140,12 @@ Current vector cases:
 - State claim: PASS, FAIL, mixed-evidence ABSTAIN, empty-evidence INVALID_EVIDENCE.
 - Universal guarantee: proof PASS, verified in-envelope counterexample FAIL, unresolved ABSTAIN, contradictory proof/witness INVALID_EVIDENCE, out-of-envelope OUT_OF_ENVELOPE.
 
+
+
+## Kernel-checked dependency rank certificates
+
+`GATTS/RankCertificate.lean` packages a proposed obligation ranking with a proof that every recorded dependency edge strictly decreases the rank. The rank producer can be external, but Lean checks the proof object before the certificate can be used by the global recovery theorem.
+
+The current provisional benchmark graph has a concrete rank certificate: its endpoint has rank 1 and its two manuscript-level prerequisites have rank 0. A two-node directed-cycle regression proves that such a cycle cannot admit a strictly decreasing natural-number rank.
+
+This is a **certificate verifier**, not yet an automatic topological-sort producer. It verifies the supplied ranking against the actual graph. The benchmark's graph remains provisional until every edge is audited against source-level proof dependencies. The rank certificate therefore validates graph acyclicity only relative to the graph supplied; it does not establish graph completeness.
