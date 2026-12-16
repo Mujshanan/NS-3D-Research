@@ -148,4 +148,18 @@ Current vector cases:
 
 The current provisional benchmark graph has a concrete rank certificate: its endpoint has rank 1 and its two manuscript-level prerequisites have rank 0. A two-node directed-cycle regression proves that such a cycle cannot admit a strictly decreasing natural-number rank.
 
-This is a **certificate verifier**, not yet an automatic topological-sort producer. It verifies the supplied ranking against the actual graph. The benchmark's graph remains provisional until every edge is audited against source-level proof dependencies. The rank certificate therefore validates graph acyclicity only relative to the graph supplied; it does not establish graph completeness.
+This is now paired with an executable finite-graph producer:
+
+- `GATTS/RankChecker.lean` checks every edge in the supplied finite graph and proves that a successful Boolean check implies `RankedDependencyOrder`.
+- `GATTS/TopologicalProducer.lean` implements a Kahn-style topological ranking producer over the declared finite obligation universe.
+- `produceRankCertificate` turns the producer output into a `RankCertificate` only after the edge checker accepts it.
+- Kernel-level regression theorems require the producer to construct a certificate for the benchmark DAG and reject the concrete two-node cycle.
+
+The producer reports `none` when no remaining node is ready. This rejects cycles, and also rejects edges whose prerequisite is outside the declared universe. The checked rank certificate validates acyclicity only relative to the supplied graph and declared node universe; it does not establish graph completeness or source-level correctness of its edges.
+
+
+## Executable topological rank production
+
+The latest extension adds a finite Kahn-style ranking producer and connects its output to the kernel-checked rank certificate. The benchmark DAG and a two-node cyclic regression are evaluated as Lean theorems. The producer is not a proof-dependency extractor: the node universe and graph still need to be supplied and audited.
+
+**Verification boundary:** the earlier CI run #48 passed the pre-rank-certificate core. The latest rank-checker and producer additions have not yet been confirmed by a CI run on their current commit. Do not treat the new theorems as compiler-verified until the current branch passes `lake build`.
