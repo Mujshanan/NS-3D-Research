@@ -59,7 +59,7 @@ correct source (old outside the invalidation closure, replacement inside it),
 and both certificate sources are sound for the same target semantics, then
 every accepted node satisfies that target.
 -/
-theorem selective_recovery_sound
+theorem selective_recovery_sound_from_sources
     (G : DependencyGraph) (roots accepted : List Obligation)
     (Old New Target : Obligation → Prop)
     (oldSound : ∀ o, Old o → Target o)
