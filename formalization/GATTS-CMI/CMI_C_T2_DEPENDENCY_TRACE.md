@@ -475,3 +475,172 @@ The source-observed expansion now reaches the internal theorem structure of the 
 5. constructors of the four block estimates consumed by `finalBlock_increment_bounds`, and the detailed premises of `meanStage_residual_uniform`.
 
 These are source-observed theorem applications and proof decompositions at the pinned revision. The audit still does not compare the full transitive closure with Lean's elaborated dependency graph, and it does not establish T2 completeness or T4 endpoint correspondence. No C/D endpoint certification is claimed.
+
+
+### Third-level expansion: harmonic covariance and excluded-alias regularity
+
+Pinned upstream remains `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+This pass inspected `LabelSumBounds.lean`, `GaugeAliasDecay.lean`,
+`GaugeExcludedBounds.lean`, `MeanIncrementBounds.lean`,
+`VariableGaugeMean.lean`, and `HarmonicSourceSupport.lean`.
+
+#### A. Harmonic covariance: exact analytic reduction
+
+The single-label estimate is now expanded to the following chain:
+
+1. `uniform_mixedBlockCovariance` applies `uniform_realAngularProduct` to the velocity components of two harmonic blocks, then identifies the resulting real angular product with the actual `bilinearCovariance`.
+2. `uniform_realAngularProduct` converts complex coefficients to real Fourier coefficients, uses the finite band support `[-N,N]), and invokes `uniform_angularProduct`.
+3. `uniform_angularProduct` forms the finite convolution sum
+   `∑ j ∈ F, a_j * b_{-j}`. Each summand is bounded by
+   `uniform_wave_bilinear_mean`; finite summation preserves the mean class.
+   The Fourier product identity identifies this finite sum with the angular average.
+4. `uniform_wave_bilinear_mean` uses the bilinear closure of
+   `UniformClass` and the pointwise inequalities (0≤P≤1).
+   Here `UniformWaveClass` is not an independent black box: it is
+   `UniformClass` with weight `sqrt(ζ) * P`. Multiplying two such
+   bounds produces `ζ * P²), which is dominated by `ζ) because
+   (0≤P≤1). This gives the target `UniformMeanClass` at exponent
+   `α+β`.
+5. The real-coefficient conversion explicitly combines the (j) and
+   (-j) modes with complex conjugation. The angular product identity
+   requires nonzero angular frequency; no slow derivative of the phase
+   or carrier frequency is paid in this covariance estimate.
+
+This is a substantive proof reduction: the per-label covariance estimate
+is finite Fourier algebra plus a bilinear weighted-mean estimate, rather
+than a free covariance bound. Its remaining source frontier is the
+construction of the two input `UniformWaveClass` families and the exact
+finite-band/same-carrier hypotheses at the actual caller.
+
+#### B. Cross-label cancellation is geometric
+
+`supported_covariance_fieldSum_eq` rewrites covariance of finite field
+sums as the sum of same-label covariances. Its key premise is
+`supported_cross_product_zero`: for distinct labels, nonzero values of
+the two oscillations force their supports into two closed windows.
+The slot system's disjointness theorem, together with
+`closedWindow_adjacency`, proves those windows disjoint when the labels
+are distinct and satisfy the level condition. Injectivity of the label
+map converts distinct labels into distinct slot labels.
+
+Then `supported_covariance_sum_mem` applies the window-sum estimate
+`window_sum_memClass` and rewrites by the exact field-sum covariance
+identity. Thus the cross-term cancellation is tied to the actual
+partitioned slot geometry, not merely asserted as orthogonality.
+
+The harmonic wrapper `harmonic_covariance_sum_mem` supplies
+`uniform_mixedBlockCovariance` for each label and then invokes this
+support argument. This closes the previously identified middle layer
+of the particular covariance estimate at the theorem-application level.
+It does not yet enumerate every constructor premise for the actual
+particular and signed block families.
+
+#### C. Temporal alias: source, inverse, and index transport
+
+The actual temporal alias route now has these explicit steps:
+
+- `temporalSource_mem` obtains the temporal source class by applying
+  `meanClass_temporalAtIndex_moving` to the moving temporal class and
+  then multiplying by the radial factor.
+- `temporalAxialDifference_mem` constructs the moving temporal source
+  from the smooth, supported, periodic axial residual. It applies
+  `meanClass_dividedAlias_superflat` using the zero-mass identity
+  `temporalSource_zero_mass`, then identifies the result with the
+  actual divided temporal alias.
+- `temporalAliasState_axial_mem` turns that estimate into the stored
+  fast-index coefficient with `meanClass_fastAtIndex`. This requires
+  both lower and upper bounded-gap comparisons between the selected
+  index and the native index.
+- `temporalAliasState_mean_bounds` obtains smoothness/support/
+  periodicity of the reconstructed axial residual from
+  `PrimitiveData.axial_reconstructed`, then applies the preceding
+  result and transports it to vector and angular components.
+
+This makes the index bookkeeping and the zero-mass source condition
+visible. The moving inverse/mean estimate remains an endpoint-relevant
+dependency; its exact derivative-order discrepancy with manuscript
+Lemma 8.6 remains as recorded in the main audit.
+
+#### D. Pressure alias: radial source and compact localization
+
+The pressure route is now expanded one layer further:
+
+- `state_gr_mem` is a derived estimate, not an input hypothesis.
+  It calls `radialSource_mem` using operator bounds, base bounds,
+  cumulative velocity bounds, and all covariance mean-class bounds.
+- `pressureAliasState_mean_bounds` obtains smoothness, support, and
+  periodicity of the actual pressure source from
+  `PrimitiveData.source`, derives the radial source class through
+  `state_gr_mem`, and invokes `pressureAliasState_radial_mem`.
+- `pressureAliasState_radial_mem` first constructs the compact pressure
+  source with `meanClass_pressureSource`. That construction subtracts
+  the radial density times the measured pressure mass; the mass estimate
+  is obtained from `MeanMomentBounds.meanClass_pressureMass_lift),
+  not assumed to vanish. It then applies
+  `meanClass_compactAlias_superflat).
+- `meanClass_compactAlias_superflat` obtains an inverse-frequency
+  estimate from `actual_inverse_frequency_bound), converts the source
+  to local band-jet bounds, and invokes
+  `localBandJets_compactAlias_gain`. The latter gains arbitrary target
+  exponent by spending finitely many source derivatives: for target
+  exponent β it chooses p with β ≤ α + κp and requests source jets of
+  order (m+6p+4). A compact-alias interior-support lemma then returns
+  the result to the moving mean class.
+
+This reveals an additional finite-derivative cost in the compact pressure
+alias construction. It is not, by itself, an exponent obstruction when
+the source hypothesis supplies all finite jet orders at the same base
+decay exponent. The endpoint audit must nevertheless preserve this
+quantifier: arbitrary target order/exponent is obtained by selecting a
+finite, target-dependent source derivative order, not from one fixed
+finite-regularity estimate.
+
+#### E. Residual update: exact local closure
+
+`meanStage_residual_uniform` is now confirmed to be a local additive
+update. It derives the new residual bound by combining the old residual
+bound with the mean-cross increment bound
+`LocalizedMeanInteraction.uniform_realMeanCross_class`. The increment
+bound uses the increment triple, uniform velocity bounds, localized
+normal/frequency/angular controls, and off-core vanishing. The identity
+for the updated residual block is supplied by
+`HarmonicMeanInteraction.residualBlock_axisymmetric_alias_update`;
+the coefficient increment is band-limited at zero. The wrapper
+`meanStages_residual_gain` first composes temporal and rank increments,
+then instantiates this local update with the final-block velocity bound.
+
+This is algebraic/additive closure once the localized interaction
+hypotheses are available. The analytic burden remains in the construction
+of those localized wave bounds and the four actual block estimates.
+
+#### T2 status after this pass
+
+The previous opaque middle layer has been materially reduced:
+- per-label harmonic covariance now has an explicit finite Fourier /
+  bilinear weighted-mean proof;
+- cross-label cancellation now has an explicit slot-window disjointness
+  proof;
+- temporal alias transport now exposes its source, zero-mass, inverse,
+  and bounded-index steps;
+- pressure alias now exposes the radial source, measured-mass
+  normalization, compact localization, and finite-jet cost;
+- residual update is identified as additive closure under localized
+  interaction estimates.
+
+Still outstanding for a complete T2 graph:
+1. The actual constructor chain for the particular and signed
+   `UniformWaveClass` block estimates, including every coefficient,
+   phase, support, and localized normal/frequency/angular premise.
+2. The transitive closure of `radialSource_mem` and its operator,
+   base, cumulative, and covariance inputs.
+3. The full proofs producing `PrimitiveData.axial_reconstructed`,
+   `PrimitiveData.source`, and their physical regularity/support/
+   periodicity hypotheses.
+4. The actual construction of the localized interaction bounds and
+   off-core vanishing used by `meanStage_residual_uniform`.
+5. Comparison with Lean's elaborated dependency graph, exact endpoint
+   closure, and formal-to-target correspondence.
+
+All conclusions above are pinned-source observations of theorem bodies
+and theorem applications. They are not yet machine-extracted dependency
+certificates. The C endpoint remains uncertified by GATTS-CMI.
