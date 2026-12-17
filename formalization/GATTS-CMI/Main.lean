@@ -9,6 +9,7 @@ import GATTS.TopologicalProducer
 import GATTS.ClaimSemantics
 import GATTS.CMIApplication
 import GATTS.CMICSourceTrace
+import GATTS.IdentitySafeReuse
 
 open GATTS.CMI
 
