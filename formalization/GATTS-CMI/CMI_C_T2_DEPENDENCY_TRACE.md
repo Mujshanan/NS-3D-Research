@@ -407,3 +407,71 @@ state-transition invariant for the GATTS graph.
 The transitive premises inside the named helper theorems and comparison
 with Lean's elaborated dependency graph remain outstanding. This is not
 yet T2 certification or endpoint certification.
+
+
+## Third-level expansion: harmonic covariance and alias regularity
+
+Pinned upstream source:
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+
+### Harmonic covariance sum: exact proof decomposition
+
+The theorem `LabelSumBounds.harmonic_covariance_increment_sum_mem` reduces the assembled covariance increment to three source-level steps:
+
+1. `harmonic_covariance_sum_mem` bounds the mixed covariance of the two finite active-label sums.
+2. The same theorem, with the second family paired with itself, bounds the signed-family quadratic term.
+3. `covariance_increment_exact` identifies the exact increment as the two mixed terms plus the quadratic term; exponent monotonicity combines their classes.
+
+The mixed-sum theorem itself factors as:
+
+- `uniform_mixedBlockCovariance`: derive a uniform single-label covariance class from the two families' velocity coefficient bounds;
+- `supported_covariance_sum_mem`: transfer single-label estimates to the finite sum using label-window support and disjoint native slots;
+- `supported_covariance_fieldSum_eq`: identify the covariance of the assembled fields with the sum of same-label covariances.
+
+The single-label estimate factors further:
+
+- `uniform_realAngularProduct` converts band-limited complex velocity coefficients into real Fourier coefficients and invokes `uniform_angularProduct`;
+- `uniform_angularProduct` uses finite Fourier support and a uniform wave-bilinear mean estimate to bound the angular product;
+- `HarmonicCovariance.realAngularProduct_eq` identifies that Fourier calculation with the actual angular average of the harmonic fields.
+
+The support transfer is not a generic orthogonality assertion: `supported_cross_product_zero` uses disjoint closed windows and disjoint lifted native-slot supports to kill cross-label products. `window_sum_memClass` then sums the surviving same-label terms with the explicit finite-sum jet factor 2250. The source proof therefore depends on actual support separation, label injectivity/level conditions, and the coefficient/Fourier estimates—not merely on finite cardinality.
+
+### Temporal alias: source-to-decay chain
+
+`GaugeExcludedBounds.temporalAliasState_mean_bounds` obtains reconstructed axial-residual regularity from `PrimitiveData.axial_reconstructed`, then calls `GaugeAliasDecay.temporalAliasState_axial_mem`. That theorem:
+
+1. applies `temporalAxialDifference_mem` to the smooth, supported, periodic raw axial residual;
+2. applies `meanClass_fastAtIndex` using the index-gap bound;
+3. negates the resulting derivative estimate and rewrites the actual temporal gauge/operator formula.
+
+The temporal alias is thus derived from the raw axial residual class plus the primitive invariant, fixed-pressure reconstruction, fast-coefficient identity, temporal direction identity, and index-comparability bounds. It is not an independent all-orders assumption.
+
+### Pressure alias: source-to-decay chain
+
+`GaugeExcludedBounds.pressureAliasState_mean_bounds` obtains smoothness/support/periodicity of the source through `PrimitiveData.source`, and obtains the required radial mean class through `state_gr_mem` from operator, base, cumulative, and covariance bounds. It then invokes `GaugeAliasDecay.pressureAliasState_radial_mem`.
+
+That lemma converts the radial source to a pressure source, proves the normalized pressure source has zero measured mass from its compact radial support, and applies `meanClass_compactAlias_superflat`. The resulting pressure alias is superflat at every target exponent. The same route is used for the after-rank and incoming states; the after-rank covariance/cumulative facts are separately propagated from the two wave increments and temporal/rank state transitions.
+
+### Temporal and rank stages
+
+`MeanStageRegularity.temporalStage_primitive` obtains the temporal increment from `temporalIncrement_moving` and preserves covariance by the exact `GaugeDebtIncrement.temporalStage_covariance` identity.
+
+`rankGeometry_for_state` copies the state-independent geometric fields from an existing rank-geometry witness, but reconstructs the state-dependent debt smoothness from the incoming primitive invariant. The debt proof uses radial moments of the source, angular-flux and axial-flux regularity. This is a genuine rebuild step, not a free debt-smoothness input.
+
+### Final-block and residual closure
+
+`finalBlock_increment_bounds` is algebraic once four uniform harmonic estimates for the particular/signed velocity/pressure blocks are supplied. It weakens the particular exponent, adds the signed estimate, and closes by the exact final-block identity.
+
+`meanStages_residual_gain` then consumes the temporal and rank increment bounds, final-block uniform velocity interaction, normal/frequency/angular estimates, off-core vanishing, and the old residual bound. It delegates the analytic update to `meanStage_residual_uniform`; the mean identity for the two successive updates and the updated increment bounds are explicit premises to that theorem.
+
+### Revised frontier and qualification
+
+The source-observed expansion now reaches the internal theorem structure of the harmonic covariance estimate and the temporal/pressure alias decay estimates. The next useful audit targets are:
+
+1. `uniform_angularProduct` → `uniform_wave_bilinear_mean` and its coefficient-jet inputs;
+2. `supported_covariance_fieldSum_eq` and the exact geometric disjointness lemmas;
+3. `temporalAxialDifference_mem`, `meanClass_fastAtIndex`, and `meanClass_compactAlias_superflat`;
+4. `state_gr_mem` and the source/radial-moment regularity constructors;
+5. constructors of the four block estimates consumed by `finalBlock_increment_bounds`, and the detailed premises of `meanStage_residual_uniform`.
+
+These are source-observed theorem applications and proof decompositions at the pinned revision. The audit still does not compare the full transitive closure with Lean's elaborated dependency graph, and it does not establish T2 completeness or T4 endpoint correspondence. No C/D endpoint certification is claimed.
