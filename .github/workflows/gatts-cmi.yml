@@ -1,0 +1,33 @@
+name: GATTS-CMI Lean build
+
+on:
+  push:
+    paths:
+      - "formalization/GATTS-CMI/**"
+      - ".github/workflows/gatts-cmi.yml"
+  pull_request:
+    paths:
+      - "formalization/GATTS-CMI/**"
+      - ".github/workflows/gatts-cmi.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: formalization/GATTS-CMI
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: true
+          lake-package-directory: formalization/GATTS-CMI
+      - run: lake build
+      - name: Generate Lean CBC vectors from shared JSON
+        run: python3 scripts/generate_cbc_lean_vectors.py
+      - name: Build the imported CBC semantics module
+        run: lake build GATTS.ClaimSemantics
+      - name: Check the same CBC vectors in Lean
+        run: lake env lean .lake/CBCConformance.lean
+      - run: lake exe gatts_cmi
