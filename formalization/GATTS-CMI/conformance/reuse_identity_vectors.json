@@ -1,0 +1,84 @@
+{
+  "schema_version": "gatts-reuse-conformance-v1",
+  "contract": "Ordered identity equality is required for CRT release. Identity is the pair (component_id, commitment). The first difference, including a length mismatch, is reported as a zero-based index.",
+  "vectors": [
+    {
+      "id": "unchanged-identities-release",
+      "recorded": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator", "commitment": "sha256:bbb"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "current": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator", "commitment": "sha256:bbb"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "expected_first_changed_index": null,
+      "expected_release": true,
+      "expected_reverification_from": null
+    },
+    {
+      "id": "component-substitution-same-commitment-blocks",
+      "recorded": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator", "commitment": "sha256:bbb"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "current": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator-v2", "commitment": "sha256:bbb"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "expected_first_changed_index": 1,
+      "expected_release": false,
+      "expected_reverification_from": 1
+    },
+    {
+      "id": "commitment-change-blocks",
+      "recorded": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator", "commitment": "sha256:bbb"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "current": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator", "commitment": "sha256:bb0"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "expected_first_changed_index": 1,
+      "expected_release": false,
+      "expected_reverification_from": 1
+    },
+    {
+      "id": "insertion-blocks",
+      "recorded": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "current": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator", "commitment": "sha256:bbb"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "expected_first_changed_index": 1,
+      "expected_release": false,
+      "expected_reverification_from": 1
+    },
+    {
+      "id": "deletion-blocks",
+      "recorded": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "estimator", "commitment": "sha256:bbb"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "current": [
+        {"component_id": "sensor", "commitment": "sha256:aaa"},
+        {"component_id": "decision", "commitment": "sha256:ccc"}
+      ],
+      "expected_first_changed_index": 1,
+      "expected_release": false,
+      "expected_reverification_from": 1
+    }
+  ]
+}
