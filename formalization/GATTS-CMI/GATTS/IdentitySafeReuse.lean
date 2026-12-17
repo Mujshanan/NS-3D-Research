@@ -1,4 +1,4 @@
-import Mathlib
+import Init
 
 /-!
 GATTS-CMI identity-safe reuse kernel.
