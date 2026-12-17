@@ -644,3 +644,147 @@ Still outstanding for a complete T2 graph:
 All conclusions above are pinned-source observations of theorem bodies
 and theorem applications. They are not yet machine-extracted dependency
 certificates. The C endpoint remains uncertified by GATTS-CMI.
+
+
+### Fourth-level expansion: actual particular and signed block estimates
+
+Pinned upstream remains
+`openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`.
+This pass inspected `ActualParticularCycleData.lean`,
+`ActualParticularStageControls.lean`, `ActualParticularMeanGain.lean`,
+`ActualCurrentParticularBounds.lean`, `ActualCyclePreservation.lean`,
+and `ActualSignedCommonDynamics.lean`.
+
+#### A. Particular block input classes are derived from the incoming invariant
+
+The actual particular data record contains, among other fields:
+- velocity coefficient `UniformWaveClass` bounds at exponent (1/2+σ);
+- pressure coefficient `UniformWaveClass` bounds at exponent (1+σ);
+- smoothness of velocity/pressure coefficients;
+- Gaussian bounds, solenoidality, angular smoothness, periodicity,
+  and physical support.
+
+The velocity and pressure estimates are constructed by
+`ActualParticularCycleData.amplitude_bounds` and
+`pressure_bounds`. Both invoke
+`ActualParticularStageControls.assembled_bounds` with the incoming
+invariant's carrier preservation, native input support, residual bounds,
+and residual-band data. The returned native-strip classes are reindexed
+to the actual cycle labels, normalized to the initialization envelope,
+and transported to the literal output blocks by `block_eq_output`.
+
+The lower-level `assembled_bounds` itself delegates to
+`associated_assembled_bounds`, then uses `associated_wave_return`.
+This is the remaining quantitative construction frontier: the present
+pass has identified the exact constructor and its premises, but has not
+expanded the associated-coordinate assembly and its analytic estimates.
+
+#### B. Native source class and actual current physical jets
+
+The incoming invariant's residual field is converted by
+`ActualParticularCycleData.native_residual` into a
+`UniformVelocity` class for the native residual block. The source
+`ActualParticularStageControls.current_source_class` then applies
+`ActualParticularControl.residualSource_uniform` to the actual carrier,
+Gaussian, and alias blocks, and pulls the parameter strip back to the
+source strip.
+
+For each nonzero mode, `ActualParticularCycleData.native_raw_class`
+uses `common_bounds` with carrier preservation, input support, the
+geometric threshold, and this native source class. It then weakens the
+envelope using the proved envelope upper bound.
+
+The physical current-potential estimate is not just a re-labeled
+invariant field. `ActualCurrentParticularBounds.current_potential_mode_bound`
+and `current_pressure_mode_bound`:
+1. derive native potential/pressure jet bounds from the native source
+   class and actual support;
+2. transfer those estimates through the selected polar chart using
+   vector/scalar physical-chart bounds;
+3. compare native and physical radial scales on the valid annulus;
+4. use the exact local-germ identity to transfer derivatives to the
+   physical current mode; and
+5. outside the annulus, use the support theorem's zero-germ result.
+
+This closes the theorem-level route from the incoming residual invariant
+to the actual physical current-mode jets used in the glued stage
+estimates. The internal closure of `actual_native_potential_bound`,
+`actual_native_pressure_re_bound`, and `common_bounds` remains open.
+
+#### C. Signed block estimates are derived from the first update
+
+The actual cycle's signed stage is downstream of the particular
+mean-gain update:
+
+- `ActualParticularMeanGain.postParticular_gain` constructs a
+  `Result` from the particular inputs. It derives covariance,
+  moving-covariance witnesses, the post-particular primitive state,
+  pressure/cumulative bounds, theta and axial residual classes,
+  debt, and the signed request. It calls `waveStage_mean_gain`
+  with the incoming primitive/cumulative/debt data and the actual
+  particular covariance.
+- `ActualCyclePreservation.waveData_of_particular` packages the
+  particular data and this first-update result into `WaveData`.
+  In particular, the signed block estimates are not independent
+  assumptions added beside the particular estimates.
+- `signed_block_bounds` delegates to
+  `ActualSignedOutputBounds.actual_block_bounds`, using the
+  post-particular primitive, reconstruction identity, theta, and
+  axial estimates. It yields the signed tangent, signed velocity,
+  signed pressure, signed curl, and signed good-block bounds at their
+  stated exponents.
+- `signed_linear_bounds` invokes
+  `ActualSignedCommonDynamics.actual_linearGood_bounds`.
+  Its premises are the post-particular primitive, reconstruction
+  identity, theta/axial mean classes, and exact same-carrier identity
+  between the before-signed and signed blocks. The theorem derives the
+  linear-good bound with the explicit (3κ) loss.
+
+The signed covariance input is therefore connected to the first update
+and the signed block estimates to the resulting physical mean state.
+The lower-level proofs of `ActualSignedOutputBounds.actual_block_bounds`
+and `ActualSignedCommonDynamics.linearGood_bounds` still require
+their own full dependency expansion.
+
+#### D. Consequence for the covariance and residual branches
+
+The preceding covariance audit can now be connected to its actual
+particular input: the particular block classes originate in the
+incoming analytic invariant through `assembled_bounds`; the first
+update creates the post-particular primitive and moving covariance;
+the signed output bounds are then derived from that updated state.
+The two actual block families are thus not merely arbitrary families
+satisfying convenient Fourier hypotheses.
+
+The proof graph is still incomplete because the source of the
+incoming invariant, associated assembly bounds, native source estimates,
+and signed output estimates have not all been transitively closed.
+The current source audit establishes theorem-level construction links,
+not a complete dependency graph.
+
+#### Updated T2 frontier
+
+Newly exposed exact dependencies:
+- incoming invariant → carrier/support/residual → assembled particular
+  velocity and pressure bounds → actual particular block classes;
+- incoming residual → native residual → current source class →
+  common/native raw class → native physical jets → physical chart
+  conversion and support-based zero extension;
+- actual particular inputs → first mean-gain result → post-particular
+  primitive/covariance → signed output block estimates;
+- post-particular primitive + theta/axial classes + same-carrier
+  identity → signed linear-good estimate.
+
+Remaining:
+1. Expand `associated_assembled_bounds` and the native
+   `common_bounds` / source regularity chain.
+2. Expand the native potential/pressure jet theorems and their
+   physical chart conversion premises.
+3. Expand `ActualSignedOutputBounds.actual_block_bounds` and
+   `linearGood_bounds`.
+4. Trace the actual incoming invariant's base and induction
+   constructors down to the initial data.
+5. Compare the resulting source-derived graph with Lean's elaborated
+   dependencies and establish exact terminal closure.
+
+No T2 completeness or C endpoint certificate is claimed.
