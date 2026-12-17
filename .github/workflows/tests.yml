@@ -40,4 +40,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Run Rust consumer against shared vectors
         working-directory: rust/gatts-reuse-conformance
-        run: cargo test --locked
+        run: cargo test
