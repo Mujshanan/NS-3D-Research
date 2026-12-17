@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 const FIXTURES: &str = include_str!(
-    "../../formalization/GATTS-CMI/conformance/reuse_identity_vectors.json"
+    "../../../formalization/GATTS-CMI/conformance/reuse_identity_vectors.json"
 );
 
 fn first_changed(recorded: &[Value], current: &[Value]) -> Option<usize> {
