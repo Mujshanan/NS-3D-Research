@@ -32,3 +32,12 @@ jobs:
           path: |
             results/raw/NS3D-T01-reconstruction.json
             results/raw/NS3D-T01-reconstruction.json.sha256
+
+  rust-reuse-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust consumer against shared vectors
+        working-directory: rust/gatts-reuse-conformance
+        run: cargo test
