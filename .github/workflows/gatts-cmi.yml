@@ -32,6 +32,8 @@ jobs:
         run: lake env lean .lake/CBCConformance.lean
       - name: Build identity-safe reuse module
         run: lake build GATTS.IdentitySafeReuse
+      - name: Build re-verification evidence contract
+        run: lake build GATTS.ReverificationEvidence
       - name: Generate Lean reuse identity vectors from shared JSON
         run: python3 scripts/generate_reuse_identity_lean_vectors.py
       - name: Check shared reuse identity vectors in Lean
