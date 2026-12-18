@@ -10,6 +10,7 @@ import GATTS.ClaimSemantics
 import GATTS.CMIApplication
 import GATTS.CMICSourceTrace
 import GATTS.IdentitySafeReuse
+import GATTS.ReverificationEvidence
 
 open GATTS.CMI
 
